@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <title>Or Schneider | Engineer at Microsoft · Edge AI &amp; Full Stack</title>
 <meta name="description" content="Or Schneider is an engineer on Microsoft’s Edge AI team. His work spans AI agents, video intelligence, infrastructure, full-stack development and product UX.">
@@ -43,11 +43,11 @@
   if (!["light", "dark"].includes(new URLSearchParams(location.search).get("clawpilotTheme"))) {
     document.documentElement.dataset.theme = "dark";
   }
-  const mobileView = matchMedia("(max-width:860px), (pointer:coarse) and (max-width:960px)");
+  const mobileView = matchMedia("(max-width:860px), (pointer:coarse) and (max-width:960px), (max-width:960px) and (max-height:540px) and (orientation:landscape)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   // Reserve the first slide and its text before the browser paints a partial document.
   document.documentElement.classList.add("deck");
-  if (!reduced.matches && CSS.highlights && window.Highlight) {
+  if (!reduced.matches && (mobileView.matches || (CSS.highlights && window.Highlight))) {
     document.documentElement.classList.add("intro-pending");
   }
   const originalTheme = document.documentElement.dataset.theme;
@@ -231,6 +231,8 @@ canvas:focus-visible { outline:none; }
   color:var(--cp-text); text-decoration:underline; text-underline-offset:4px;
 }
 .drag-hint { display:flex; justify-content:center; gap:8px; align-items:center; color:var(--cp-text-soft); margin:4px 0 12px; font: .75rem var(--mono); }
+.drag-hint .key-hint, .board:has([data-rotating]) .pointer-hint { display:none; }
+.board:has([data-rotating]) .key-hint { display:inline; }
 .modes { display:flex; justify-content:center; gap:12px; }
 .modes button { background:none; border:none; font: 600 .78rem/1.4 var(--mono); color:var(--cp-text-soft); }
 .modes button:hover { background:var(--cp-sheen); }
@@ -320,11 +322,14 @@ details p { padding-top:8px; max-width:60ch; }
 .profile a:hover { text-decoration:underline; }
 .clip, .edge-site { margin:16px 0 0; border-radius:.625rem; overflow:hidden; background:var(--cp-bg-elevated); }
 .clip { position:relative; }
-.scene, .edge-site { display:block; width:100%; aspect-ratio:520/194; min-height:152px; color:light-dark(var(--cp-text),var(--cp-accent-fg)); }
+.scene, .edge-site { display:block; width:100%; aspect-ratio:520/194; min-height:152px; color:var(--cp-accent-fg); }
+.scene { background:var(--cp-accent-fg); }
 .scene .track { fill:var(--cp-accent); }
 .scene .track.pale { fill:var(--cp-text); }
 .detection { color:var(--cp-accent); stroke:currentColor; fill:none; }
-.pale > .detection { color:var(--cp-text); }
+.pale > .detection { color:var(--cp-signal); }
+.detection .frame-shadow { stroke:var(--cp-accent-fg); stroke-width:3.5; stroke-opacity:.65; }
+.detection .label-bg { stroke:var(--cp-accent-fg); stroke-width:1.5; paint-order:stroke; }
 .detection text { font:700 12px var(--mono); fill:var(--cp-accent-fg); stroke:none; }
 .clip.hide-boxes .detection { display:none; }
 .packets { stroke-dasharray:5 57; animation:transmit 2s linear infinite; }
@@ -412,6 +417,10 @@ details p { padding-top:8px; max-width:60ch; }
 }
 .surprise { gap:8px; font:inherit; text-transform:inherit; letter-spacing:inherit; }
 .surprise[hidden] { display:none; }
+.surprise kbd, .remix kbd { padding:1px 5px; border:1px solid currentColor; border-radius:4px; font:.7rem/1.4 var(--mono); opacity:.8; }
+@media (max-width:720px), (pointer:coarse) {
+  .surprise kbd, .remix kbd { display:none; }
+}
 .surprise svg { color:var(--cp-accent); transition:transform .4s; }
 .surprise:hover svg { transform:rotate(30deg) scale(1.1); }
 .surprise:hover, .reset-theme:hover, .dismiss:hover { color:var(--cp-accent); }
@@ -433,7 +442,54 @@ html[data-finish], #gallery[data-finish] {
   --cp-card:color-mix(in srgb,var(--cp-gallery) 46%,var(--cp-surface));
   --cp-border:color-mix(in srgb,var(--cp-glint) 24%,var(--cp-gallery));
   --cp-text-soft:color-mix(in srgb,var(--cp-text) 83%,var(--cp-gallery));
+  --cp-art-color:color-mix(in srgb,var(--cp-tint) 52%,var(--cp-text));
 }
+html[data-finish] :is(.mark,.specialties svg,.modes svg,.surprise svg,.transport,.project) {
+  --cp-accent:var(--cp-art-color);
+  --cp-accent-hover:var(--cp-glint);
+}
+html[data-finish] .project:hover { border-color:var(--cp-border-strong); }
+html[data-finish] .modes button[aria-pressed="true"] svg { color:var(--cp-art-color); }
+/* Keep the illustrations readable on dark stages, independent of the page brightness. */
+:root {
+  --cp-art-ink:var(--cp-text);
+  --cp-art-paper:var(--cp-accent-fg);
+  --cp-tint:var(--cp-accent);
+  --cp-rose:var(--cp-accent);
+}
+html[data-theme="dark"] {
+  --cp-art-ink:var(--cp-accent-fg);
+  --cp-art-paper:var(--cp-text);
+}
+.edge-site, .scene, .artwork {
+  --cp-sun:color-mix(in srgb,var(--cp-warning) 75%,var(--cp-art-paper));
+  --cp-signal:color-mix(in srgb,var(--cp-success) 48%,color-mix(in srgb,var(--cp-art-paper) 83%,var(--cp-tint)));
+  --cp-coral:color-mix(in srgb,var(--cp-rose) 65%,color-mix(in srgb,var(--cp-warning) 58%,var(--cp-tint)));
+  --cp-highlight-ink:color-mix(in srgb,var(--cp-coral) 65%,var(--cp-art-paper));
+}
+.edge-site, .scene {
+  --cp-accent-fg:color-mix(in srgb,var(--cp-art-ink) 94%,var(--cp-tint));
+  --cp-accent:var(--cp-highlight-ink);
+  --cp-text:color-mix(in srgb,var(--cp-art-paper) 94%,var(--cp-tint));
+  --cp-text-soft:color-mix(in srgb,var(--cp-art-paper) 52%,var(--cp-accent-fg));
+  --cp-atmosphere:color-mix(in srgb,var(--cp-tint) 60%,var(--cp-rose));
+  --cp-lamp:color-mix(in srgb,var(--cp-sun) 84%,var(--cp-tint));
+}
+.edge-site .packets, .edge-site .documents { stroke:var(--cp-signal); }
+.edge-site .spark, .edge-site .status-lights { fill:var(--cp-lamp); }
+.edge-site .status-lights { stroke:var(--cp-lamp); }
+.scene [data-label="CYCLIST"], .scene [data-label="HAZARD"] { fill:var(--cp-lamp); }
+.scene :is([data-label="CYCLIST"],[data-label="HAZARD"]) > .detection { color:var(--cp-lamp); }
+.scene [data-label="LOGO"] > .detection { color:var(--cp-signal); }
+.scene .track[data-label="CAR"], .scene .jacket { fill:var(--cp-highlight-ink); }
+.scene #beacon { fill:var(--cp-lamp); }
+html[data-finish] .artwork { --cp-accent:color-mix(in srgb,var(--cp-rose) 62%,var(--cp-tint)); }
+html[data-finish] #cocktails .garnish.chosen { color:var(--cp-sun); }
+html[data-finish] #cocktails .garnish.chosen circle:first-child { fill:currentColor; }
+html[data-finish] #chess .artwork .rose { fill:color-mix(in srgb,var(--cp-accent) 70%,var(--cp-warning)); }
+.cube .face span { background:var(--cp-tile); }
+html[data-finish] .cube .face span:nth-child(4n) { background:var(--cp-sun); }
+html[data-finish] .cube .face span:nth-child(7) { background:var(--cp-signal); }
 [data-pattern="dots"] {
   --cp-texture:radial-gradient(color-mix(in srgb,var(--cp-glint) 35%,transparent) .75px, transparent 1px);
   --pattern-size:18px 18px;
@@ -465,7 +521,7 @@ html[data-finish] :is(.project,.print,.button:not(.primary),.pager .side,.transp
 }
 html[data-finish] .artwork {
   background-image:radial-gradient(ellipse at center,var(--cp-accent-soft),transparent 70%),var(--cp-texture);
-  background-size:100% 100%,var(--pattern-size);
+  background-size:100% 100%,var(--pattern-size),var(--pattern-size);
 }
 @media (max-width:860px) {
   html[data-finish] .hero .modes { background-color:var(--cp-card); }
@@ -495,10 +551,11 @@ html:has(#gallery[open]) { view-transition-name:none; }
 ::view-transition-old(sculpture) { display:none; }
 ::view-transition-new(sculpture) { animation:none; mix-blend-mode:normal; }
 ::view-transition { pointer-events:none; }
-@supports not (view-transition-name:root) {
-  .theme-fade :is(body,header,footer,#gallery,button,.project,.hero-band) {
-    transition:background-color 1.25s ease-in-out, color 1.25s ease-in-out, border-color 1.25s ease-in-out;
-  }
+.theme-fade :is(body,header,footer,#gallery,button,.project,.hero-band) {
+  transition:background-color 1.25s ease-in-out, color 1.25s ease-in-out, border-color 1.25s ease-in-out;
+}
+.theme-fade main svg, .theme-fade main svg * {
+  transition:color 1.25s ease-in-out, fill 1.25s ease-in-out, stroke 1.25s ease-in-out, stop-color 1.25s ease-in-out;
 }
 .gallery-head, .gallery-actions { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; gap:8px; }
 .gallery-head .mono { color:var(--cp-accent); }
@@ -547,9 +604,11 @@ html:has(#gallery[open]) { view-transition-name:none; }
   .fullscreen { padding:0; }
   .fullscreen span, .fullscreen kbd { display:none; }
 }
-@media (max-width:860px), (pointer:coarse) and (max-width:960px) {
+@media (max-width:860px), (pointer:coarse) and (max-width:960px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
   .deck body { --rail:clamp(16px,5vw,32px); }
   .layout, .pager .side { display:none; }
+  header { padding-top:env(safe-area-inset-top,0px); }
+  .deck footer { padding-bottom:max(8px,env(safe-area-inset-bottom,0px)); }
 }
 @media (min-width:861px) and (max-height:800px) {
   .hero { padding-block:12px; }
@@ -560,7 +619,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
 @media (min-width:861px) and (max-width:1120px) {
   .specialties { display:grid; grid-template-columns:max-content max-content; gap:6px 24px; margin-bottom:12px; }
 }
-@media (max-width: 860px) {
+@media (max-width:860px), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
   .after-link { display:none; }
   .wrap { width: calc(100% - 40px); }
   .profile { grid-template-columns:1fr; }
@@ -689,6 +748,56 @@ html:has(#gallery[open]) { view-transition-name:none; }
   .deck .artwork { max-width:clamp(44px,100cqh - 116px,160px); }
   .deck .caption::after { display:none; }
 }
+@media (orientation:landscape) and (max-height:540px) and (max-width:960px) {
+  .deck body {
+    --rail:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+  }
+  .deck .topbar, .deck footer .wrap, .deck .hero { width:calc(100% - 2 * var(--rail)); }
+  .deck .topbar { min-height:48px; }
+  .deck footer { padding-block:2px max(2px,env(safe-area-inset-bottom,0px)); }
+  .deck .hero-band { background-image:radial-gradient(ellipse at 75% 45%,var(--cp-accent-soft),transparent 50%); }
+  .deck .hero {
+    grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto auto auto;
+    column-gap:clamp(12px,3vw,32px); row-gap:clamp(5px,2dvh,12px);
+    text-align:left; padding-block:8px; align-content:center;
+  }
+  .deck .intro { display:contents; }
+  .deck .hero :is(.mission,.desktop-copy,.drag-hint) { display:none; }
+  .deck .hero .mobile-copy { display:inline; }
+  .deck h1 { grid-area:1/1; font-size:min(7.1vw,14dvh); line-height:1; margin:0; letter-spacing:-.06em; }
+  .deck h1 span { display:inline; }
+  .deck .role { grid-area:2/1; font-size:clamp(.95rem,2.2vw,1.15rem); margin:0; }
+  .deck .role strong { color:var(--cp-text); }
+  .deck .role .mobile-copy { color:var(--cp-accent); }
+  .deck .specialties { grid-area:3/1; display:flex; justify-content:space-between; gap:4px; margin:0; }
+  .deck .specialties li { flex-direction:row; gap:4px; font-size:clamp(.7rem,1.5vw,.84rem); }
+  .deck .specialties svg { width:14px; height:14px; }
+  .deck .intro-copy { grid-area:4/1; margin:0; width:100%; }
+  .deck .lead { font-size:1.08rem; line-height:1.2; margin:0; }
+  .deck .bio { font-size:clamp(.88rem,1.8vw,1rem); line-height:1.35; margin:4px 0 0; text-wrap:pretty; }
+  .deck .hero .actions { grid-area:5/1; display:flex; margin:0; gap:8px; width:100%; }
+  .deck .hero .button { font-size:clamp(.82rem,1.65vw,.95rem); padding-inline:10px; gap:6px; }
+  .deck .hero .primary span { transform:rotate(-90deg); }
+  .deck .hero .board {
+    grid-area:1/2/6; width:100%; align-self:stretch; display:grid;
+    grid-template-rows:minmax(94px,1fr) auto; justify-items:center;
+  }
+  .deck .art-stage { display:grid; place-items:center; container-type:size; width:100%; }
+  .deck .art-stage canvas { width:min(100%,115cqh); }
+  .deck .hero .modes { grid-row:2; margin:0; width:100%; max-width:390px; gap:4px; }
+  .deck .hero .modes button { padding:4px; font:600 clamp(.75rem,1.65vw,.9rem)/1.15 "Segoe UI", Aptos, Calibri, sans-serif; }
+  .deck .hero .modes svg { display:none; }
+}
+@media (orientation:landscape) and (max-height:540px) and (max-width:720px) {
+  .deck .specialties svg { display:none; }
+  .deck .hero .button { padding-inline:6px; }
+  .deck .hero .button span { display:none; }
+}
+@media (orientation:landscape) and (max-height:350px) {
+  .deck .hero .specialties { display:none; }
+  .deck .hero .intro-copy { grid-row:3 / 5; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
@@ -760,11 +869,12 @@ html:has(#gallery[open]) { view-transition-name:none; }
       </div>
       <figure class="board" aria-label="Interactive particle sculpture">
         <div class="art-stage">
-          <canvas id="art" tabindex="0" aria-label="Particle sculpture. Swipe, drag or use Up and Down to rotate. Press Space to toggle motion."></canvas>
+          <canvas id="art" tabindex="0" aria-keyshortcuts="Enter P" aria-label="Particle sculpture. Press Enter for arrow-key rotation, Tab to leave, or P to toggle motion."></canvas>
         </div>
         <figcaption class="drag-hint">
           <svg width="19" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 4 1 8l4 4m10-8 4 4-4 4M1 8h18"/></svg>
-          Swipe or drag to rotate
+          <span class="pointer-hint">Swipe or drag to rotate</span>
+          <span class="key-hint">Arrows to rotate · Tab to leave</span>
         </figcaption>
         <div class="modes" role="group" aria-label="Explore my work from two perspectives">
           <button type="button" data-select="systems" aria-pressed="true">
@@ -792,8 +902,8 @@ html:has(#gallery[open]) { view-transition-name:none; }
         <svg class="edge-site" viewBox="72 -16 376 162" role="img" aria-label="Local documents flow through a stack of on-site servers to a chat reply">
           <defs>
             <radialGradient id="edge-light">
-              <stop stop-color="var(--cp-accent)" stop-opacity=".35"/>
-              <stop offset="1" stop-color="var(--cp-accent)" stop-opacity="0"/>
+              <stop stop-color="var(--cp-atmosphere)" stop-opacity=".47"/>
+              <stop offset="1" stop-color="var(--cp-atmosphere)" stop-opacity="0"/>
             </radialGradient>
             <pattern id="floor" width="64" height="32" patternUnits="userSpaceOnUse">
               <path d="M0 0l64 32m0-32L0 32" fill="none" stroke="var(--cp-accent)" opacity=".12"/>
@@ -802,7 +912,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
               <path d="M-43 0 0-19 43 0v12L0 31l-43-19Z" fill="currentColor"/>
               <path d="M-43 0 0-19 43 0 0 19Z" fill="var(--cp-accent)" fill-opacity=".36"/>
               <path d="M0 19v12L43 12V0Z" fill="var(--cp-accent)" fill-opacity=".15"/>
-              <path d="M-36 9l13 5.8m8 3.5 1 .5m5 2.1 1 .5M11 20l23-10" stroke-width="2.4" stroke-linecap="round"/>
+              <path class="status-lights" d="M-36 9l13 5.8m8 3.5 1 .5m5 2.1 1 .5M11 20l23-10" stroke-width="2.4" stroke-linecap="round"/>
             </g>
             <path id="page" d="M0 0h28l11 11v38H0Z"/>
             <path id="circuit" d="M138 74l46 23 51-25m50 0 51 25 46-23M138 87l46 23 51-25m50 0 51 25 46-23"/>
@@ -814,7 +924,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
             <use href="#circuit" opacity=".48" stroke-width="1.5"/>
             <use href="#circuit" class="packets" stroke-width="3"/>
           </g>
-          <g transform="translate(112 37) skewY(-13)" fill="currentColor" stroke="var(--cp-accent)" stroke-width="1.6" stroke-linejoin="round">
+          <g class="documents" transform="translate(112 37) skewY(-13)" fill="currentColor" stroke-width="1.6" stroke-linejoin="round">
             <use href="#page" transform="translate(-12 -12)" opacity=".44"/>
             <use href="#page" transform="translate(-6 -6)" opacity=".76"/>
             <use href="#page"/>
@@ -851,10 +961,11 @@ html:has(#gallery[open]) { view-transition-name:none; }
             <defs>
               <linearGradient id="dusk" x2="0" y2="1">
                 <stop stop-color="currentColor"/>
-                <stop offset="1" stop-color="var(--cp-accent)"/>
+                <stop offset=".72" stop-color="var(--cp-atmosphere)"/>
+                <stop offset="1" stop-color="var(--cp-coral)"/>
               </linearGradient>
               <pattern id="windows" width="6" height="7" patternUnits="userSpaceOnUse">
-                <path d="M1 3h3" stroke="var(--cp-accent)" opacity=".45"/>
+                <path d="M1 3h3" stroke="var(--cp-lamp)" opacity=".6"/>
               </pattern>
               <pattern id="skyline" width="320" height="110" patternUnits="userSpaceOnUse">
                 <path fill="currentColor" d="M0 110V79h17V62h18v9h14V38h23v36h9V53h16v27h20V66h23V48h4v-6h11v6h4v32h19V67h10V32h5v-5h16v5h4v46h14V54h24v27h7V69h12V56h17v15h17v8h16v31Z"/>
@@ -874,15 +985,15 @@ html:has(#gallery[open]) { view-transition-name:none; }
                 <circle r="7"/><path d="M-4 0h8" stroke="var(--cp-accent-fg)" stroke-width="1.5"/>
               </g>
               <g id="box-template" class="detection">
-                <rect stroke-opacity=".5"/>
+                <rect stroke-opacity=".32"/>
                 <path stroke-width="2"/>
-                <rect y="-16" height="16" fill="currentColor" stroke="none"/>
+                <rect class="label-bg" y="-16" height="16" rx="2" fill="currentColor"/>
                 <text x="4" y="-4"></text>
               </g>
             </defs>
             <g id="traffic-shot">
             <rect width="520" height="110" fill="url(#dusk)"/>
-            <circle cx="347" cy="68" r="47" fill="var(--cp-accent)"/>
+            <circle cx="347" cy="68" r="47" fill="var(--cp-lamp)"/>
             <path d="M300 66h94m-94 7h94m-92 8h90m-87 9h84" stroke="currentColor" stroke-opacity=".28" stroke-width="2"/>
             <path d="M0 90V54h30v16h9V38h12v32h16V59h15v17h28V42h20v27h7V56h16v18h29V40h17v28h32V54h22v22h26V59h23v20h23V61h9v26h50V59h7v12h16V48h24v21h36V38h15v34h18V52h20v58H0Z" fill="currentColor" opacity=".33"/>
             <rect id="city" width="840" height="110" fill="url(#skyline)"/>
@@ -898,7 +1009,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
                 <rect x="-51" y="82" width="102" height="36" rx="6"/>
                 <path d="M-47 87h71v14h-71zm77 0h16v14H30zM13 104h10v14H13z" fill="currentColor"/>
                 <path d="M-33 86v16m14-16v16m14-16v16m14-16v16" stroke="var(--cp-text)" stroke-width="2"/>
-                <path d="M-51 108H9m18 0h24" stroke="var(--cp-accent)" stroke-width="5"/>
+                <path d="M-51 108H9m18 0h24" stroke="var(--cp-coral)" stroke-width="5"/>
                 <use href="#wheel" x="-33" y="117"/><use href="#wheel" x="34" y="117"/>
               </g>
               <g class="track" data-label="CAR" transform="translate(260 0)">
@@ -914,7 +1025,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
                   <path d="M-21 114l12-17 9 17h-21l14-14h22L0 114m21 0-8-23h7"/>
                 </g>
                 <circle cx="3" cy="81" r="5.5"/>
-                <path d="M-1 88l-10 10 13 5-3 11m-1-25 7 6 10-3" stroke="var(--cp-accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M-1 88l-10 10 13 5-3 11m-1-25 7 6 10-3" stroke="var(--cp-lamp)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
               </g>
               <g class="track pale" data-label="TRUCK" transform="translate(-76 0)">
                 <rect x="-45" y="81" width="55" height="33" rx="2"/>
@@ -939,10 +1050,12 @@ html:has(#gallery[open]) { view-transition-name:none; }
               </g>
               <g id="pedestrian" class="track pale" data-label="PERSON">
                 <path d="M-46 126V97q0-15 16-15h12v44Z" fill="currentColor" stroke="var(--cp-text)"/>
-                <path d="M-37 126l4-26q2-10 21-14l3-18h21l2 18q20 4 23 15l6 25Z" fill="var(--cp-accent)"/>
+                <path class="jacket" d="M-37 126l4-26q2-10 21-14l3-18h21l2 18q20 4 23 15l6 25Z"/>
                 <path d="M-13 85 4 98l12-12M4 98v28m-27 0 3-23m45 0 4 23" stroke="currentColor" stroke-width="2" fill="none"/>
                 <path d="M-26 87q14 10 11 39" stroke="currentColor" stroke-width="7" fill="none"/>
                 <path d="M-14 76q-17-7-12-25-3-13 11-18 7-11 23-3 17-3 20 14l-5 16-31 14Z" stroke="var(--cp-accent)" fill="currentColor"/>
+                <path d="M-19 60q0-31 23-28" stroke="var(--cp-text)" stroke-width="3" fill="none"/>
+                <rect x="-26" y="52" width="13" height="21" rx="6" fill="var(--cp-accent)" stroke="currentColor" stroke-width="2"/>
                 <g class="track" data-label="FACE">
                   <path d="M-10 53q8-1 14-10 8 8 18 6v13q0 16-13 16T-10 62Z" fill="var(--cp-text)" stroke="currentColor"/>
                   <g fill="none" stroke="currentColor" stroke-width="1.6">
@@ -950,8 +1063,6 @@ html:has(#gallery[open]) { view-transition-name:none; }
                     <path id="eyes" d="M1 57v3m15-3v3" stroke-width="2.4"/>
                   </g>
                 </g>
-                <path d="M-19 60q0-31 23-28" stroke="var(--cp-text)" stroke-width="3" fill="none"/>
-                <rect x="-26" y="52" width="13" height="21" rx="6" fill="var(--cp-accent)" stroke="currentColor" stroke-width="2"/>
               </g>
               <g id="roadwork" class="track" data-label="HAZARD">
                 <path d="M-18 123-5 82H5l13 41Z" stroke="currentColor" stroke-width="2"/>
@@ -1136,9 +1247,9 @@ html:has(#gallery[open]) { view-transition-name:none; }
       </button>
     </div>
     <div class="contact-links mono">
-      <button class="surprise" type="button" aria-label="Surprise me" title="Surprise me" aria-haspopup="dialog" aria-controls="gallery" hidden>
+      <button class="surprise" type="button" aria-label="Surprise me" aria-keyshortcuts="S" title="Surprise me (S)" aria-haspopup="dialog" aria-controls="gallery" hidden>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg>
-        <span>Surprise me</span>
+        <span>Surprise me</span><kbd aria-hidden="true">S</kbd>
       </button>
       <a href="#name" class="home-hint" hidden>Try your new sculpture on Intro</a>
       <a href="#">Back to top &#8593;</a>
@@ -1159,9 +1270,9 @@ html:has(#gallery[open]) { view-transition-name:none; }
   <p id="gallery-hint" class="gallery-hint">Drag or use the arrow keys to rotate. Close to keep this look.</p>
   <div class="gallery-actions">
     <button class="reset-theme" type="button">Reset to default</button>
-    <button class="remix" type="button">
+    <button class="remix" type="button" aria-keyshortcuts="S" title="Shuffle (S)">
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h2c5 0 7 10 12 10h2m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-5q2-2 4-2h2m-3-3 3 3-3 3"/></svg>
-      Shuffle
+      Shuffle <kbd aria-hidden="true">S</kbd>
     </button>
   </div>
 </dialog>
@@ -1273,6 +1384,13 @@ html:has(#gallery[open]) { view-transition-name:none; }
     };
   }
   function stepPage(step) {
+    if (!inDeck()) {
+      const current = sections.findLastIndex(section => section.getBoundingClientRect().top <= innerHeight*.4);
+      const index = Math.max(0,current+step)%sections.length;
+      const top = index === 0 ? 0 : sections[index].getBoundingClientRect().top+scrollY;
+      window.scrollTo({top,behavior:reduced.matches ? "instant" : "smooth"});
+      return;
+    }
     navigate((pendingPage ?? pageIndex)+step);
   }
   for (const button of pageButtons) button.onclick = () => stepPage(Number(button.dataset.step));
@@ -1355,7 +1473,22 @@ html:has(#gallery[open]) { view-transition-name:none; }
     fullscreen.title = active ? "Exit fullscreen (Esc)" : "Fullscreen mode (F)";
   });
   document.addEventListener("keydown", e => {
-    if (gallery.open || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (e.key.toLowerCase() === "s" && !e.target.isContentEditable &&
+        !e.target.matches('input:not([type="range"]),textarea,select')) {
+      e.preventDefault();
+      if (!e.repeat) (gallery.open ? remix : surprise).click();
+      return;
+    }
+    if (e.key === " ") {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (gallery.open) gallery.close();
+      stepPage(e.shiftKey ? -1 : 1);
+      return;
+    }
+    if (gallery.open) return;
+    if (e.target === canvas && canvas.hasAttribute("data-rotating") && Object.hasOwn(directions,e.key)) return;
     if (inDeck() && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       e.preventDefault();
       stepPage(e.key === "ArrowRight" ? 1 : -1);
@@ -1373,7 +1506,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
       return;
     }
     if (!inDeck() || e.target.matches("canvas")) return;
-    if (e.key === " " || e.key === "Enter") {
+    if (e.key === "Enter") {
       if (e.target.closest("a,button,summary")) return;
       e.preventDefault();
       if (!e.repeat) stepPage(e.shiftKey ? -1 : 1);
@@ -1403,6 +1536,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
   const duration = Number(scrub.max);
   let clipFrame = 0, position = 0, halfView = 260;
   let clipVisible = false, autoplay = !reduced.matches;
+  let backgroundPaused = false;
 
   // Size the illustrated tracking boxes once in each object's local coordinates.
   const boxTemplate = clip.querySelector("#box-template");
@@ -1416,6 +1550,9 @@ html:has(#gallery[open]) { view-transition-name:none; }
     outline.setAttribute("width",w);
     outline.setAttribute("height",h);
     corners.setAttribute("d",`M0 8V0h8M${w-8} 0h8v8M${w} ${h-8}v8h-8M8 ${h}H0v-8`);
+    const shadow = corners.cloneNode();
+    shadow.classList.add("frame-shadow");
+    corners.before(shadow);
     label.textContent = object.dataset.label;
     tag.setAttribute("width",label.textContent.length*7.5+8);
     object.append(box);
@@ -1470,7 +1607,8 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }
   function syncClip() {
     cancelAnimationFrame(clipFrame);
-    const playing = autoplay && clipVisible && !document.hidden && !gallery.open;
+    if (backgroundPaused) return;
+    const playing = autoplay && clipVisible && !document.hidden;
     clip.classList.toggle("playing",playing);
     play.setAttribute("aria-label", playing ? "Pause tracking example" : "Play tracking example");
     if (!playing) return;
@@ -1507,15 +1645,27 @@ html:has(#gallery[open]) { view-transition-name:none; }
   const intro = document.querySelector(".intro-copy");
   const words = intro.querySelectorAll(".word span");
   const bios = document.querySelectorAll(".bio p");
-  let typingFrame = 0;
-  function finishTyping() {
+  let typingFrame = 0, resumeTyping = null;
+  function finishIntro() {
     cancelAnimationFrame(typingFrame);
+    resumeTyping = null;
     CSS.highlights?.delete("untyped");
     intro.classList.remove("typing");
+    for (const animation of intro.getAnimations({subtree:true})) animation.cancel();
   }
-  function typeIntro(index,initial=false) {
-    finishTyping();
-    if (reduced.matches || !CSS.highlights || !window.Highlight) return;
+  function revealIntro(index,initial=false) {
+    finishIntro();
+    if (reduced.matches) return;
+    if (mobileView.matches) {
+      const parts = initial ? [intro] : [words[index],bios[index]];
+      for (const part of parts) {
+        part.animate([{opacity:0},{opacity:1}],{
+          duration:initial ? 700 : 450, easing:"ease-out", fill:"backwards"
+        });
+      }
+      return;
+    }
+    if (!CSS.highlights || !window.Highlight) return;
     // Leave the actual text and its line wrapping intact, including inline emphasis.
     const letters = [];
     let delay = 0;
@@ -1526,20 +1676,27 @@ html:has(#gallery[open]) { view-transition-name:none; }
         if (node.parentElement.closest('[aria-hidden="true"]') || !node.parentElement.getClientRects().length) continue;
         for (let i=0;i<node.length;i++) {
           letters.push({node,i,at:delay});
-          delay += headline ? 48 : initial ? 9 : 6;
-          if (node.data[i] === ".") delay += 85;
-          if (node.data[i] === ",") delay += 35;
+          delay += headline ? 76 : initial ? 21 : 18;
+          if (node.data[i] === ".") delay += 130;
+          if (node.data[i] === ",") delay += 65;
         }
       }
     }
     const pending = new Range(), glyph = new Range();
     pending.setEndAfter(bios[index]);
     CSS.highlights.set("untyped",new Highlight(pending));
-    const start = performance.now();
+    let start = performance.now();
     let current = -1;
     function type(now) {
       const elapsed = now-start;
-      if (elapsed >= delay+320) return finishTyping();
+      if (backgroundPaused) {
+        resumeTyping = () => {
+          start = performance.now()-elapsed;
+          typingFrame = requestAnimationFrame(type);
+        };
+        return;
+      }
+      if (elapsed >= delay+320) return finishIntro();
       if (current+1 < letters.length && letters[current+1].at <= elapsed) {
         while (current+1 < letters.length && letters[current+1].at <= elapsed) current++;
         const {node,i} = letters[current];
@@ -1557,8 +1714,9 @@ html:has(#gallery[open]) { view-transition-name:none; }
     }
     type(start);
   }
-  intro.addEventListener("pointerdown",finishTyping);
-  reduced.addEventListener("change",finishTyping);
+  intro.addEventListener("pointerdown",finishIntro);
+  reduced.addEventListener("change",finishIntro);
+  mobileView.addEventListener("change",finishIntro);
   let paused = reduced.matches, visible = true, frame = 0, time = 0, last = 0;
   let target = 0, mix = 0, pitch = 0, yaw = 0, drag = null;
   let hoverPoint = null;
@@ -1613,9 +1771,10 @@ html:has(#gallery[open]) { view-transition-name:none; }
   function draw() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const s = canvas.width / 620;
-    const a = time*.13 + yaw + .27, b = pitch + .26*sin(time*.42);
-    const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
     const blend = mix*mix*(3-2*mix);
+    const a = time*.13 + yaw + .27, b = pitch + .26*sin(time*.42) + .15*blend;
+    const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
+    const roll = -.21*blend, cr = cos(roll), sr = sin(roll);
     const progress = morph ? Math.min(1,(performance.now()-morph.start)/morph.duration) : 1;
     if (progress >= 1 || reduced.matches || paused) morph = null;
     let index = 0;
@@ -1638,7 +1797,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
         const phase = v+2*t+time*.36;
         let dx,dy,dz;
         if (point) {
-          const twist = blend*point[1]*.38;
+          const twist = blend*point[1]*.48;
           dx = breath*(point[0]*cos(twist)-point[2]*sin(twist));
           dy = breath*point[1];
           dz = breath*(point[2]*cos(twist)+point[0]*sin(twist));
@@ -1649,7 +1808,8 @@ html:has(#gallery[open]) { view-transition-name:none; }
           dz = (z+w*sin(phase))*(1-blend) + sz*swell;
         }
         const kz = dx*sa+dz*ca;
-        let rx = dx*ca-dz*sa, ry = dy*cb-kz*sb, depth = (kz*cb+dy*sb)/3.6;
+        const px3 = dx*ca-dz*sa, py3 = dy*cb-kz*sb;
+        let rx = px3*cr-py3*sr, ry = px3*sr+py3*cr, depth = (kz*cb+dy*sb)/3.6;
         if (morph) {
           const from = morph.points;
           rx = from[index]*(1-travel)+rx*travel;
@@ -1784,9 +1944,18 @@ html:has(#gallery[open]) { view-transition-name:none; }
     spinYaw = spinPitch = 0;
     hoverPoint = null;
   });
+  function focusSculpture() {
+    if (!gallery.open) canvas.dataset.rotating = "";
+    canvas.focus({preventScroll:true});
+  }
   function rotateWithKeys(e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === " " && e.target === canvas) {
+    if (e.key === "Enter" && !gallery.open) {
+      e.preventDefault();
+      focusSculpture();
+      return;
+    }
+    if (e.key.toLowerCase() === "p" && e.target === canvas) {
       e.preventDefault();
       if (!e.repeat) { paused = !paused; sync(); }
       return;
@@ -1794,7 +1963,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
     if (!Object.hasOwn(directions,e.key)) return;
     e.preventDefault();
     if (drag) return;
-    if (gallery.open && document.activeElement !== canvas) canvas.focus({preventScroll:true});
+    if (gallery.open && document.activeElement !== canvas) focusSculpture();
     const [x,y] = directions[e.key];
     if (paused || reduced.matches) {
       yaw += x*.12;
@@ -1813,7 +1982,10 @@ html:has(#gallery[open]) { view-transition-name:none; }
   canvas.addEventListener("keydown",rotateWithKeys);
   gallery.addEventListener("keydown",rotateWithKeys);
   window.addEventListener("keyup",e => rotationKeys.delete(e.key));
-  canvas.addEventListener("blur",stopKeys);
+  canvas.addEventListener("blur", () => {
+    delete canvas.dataset.rotating;
+    stopKeys();
+  });
   reduced.onchange = () => { paused = reduced.matches; sync(); };
   function setMode(index) {
     target = index;
@@ -1823,13 +1995,15 @@ html:has(#gallery[open]) { view-transition-name:none; }
       bios[i].setAttribute("aria-hidden",String(i !== target));
     });
   }
-  modes.forEach((button,index) => button.addEventListener("click", () => {
+  modes.forEach((button,index) => button.addEventListener("click", e => {
+    if (e.detail === 0) focusSculpture();
     if (index === target) return;
     setMode(index);
-    typeIntro(index);
+    revealIntro(index);
     sync();
   }));
   const surprise = document.querySelector(".surprise");
+  const remix = gallery.querySelector(".remix");
   const homeStage = canvas.parentElement;
   const placeholder = document.createElement("canvas");
   placeholder.setAttribute("aria-hidden","true");
@@ -1942,7 +2116,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }
   displaySelection(selection,root,null,savedPose);
   if (root.classList.contains("intro-pending")) {
-    typeIntro(target,true);
+    revealIntro(target,true);
     root.classList.remove("intro-pending");
   }
   function rememberPose() {
@@ -1954,15 +2128,49 @@ html:has(#gallery[open]) { view-transition-name:none; }
     if (document.hidden) rememberPose();
   });
   let preview, homePose, themeTransition, fallbackTimer;
-  function blendTheme(update) {
+  const pausedAnimations = new Set();
+  function pauseBackground() {
+    backgroundPaused = true;
+    syncClip();
+    for (const animation of main.getAnimations({subtree:true})) {
+      if (animation.playState === "running" && animation.effect.target !== main) {
+        animation.pause();
+        pausedAnimations.add(animation);
+      }
+    }
+  }
+  function resumeBackground() {
+    if (gallery.open) return;
+    backgroundPaused = false;
+    for (const animation of pausedAnimations) {
+      if (animation.playState === "paused") animation.play();
+    }
+    pausedAnimations.clear();
+    resumeTyping?.();
+    resumeTyping = null;
+    syncClip();
+    showHint();
+  }
+  function blendTheme(update,done) {
     themeTransition?.skipTransition();
-    if (reduced.matches) update();
-    else if (document.startViewTransition) themeTransition = document.startViewTransition(update);
-    else {
-      clearTimeout(fallbackTimer);
+    clearTimeout(fallbackTimer);
+    if (reduced.matches) {
+      root.classList.remove("theme-fade");
+      update();
+      done?.();
+    } else if (document.startViewTransition) {
+      const transition = document.startViewTransition(update);
+      themeTransition = transition;
+      transition.finished.then(() => {
+        if (themeTransition === transition) done?.();
+      });
+    } else {
       root.classList.add("theme-fade");
       update();
-      fallbackTimer = setTimeout(()=>root.classList.remove("theme-fade"),1300);
+      fallbackTimer = setTimeout(() => {
+        root.classList.remove("theme-fade");
+        done?.();
+      },1300);
     }
   }
   function randomSelection() {
@@ -1977,6 +2185,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
     rememberPose();
     hideHint();
     themeTransition?.skipTransition();
+    pauseBackground();
     // Leave the original sculpture in the background until the preview is accepted.
     homePose = capturePose();
     placeholder.width = canvas.width;
@@ -1989,9 +2198,9 @@ html:has(#gallery[open]) { view-transition-name:none; }
     gallery.showModal();
     canvas.autofocus = false;
     displaySelection(preview,gallery,homePose);
-    syncClip();
   };
-  gallery.querySelector(".remix").onclick = () => {
+  remix.onclick = e => {
+    if (e.detail === 0) focusSculpture();
     blendTheme(() => {
       if (!gallery.open) return;
       preview = randomSelection();
@@ -2024,10 +2233,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
       placeholder.replaceWith(canvas);
       displaySelection(selection,root,homePose);
       homePose = null;
-      syncClip();
-    });
-    if (themeTransition && !reduced.matches) themeTransition.finished.then(showHint);
-    else showHint();
+    },resumeBackground);
   });
 
   const piano = document.querySelector("#piano");
@@ -2065,7 +2271,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
       sound.connect(volume).connect(audio.destination);
       sound.start(at);
       sound.stop(at+1.7);
-      keys[note].animate([{fill:ink,transform:reduced.matches ? "none" : "translateY(5px)"},{fill:light,transform:"none"}],{duration:690,delay:i*75});
+      keys[note].animate([{fill:"var(--cp-accent)",transform:reduced.matches ? "none" : "translateY(5px)"},{fill:"var(--cp-text)",transform:"none"}],{duration:690,delay:i*75});
     });
     chord = (chord+1)%chords.length;
   };
@@ -2107,7 +2313,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
     face.style.transform = `${rotation} translateZ(23cqi)`;
     for (let j=0;j<9;j++) {
       const tile = document.createElement("span");
-      tile.style.background = `var(--cp-${tiles[(i+j*2+Math.floor(j/3)*2)%tiles.length]})`;
+      tile.style.setProperty("--cp-tile",`var(--cp-${tiles[(i+j*2+Math.floor(j/3)*2)%tiles.length]})`);
       face.append(tile);
     }
     cube.append(face);
