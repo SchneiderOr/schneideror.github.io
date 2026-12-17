@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Or Schneider | Engineer at Microsoft · AI &amp; Infrastructure</title>
+<meta name="description" content="Or Schneider is an engineer on Microsoft’s Edge AI team working on AI agents, retrieval-augmented generation, real-time video analysis and Kubernetes infrastructure.">
+<meta name="author" content="Or Schneider">
+<meta name="keywords" content="Or Schneider, AI engineer, infrastructure engineer, Microsoft Edge AI, full-stack software engineer, Azure AI Video Indexer, Microsoft Foundry, agentic systems, RAG, Kubernetes, developer tools, product UX">
+<link rel="canonical" href="https://schneideror.github.io/">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://schneideror.github.io/">
+<meta property="og:title" content="Or Schneider | Engineer at Microsoft · AI &amp; Infrastructure">
+<meta property="og:description" content="From Kubernetes to product UX: my work on agents, video intelligence and developer tools.">
+<meta property="profile:first_name" content="Or">
+<meta property="profile:last_name" content="Schneider">
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": "https://schneideror.github.io/",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "Or Schneider",
+    "url": "https://schneideror.github.io/",
+    "jobTitle": "Engineer",
+    "worksFor": { "@type": "Organization", "name": "Microsoft" },
+    "sameAs": ["https://github.com/SchneiderOr", "https://www.linkedin.com/in/schneider-or"],
+    "knowsAbout": ["Edge AI", "Video intelligence", "Retrieval-augmented generation", "Cloud infrastructure", "Kubernetes", "Full-stack development", "Developer experience", "Product design"]
+  }
+}
+</script>
+<script>
+  if (!["light", "dark"].includes(new URLSearchParams(location.search).get("clawpilotTheme"))) {
+    document.documentElement.dataset.theme = "dark";
+  }
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+:root { --mono: Consolas, "Courier New", Courier, monospace; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font: 1rem/1.6 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+a { color: inherit; text-decoration: none; }
+:where(a, button):focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 4px; }
+button { font: inherit; color: inherit; }
+button, .pager, .button, nav, summary { -webkit-user-select:none; user-select:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+button svg, .pager button::before, .pager button::after { pointer-events:none; }
+h1, h2, h3, p { margin: 0; }
+.wrap { width: min(1200px, calc(100% - 88px)); margin-inline: auto; }
+.mono { font: 600 .72rem/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.skip { position: absolute; z-index: 3; left: 12px; top: 12px; padding: 8px; background: var(--cp-surface); transform: translateY(-160%); }
+.skip:focus { transform: none; }
+header, .hero-band, footer { background: var(--cp-surface); }
+html[data-theme="dark"] body, html[data-theme="dark"] :is(header,.hero-band,footer) { background-color: var(--cp-accent-fg); }
+header { border-bottom: 1px solid var(--cp-border); }
+.topbar, nav, .brand, .actions, .work-head, footer .wrap, .contact-links {
+  display: flex; align-items: center;
+}
+.topbar, .work-head, footer .wrap { justify-content: space-between; gap: 16px; }
+.topbar { min-height: 76px; }
+.brand { gap: 12px; white-space: nowrap; }
+.mark { width: 44px; color: var(--cp-accent); }
+nav, .contact-links { gap: 24px; }
+nav a { font-size: .9rem; color: var(--cp-text-soft); }
+nav a:hover, .contact-links a:hover { color: var(--cp-accent); }
+.hero-band {
+  background-image: radial-gradient(ellipse at 76% 46%,var(--cp-accent-soft),transparent 39%);
+  border-bottom: 1px solid var(--cp-border);
+}
+.hero { display: grid; grid-template-columns: minmax(0, .98fr) minmax(0, 1fr); align-items: center; gap: 24px; padding-block: clamp(40px, 5vw, 80px); }
+.kicker, .card-index { color: var(--cp-accent); }
+.kicker::before { content: ""; display: inline-block; width: 20px; height: 2px; margin-right: 12px; background: var(--cp-accent); vertical-align: middle; }
+.role { font-size:clamp(1.12rem,1.85vw,1.55rem); line-height:1.25; font-weight:600; letter-spacing:-.025em; }
+.role strong { color:var(--cp-accent); }
+.mission { max-width:43ch; margin-bottom:24px; font-size:clamp(1.06rem,1.5vw,1.28rem); line-height:1.45; letter-spacing:-.015em; }
+h1 { margin: 28px 0; font-size: min(8.35vw,7.2rem); line-height: .87; letter-spacing: -.07em; font-weight: 800; }
+h1 span { display: block; color: var(--cp-accent); }
+.lead { width:fit-content; font-size: clamp(1.16rem, 2vw, 1.55rem); font-weight: 650; letter-spacing: -.025em; }
+.intro-copy { position:relative; }
+::highlight(untyped) { color:transparent; }
+.intro-copy.typing::after {
+  content:""; position:absolute; pointer-events:none; left:var(--caret-x); top:var(--caret-y);
+  height:var(--caret-height); width:2px; background:var(--cp-accent);
+}
+.word { display:inline-grid; vertical-align:bottom; color:var(--cp-accent); }
+.bio { display:grid; max-width: 46ch; margin-top: 12px; color: var(--cp-text-soft); font-size:1.06rem }
+.word span, .bio p { grid-area:1/1; }
+.intro-copy [aria-hidden="true"] { visibility:hidden; }
+.bio strong { color:var(--cp-text); font-weight:600; }
+.actions { gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+.button, .modes button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px;
+  padding: 8px 14px; border: 1px solid var(--cp-border-strong); border-radius: .625rem;
+  background: var(--cp-surface); cursor: pointer; font-weight: 650;
+  transition: background .18s, border-color .18s;
+}
+.button:hover, .modes button:hover { border-color: var(--cp-accent); }
+.primary { background: var(--cp-accent); border-color: var(--cp-accent); color: var(--cp-accent-fg); }
+.primary:hover { background: var(--cp-accent-hover); }
+.board { margin:0; min-width:0; position:relative; }
+canvas { width:100%; aspect-ratio:1.15; display:block; touch-action:pinch-zoom; cursor:grab; user-select:none; }
+canvas:active { cursor:grabbing; }
+canvas:focus-visible { outline:2px solid var(--cp-accent); border-radius:16px; }
+.drag-hint { display:flex; justify-content:center; gap:8px; align-items:center; color:var(--cp-text-soft); margin:4px 0 12px; font: .75rem var(--mono); }
+.modes { display:flex; justify-content:center; gap:12px; }
+.modes button { background:none; border:none; font: 600 .78rem/1.4 var(--mono); color:var(--cp-text-soft); }
+.modes button:hover { background:var(--cp-sheen); }
+.modes button[aria-pressed="true"] { color:var(--cp-accent); background:var(--cp-accent-soft); }
+.modes svg { width:16px; height:16px; }
+.work { padding-block: 64px 72px; }
+.work-head { margin-bottom: 24px; align-items: baseline; flex-wrap: wrap; }
+.work-head .mono { color: var(--cp-text-soft); }
+h2 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.032em; line-height: 1; }
+.projects { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:16px; }
+.project { padding: clamp(20px, 3vw, 32px); background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; transition: border-color .25s; }
+@media (min-width:621px) {
+  .project { display:grid; grid-row:span 3; grid-template-rows:subgrid; }
+}
+.project:hover { border-color:var(--cp-accent); }
+.project h3 { margin: 8px 0 12px; font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.08; letter-spacing: -.045em; }
+.project p { max-width: 56ch; color: var(--cp-text-soft); }
+.project p + p { margin-top:12px; }
+.project ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.project li { border-top: 1px solid var(--cp-border); }
+.project a { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 8px 0; font-size: .93rem; }
+.project a:hover { color: var(--cp-accent); }
+.tag { color: var(--cp-accent); text-align: right; white-space: nowrap; }
+footer { background: var(--cp-surface); border-top: 1px solid var(--cp-border); padding-block: 28px; }
+footer .wrap, .contact-links { flex-wrap: wrap; }
+.after-hours { padding-block:64px; border-top:1px solid var(--cp-border); }
+.interests { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.print {
+  display:flex; flex-direction:column; text-align:left; cursor:pointer; padding:20px;
+  border:1px solid var(--cp-border); border-radius:16px; background:var(--cp-surface);
+  transition:border-color .25s;
+}
+.print:is(:hover,:focus-visible) { border-color:var(--cp-accent); }
+.print strong { font-size:clamp(1.2rem,2vw,1.65rem); letter-spacing:-.035em; }
+.print .caption { display:flex; width:100%; align-items:center; justify-content:space-between; gap:4px; font:.82rem var(--mono); color:var(--cp-text-soft); }
+.caption::after { content:"↻"; font-size:1.35rem; color:var(--cp-accent); }
+.artwork {
+  width:100%; aspect-ratio:1; display:grid; place-items:center; margin-bottom:20px;
+  background:radial-gradient(ellipse at center,var(--cp-accent-soft),transparent 70%);
+}
+.artwork svg { width:100%; display:block; overflow:visible; }
+.artwork .paper { fill:var(--cp-text); }
+.artwork .rose { fill:var(--cp-accent); }
+.artwork .ink { fill:var(--cp-accent-fg); }
+.artwork .line { stroke:var(--cp-text); stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.garnish:not(.chosen) { display:none; }
+#puzzle .artwork { container-type:inline-size; }
+.cube-space { width:46%; aspect-ratio:1; transform:rotateX(-25deg) rotateY(-35deg); transform-style:preserve-3d; }
+.cube { position:relative; display:block; width:100%; height:100%; transform-style:preserve-3d; transition:transform .75s cubic-bezier(.25,.8,.25,1); }
+.face {
+  position:absolute; inset:0; padding:2%; display:grid; grid-template-columns:repeat(3,1fr); gap:3%;
+  background:var(--cp-accent-fg); backface-visibility:hidden; border-radius:4%;
+}
+.face span { border-radius:13%; }
+@media (max-width: 980px) {
+  .interests { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .print { padding:16px; }
+  .artwork { max-width:200px; align-self:center; margin-bottom:12px; }
+}
+@media (max-width: 540px) {
+  .interests { gap:10px; }
+  .print { padding:10px; }
+  .print strong { font-size:clamp(1rem,4.4vw,1.2rem); }
+  .print .caption { font-size:.72rem; }
+  .caption::after { font-size:1rem; }
+}
+.profile { padding-block:64px; display:grid; grid-template-columns:1.15fr 1fr; gap:clamp(32px,6vw,100px); border-top:1px solid var(--cp-border); }
+.profile h2 { margin:12px 0 28px; }
+.profile p, .stack dd { color:var(--cp-text-soft); margin:0; }
+.timeline { padding-left:4px; }
+.timeline details { position:relative; padding:0 0 24px 24px; }
+.timeline details:not(:last-child)::before { content:""; position:absolute; left:0; top:10px; bottom:-10px; width:1px; background:var(--cp-border-strong); }
+summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:1fr auto; gap:4px 12px; line-height:1.25; }
+summary::-webkit-details-marker { display:none; }
+summary::before { content:""; position:absolute; left:-4px; top:5px; width:9px; height:9px; border-radius:50%; background:var(--cp-accent); }
+summary::after { content:"+"; grid-column:2; grid-row:1 / 3; align-self:center; color:var(--cp-accent); font:1.4rem var(--mono); }
+details[open] summary::after { content:"−"; }
+summary:hover, .profile a { color:var(--cp-accent); }
+summary .mono { color:var(--cp-accent); letter-spacing:.08em; }
+summary strong { font-size:1.3rem; letter-spacing:-.02em; }
+summary small { display:inline-block; margin-left:12px; font-weight:400; font-size:.94rem; color:var(--cp-text-soft); letter-spacing:normal; }
+details p { padding-top:8px; max-width:60ch; }
+.stack div { border-top:1px solid var(--cp-border); padding-block:20px; }
+.stack dt { font-weight:650; font-size:1.15rem; margin-bottom:4px; }
+.stack dd, .role-stack { font: .9rem/1.7 var(--mono); }
+.profile a:hover { text-decoration:underline; }
+.clip, .edge-site { margin:16px 0 0; border-radius:.625rem; overflow:hidden; background:var(--cp-bg-elevated); }
+.clip { position:relative; }
+.scene, .edge-site { display:block; width:100%; aspect-ratio:520/194; min-height:152px; color:light-dark(var(--cp-text),var(--cp-accent-fg)); }
+.scene .track { fill:var(--cp-accent); }
+.scene .track.pale { fill:var(--cp-text); }
+.detection { color:var(--cp-accent); stroke:currentColor; fill:none; }
+.pale > .detection { color:var(--cp-text); }
+.detection text { font:700 12px var(--mono); fill:var(--cp-accent-fg); stroke:none; }
+.clip.hide-boxes .detection { display:none; }
+.packets { stroke-dasharray:5 57; animation:transmit 2s linear infinite; }
+.spark { animation:float 3s ease-in-out infinite; }
+@keyframes transmit { to { stroke-dashoffset:-124; } }
+@keyframes float { 50% { transform:translateY(-6px); } }
+.transport { position:absolute; inset:auto 0 0; display:flex; align-items:center; gap:12px; padding:0 12px 0 4px; background:var(--cp-bg-elevated); }
+.transport button { display:grid; place-items:center; flex:none; width:40px; height:44px; padding:0; border:0; background:none; color:var(--cp-accent); cursor:pointer; }
+.transport button:focus-visible { outline-offset:-4px; }
+.transport button:hover { color:var(--cp-text); }
+.transport button[aria-pressed="false"] { color:var(--cp-text-soft); }
+.transport button[aria-pressed="false"] .focus-point { display:none; }
+.transport input { flex:1; min-width:0; height:32px; margin:0; accent-color:var(--cp-accent); cursor:pointer; }
+.transport span { font: .75rem var(--mono); color:var(--cp-text-soft); }
+.clip.playing .play-icon, .clip:not(.playing) .pause-icon { display:none; }
+.intro, .board { animation: enter .55s both; }
+.board { animation-delay: .12s; }
+@keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.fullscreen, .layout, .pager button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
+  min-height:40px; min-width:40px; background:none; border:1px solid var(--cp-border); border-radius:.625rem;
+}
+.fullscreen, .layout { padding:0 12px; font-size:.86rem; }
+.layout { justify-self:start; color:var(--cp-text-soft); }
+.layout svg { transform:rotate(90deg); }
+.deck .layout svg { transform:none; }
+.fullscreen[hidden], .layout[hidden] { display:none; }
+.fullscreen[aria-pressed="false"] .collapse-icon, .fullscreen[aria-pressed="true"] .expand-icon { display:none; }
+.fullscreen:hover, .layout:hover, .pager button:hover, nav [aria-current] { color:var(--cp-accent); border-color:var(--cp-accent); }
+.fullscreen kbd { color:var(--cp-text-soft); font: .74rem var(--mono); }
+.pager, .deck .contact-links a[href="#"] { display:none; }
+.deck { view-transition-name:none; }
+.deck body { --gutter:64px; height:100dvh; overflow:hidden; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+.deck .topbar { min-height:60px; }
+.deck main {
+  display:flex; min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory; scrollbar-width:none; view-transition-name:section-view;
+}
+::view-transition { pointer-events:none; }
+::view-transition-group(section-view) { animation-duration:180ms; animation-timing-function:ease-out; }
+.deck main > section {
+  flex:0 0 100%; min-width:0; overflow-y:auto; scroll-snap-align:start; scroll-snap-stop:always;
+  border:0; overscroll-behavior-y:contain;
+}
+.deck main > .wrap { display:grid; align-content:safe center; padding:16px max(var(--gutter), (100% - 1200px)/2); }
+.deck .hero { min-height:100%; width:min(1200px, 100% - 2*var(--gutter)); padding-block:20px; }
+.deck .board { justify-self:center; width:min(100%,max(250px, (100dvh - 248px)*1.15)); }
+.deck canvas { touch-action:manipulation; }
+.deck h2 { font-size:clamp(2rem,4.5vh,2.8rem); }
+.deck .work-head { margin-bottom:16px; }
+.deck .project { padding:clamp(16px,2.2vh,24px); }
+.deck .project p, .deck .profile p { line-height:1.45; }
+.deck .project a { min-height:40px; padding-block:6px; }
+.deck .profile { gap:clamp(28px,4vw,64px); }
+.deck .profile h2 { margin:8px 0 16px; }
+.deck .timeline details { padding-bottom:12px; }
+.deck .timeline p { padding-top:6px; }
+.deck .stack div { padding-block:14px; }
+.deck footer { padding-block:8px; }
+.deck footer .wrap { display:grid; grid-template-columns:1fr auto 1fr; }
+.deck .contact-links { justify-self:end; }
+.deck .pager { display:flex; align-items:center; gap:12px; }
+.pager > span { text-align:center; min-width:17ch; color:var(--cp-text-soft); }
+.pager button { font-size:1.2rem; }
+.pager button:disabled { opacity:.35; cursor:default; }
+.pager .side {
+  position:fixed; z-index:2; top:50%; transform:translateY(-50%); width:44px; height:56px;
+  color:var(--cp-accent); background:var(--cp-surface); border-color:var(--cp-border-strong);
+  transition:background .2s, border-color .2s;
+}
+.pager button:first-child { left:10px; }
+.pager button:last-child { right:10px; }
+.pager .side:disabled { visibility:hidden; }
+.pager button:enabled:hover { background:var(--cp-accent-soft); }
+.pager button:enabled:active { color:var(--cp-accent-fg); background:var(--cp-accent); }
+.pager button svg { width:22px; flex:none; }
+.pager button:not(.side) svg { width:18px; }
+.pager .restart { color:var(--cp-accent); gap:6px; padding-inline:10px; border-color:var(--cp-accent); }
+.pager .restart > * { display:none; }
+.pager .restart::before { content:"↺"; line-height:1; }
+.pager .restart::after { content:"Back to intro"; font-size:.84rem; }
+.pager .side.restart { flex-direction:column; gap:3px; padding:0; }
+.pager .side.restart::after { content:"Intro"; font: .62rem var(--mono); }
+@media (max-width: 960px) {
+  .deck body { --gutter:48px; }
+  .pager .side { width:40px; }
+  .pager button:first-child { left:4px; }
+  .pager button:last-child { right:4px; }
+  .fullscreen { padding:0; }
+  .fullscreen span, .fullscreen kbd { display:none; }
+}
+@media (max-width: 860px) {
+  .after-link { display:none; }
+  .wrap { width: calc(100% - 40px); }
+  .hero, .profile { grid-template-columns: 1fr; }
+  h1 { font-size:min(18vw,6.4rem); }
+  h1 span { display:inline; }
+  .board { max-width: 500px; width: 100%; justify-self:center; }
+  .deck .hero { padding-block:12px; gap:8px; }
+  .deck h1 { font-size:min(13.5vw,5.5rem); word-spacing:.09em; line-height:1; margin-block:16px; }
+  .deck .mission { font-size:1rem; margin-bottom:12px; }
+  .deck .bio { font-size:1rem; line-height:1.5; }
+  .deck .actions { margin-top:16px; }
+  .deck .board { width:100%; }
+  .deck canvas { max-width:max(208px,100dvh - 510px); margin-inline:auto; }
+  .deck .drag-hint { margin:0 0 4px; }
+}
+@media (max-width: 620px), (min-width: 861px) and (max-width: 1050px) {
+  summary small { display:block; margin:4px 0 0; }
+}
+@media (max-width: 620px) {
+  .deck body { --gutter:32px; }
+  .deck canvas { max-width:max(200px,100dvh - 594px); }
+  .pager .side { width:28px; min-width:28px; padding:0; }
+  .pager button:first-child { left:0; border-radius:0 .625rem .625rem 0; }
+  .pager button:last-child { right:0; border-radius:.625rem 0 0 .625rem; }
+  .pager button:focus-visible { outline-offset:-3px; }
+  .pager .restart:not(.side) { padding-inline:6px; gap:3px; }
+  .pager .restart:not(.side)::after { content:"Intro"; font-size:.75rem; }
+  .pager .side.restart::after { font-size:.51rem; }
+  nav a span, .deck .contact-links a, .deck .layout span { display:none; }
+  .deck .layout { padding:0; }
+  .deck footer .wrap { grid-template-columns:40px minmax(0,1fr); gap:4px; }
+  .deck .pager { gap:4px; justify-content:center; }
+  .pager > span { min-width:0; letter-spacing:.045em; }
+  .projects { grid-template-columns: 1fr; }
+  .topbar { min-height: 64px; }
+  nav, .contact-links { gap: 12px; }
+  .brand > span:last-child { display: none; }
+  nav a { font-size:.83rem; }
+  .topbar { gap:8px; }
+  .mark { width:34px; }
+  .actions { gap:8px; }
+  .button { font-size:.88rem; padding:8px 10px; gap:6px; }
+  .hero-band { background-image: radial-gradient(ellipse at 50% 76%,var(--cp-accent-soft),transparent 36%); }
+  .projects { gap:24px; }
+  .work, .profile { padding-block:40px; }
+  .modes button { padding:8px; gap:6px; }
+  .mono { font-size:.68rem; }
+  .tag { white-space:normal; }
+}
+@media (max-width: 380px) {
+  nav { gap:6px; }
+  nav a { font-size:.74rem; }
+  .topbar { gap:4px; }
+  .deck footer .wrap { width:calc(100% - 20px); }
+  .pager > .mono { font-size:.62rem; letter-spacing:0; white-space:nowrap; }
+  .button { padding-inline:8px; font-size:.82rem; }
+  .modes { gap:4px; }
+  .modes button { font-size:.69rem; }
+  .modes svg { display:none; }
+}
+@media (max-width: 380px), (min-width:621px) and (max-width:760px) {
+  .transport { gap:4px; padding-inline:0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header>
+  <div class="wrap topbar">
+    <a class="brand mono" href="#" aria-label="Or Schneider, home"><svg class="mark" viewBox="0 0 50 32" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><g id="monogram"><circle cx="15" cy="16" r="12"/><path d="M48 4H36a6 6 0 0 0 0 12h5a6 6 0 0 1 0 12H28"/></g></svg><span>Or Schneider</span></a>
+    <nav aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#experience">Experience</a>
+      <a class="after-link" href="#interests">After hours</a>
+      <a href="https://github.com/SchneiderOr" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span></a>
+      <a href="https://www.linkedin.com/in/schneider-or" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&#8599;</span></a>
+      <button type="button" class="fullscreen" aria-label="Fullscreen mode" aria-pressed="false" aria-keyshortcuts="f" title="Fullscreen mode (F)" hidden>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path class="expand-icon" d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/>
+          <path class="collapse-icon" d="M2 7h5V2m6 0v5h5m0 6h-5v5m-6 0v-5H2"/>
+        </svg>
+        <span>Fullscreen mode</span><kbd aria-hidden="true">F</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero-band" aria-labelledby="name" data-section="Intro">
+    <div class="wrap hero">
+      <div class="intro">
+        <p class="role">Engineer at <strong>Microsoft</strong></p>
+        <h1 id="name">Or <span>Schneider</span></h1>
+        <p class="mission">On the <strong>Edge AI team</strong>, I work on AI agents, retrieval-augmented generation and real-time video analysis that run on customers’ own infrastructure.</p>
+        <div class="intro-copy" aria-live="polite" aria-atomic="true">
+          <p class="lead">How it <span class="word"><span>works.</span><span aria-hidden="true">feels.</span></span></p>
+          <div class="bio">
+            <p>I design and run <strong>production AI systems at scale</strong>, from retrieval APIs to the Kubernetes infrastructure that keeps agents running without a cloud connection.</p>
+            <p aria-hidden="true">I started as a full-stack engineer focused on <strong>frontend and UI</strong>. Today I bring that perspective to <strong>production AI at scale</strong>, designing how people verify an agent’s sources or pinpoint a scene in hours of video.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button primary" href="#work">Explore my work <span aria-hidden="true">&#8595;</span></a>
+          <a class="button" href="mailto:orschneider@microsoft.com" target="_blank" rel="noopener noreferrer">Get in touch <span aria-hidden="true">&#8599;</span></a>
+        </div>
+      </div>
+      <figure class="board" aria-label="Interactive particle sculpture">
+        <canvas id="art" tabindex="0" aria-label="Particle sculpture. Move the pointer, drag or use the arrow keys to rotate. Press Space to toggle motion."></canvas>
+        <figcaption class="drag-hint">
+          <svg width="19" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 4 1 8l4 4m10-8 4 4-4 4M1 8h18"/></svg>
+          Drag to rotate
+        </figcaption>
+        <div class="modes" role="group" aria-label="Explore my work from two perspectives">
+          <button type="button" data-select="systems" aria-pressed="true">
+            <svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="m10 2 8 4-8 4-8-4zM2 10l8 4 8-4M2 14l8 4 8-4"/></svg>
+            Production Systems
+          </button>
+          <button type="button" data-select="product" aria-pressed="false">
+            <svg viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="m3 2 14 6-6 2 5 5-3 3-5-6-2 5Z"/></svg>
+            Product &amp; UX
+          </button>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="work" class="wrap work" aria-labelledby="work-heading" data-section="Work">
+    <div class="work-head"><h2 id="work-heading">What I’m working on</h2><span class="mono">Microsoft / Edge AI · Jan 2025 – Present</span></div>
+    <div class="projects">
+      <article class="project">
+        <div>
+          <div class="card-index mono">01 / Agents</div>
+          <h3>Agentic systems beyond the cloud</h3>
+          <p>I help bring AI agents to places where data has to stay on site. With Foundry Local, teams can ask questions about their own documents and get answers even when the cloud is out of reach.</p>
+          <p>My work spans the Kubernetes deployment, the backend services and the chat experience where people can follow citations back to the source.</p>
+        </div>
+        <svg class="edge-site" viewBox="72 -16 376 162" role="img" aria-label="Local documents flow through a stack of on-site servers to a chat reply">
+          <defs>
+            <radialGradient id="edge-light">
+              <stop stop-color="var(--cp-accent)" stop-opacity=".35"/>
+              <stop offset="1" stop-color="var(--cp-accent)" stop-opacity="0"/>
+            </radialGradient>
+            <pattern id="floor" width="64" height="32" patternUnits="userSpaceOnUse">
+              <path d="M0 0l64 32m0-32L0 32" fill="none" stroke="var(--cp-accent)" opacity=".12"/>
+            </pattern>
+            <g id="rack" stroke="var(--cp-accent)" stroke-linejoin="round" stroke-width="1.3">
+              <path d="M-43 0 0-19 43 0v12L0 31l-43-19Z" fill="currentColor"/>
+              <path d="M-43 0 0-19 43 0 0 19Z" fill="var(--cp-accent)" fill-opacity=".36"/>
+              <path d="M0 19v12L43 12V0Z" fill="var(--cp-accent)" fill-opacity=".15"/>
+              <path d="M-36 9l13 5.8m8 3.5 1 .5m5 2.1 1 .5M11 20l23-10" stroke-width="2.4" stroke-linecap="round"/>
+            </g>
+            <path id="page" d="M0 0h28l11 11v38H0Z"/>
+            <path id="circuit" d="M138 74l46 23 51-25m50 0 51 25 46-23M138 87l46 23 51-25m50 0 51 25 46-23"/>
+          </defs>
+          <rect y="-100" width="520" height="330" fill="currentColor"/>
+          <rect y="-100" width="520" height="330" fill="url(#floor)"/>
+          <ellipse cx="260" cy="66" rx="202" ry="94" fill="url(#edge-light)"/>
+          <g fill="none" stroke="var(--cp-accent)" stroke-linecap="round">
+            <use href="#circuit" opacity=".48" stroke-width="1.5"/>
+            <use href="#circuit" class="packets" stroke-width="3"/>
+          </g>
+          <g transform="translate(112 37) skewY(-13)" fill="currentColor" stroke="var(--cp-accent)" stroke-width="1.6" stroke-linejoin="round">
+            <use href="#page" transform="translate(-12 -12)" opacity=".44"/>
+            <use href="#page" transform="translate(-6 -6)" opacity=".76"/>
+            <use href="#page"/>
+            <path d="M28 0v11h11M7 18h24M7 25h24M7 32h17M7 39h20" fill="none"/>
+          </g>
+          <use href="#rack" x="260" y="86"/>
+          <use href="#rack" x="260" y="69"/>
+          <use href="#rack" x="260" y="52"/>
+          <g class="spark" fill="var(--cp-accent)" stroke="currentColor" stroke-width="1.5">
+            <path d="M260 15Q262 33 278 36Q262 38 260 56Q258 38 242 36Q258 33 260 15Z"/>
+            <path d="M277 11Q278 20 286 21Q278 22 277 31Q276 22 268 21Q276 20 277 11Z"/>
+          </g>
+          <g transform="translate(355 28) skewY(12)">
+            <path d="M7 0h45q7 0 7 7v26q0 7-7 7H23L9 52V40H7q-7 0-7-7V7q0-7 7-7Z" fill="var(--cp-accent)"/>
+            <g fill="currentColor"><circle cx="17" cy="20" r="3"/><circle cx="29" cy="20" r="3"/><circle cx="41" cy="20" r="3"/></g>
+          </g>
+        </svg>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/azure/azure-arc/agents-tools-foundry-local/whats-new#november-2026" target="_blank" rel="noopener noreferrer"><span>Agents and Tools with Foundry Local</span><span class="mono tag">GA &#8599;</span></a></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/azure-arc/agents-tools-foundry-local/agentic-overview" target="_blank" rel="noopener noreferrer"><span>Agent Service</span><span class="mono tag">Public preview &#8599;</span></a></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/azure-arc/agents-tools-foundry-local/disconnected-operations/prepare-disconnected" target="_blank" rel="noopener noreferrer"><span>Disconnected operations</span><span class="mono tag">Public preview &#8599;</span></a></li>
+          <li><a href="https://github.com/Azure-Samples/sovereign-chat-experience-starter" target="_blank" rel="noopener noreferrer"><span>Sovereign Chat Experience Starter</span><span class="mono tag">Source &#8599;</span></a></li>
+        </ul>
+      </article>
+      <article class="project">
+        <div>
+          <div class="card-index mono">02 / Video AI</div>
+          <h3>AI for live and recorded video</h3>
+          <p>With Azure AI Video Indexer, you can jump to a slide even if the speaker never says its title. Our team uses Microsoft Foundry and Azure AI Vision to analyze scenes, transcribe speech, translate captions and summarize recordings.</p>
+          <p>With Azure Arc, teams can detect objects in live streams and transcribe recordings in more than 35 languages without uploading footage to the cloud.</p>
+        </div>
+        <figure class="clip" aria-label="Illustrated example of video object tracking">
+          <svg class="scene" viewBox="0 0 520 194" preserveAspectRatio="xMidYMin slice" role="img" aria-label="Illustrated tracking boxes follow city traffic, then a pedestrian and their face, a storefront logo and a roadwork hazard.">
+            <defs>
+              <linearGradient id="dusk" x2="0" y2="1">
+                <stop stop-color="currentColor"/>
+                <stop offset="1" stop-color="var(--cp-accent)"/>
+              </linearGradient>
+              <pattern id="windows" width="6" height="7" patternUnits="userSpaceOnUse">
+                <path d="M1 3h3" stroke="var(--cp-accent)" opacity=".45"/>
+              </pattern>
+              <pattern id="skyline" width="320" height="110" patternUnits="userSpaceOnUse">
+                <path fill="currentColor" d="M0 110V79h17V62h18v9h14V38h23v36h9V53h16v27h20V66h23V48h4v-6h11v6h4v32h19V67h10V32h5v-5h16v5h4v46h14V54h24v27h7V69h12V56h17v15h17v8h16v31Z"/>
+                <path d="M200 28V15m-48 30V35M60 39V26" stroke="currentColor"/>
+                <path d="M52 44h16v28H52zM193 36h15v42h-15zM231 58h17v20h-17zM83 58h11v21H83zM273 60h11v18h-11z" fill="url(#windows)"/>
+              </pattern>
+              <pattern id="road" width="85" height="12" patternUnits="userSpaceOnUse">
+                <path d="M0 6h46" stroke="var(--cp-text-soft)" stroke-width="2"/>
+              </pattern>
+              <pattern id="shop" width="96" height="112" patternUnits="userSpaceOnUse">
+                <rect x="3" y="8" width="90" height="98" fill="url(#dusk)" opacity=".5"/>
+                <path d="M14 106 62 8h16l-48 98zm23 0L85 8h5l-48 98z" fill="var(--cp-text)" opacity=".09"/>
+                <path d="M2 20h92M2 86h92M48 8v100" stroke="currentColor" stroke-width="3"/>
+                <path d="M10 14h30m16 0h30" stroke="var(--cp-accent)" stroke-width="2" opacity=".58"/>
+              </pattern>
+              <g id="wheel" stroke="currentColor" stroke-width="4">
+                <circle r="7"/><path d="M-4 0h8" stroke="var(--cp-accent-fg)" stroke-width="1.5"/>
+              </g>
+              <g id="box-template" class="detection">
+                <rect stroke-opacity=".5"/>
+                <path stroke-width="2"/>
+                <rect y="-16" height="16" fill="currentColor" stroke="none"/>
+                <text x="4" y="-4"></text>
+              </g>
+            </defs>
+            <g id="traffic-shot">
+            <rect width="520" height="110" fill="url(#dusk)"/>
+            <circle cx="347" cy="68" r="47" fill="var(--cp-accent)"/>
+            <path d="M300 66h94m-94 7h94m-92 8h90m-87 9h84" stroke="currentColor" stroke-opacity=".28" stroke-width="2"/>
+            <path d="M0 90V54h30v16h9V38h12v32h16V59h15v17h28V42h20v27h7V56h16v18h29V40h17v28h32V54h22v22h26V59h23v20h23V61h9v26h50V59h7v12h16V48h24v21h36V38h15v34h18V52h20v58H0Z" fill="currentColor" opacity=".33"/>
+            <rect id="city" width="840" height="110" fill="url(#skyline)"/>
+            <rect y="102" width="520" height="48" fill="currentColor"/>
+            <path d="M0 104h520M0 108h520M0 147h520" stroke="var(--cp-text-soft)" opacity=".5"/>
+            <rect id="lane" y="132" width="605" height="12" fill="url(#road)" opacity=".55"/>
+            <g id="plane" class="track pale" data-label="PLANE" transform="translate(208 37)">
+              <path d="M-31-2h20L4-10h7L4-2h18l7-7h4l-2 11-9 2H4l8 7H5L-10 4h-19q-12-2-2-6Z" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M-27 0h15m3 0h14" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/>
+            </g>
+            <g id="traffic">
+              <g class="track pale" data-label="BUS" transform="translate(92 0)">
+                <rect x="-51" y="82" width="102" height="36" rx="6"/>
+                <path d="M-47 87h71v14h-71zm77 0h16v14H30zM13 104h10v14H13z" fill="currentColor"/>
+                <path d="M-33 86v16m14-16v16m14-16v16m14-16v16" stroke="var(--cp-text)" stroke-width="2"/>
+                <path d="M-51 108H9m18 0h24" stroke="var(--cp-accent)" stroke-width="5"/>
+                <use href="#wheel" x="-33" y="117"/><use href="#wheel" x="34" y="117"/>
+              </g>
+              <g class="track" data-label="CAR" transform="translate(260 0)">
+                <path d="M-45 114l3-11 15-3 12-11q3-3 9-3h15q5 0 9 4l12 10 13 3 5 6v8h-93Z"/>
+                <path fill="currentColor" d="M-22 100l11-10H0v10zm26 0V90h6q3 0 6 3l8 7Z"/>
+                <path d="M-44 109h90m-42-9v15m-17-11h6" stroke="currentColor" opacity=".55"/>
+                <path d="M-44 106h7m75 1h8" stroke="var(--cp-text)" stroke-width="3"/>
+                <use href="#wheel" x="-27" y="117"/><use href="#wheel" x="29" y="117"/>
+              </g>
+              <g class="track" data-label="CYCLIST" transform="translate(428 0)">
+                <g fill="none" stroke="var(--cp-text)" stroke-width="2.5">
+                  <circle cx="-21" cy="114" r="12"/><circle cx="21" cy="114" r="12"/>
+                  <path d="M-21 114l12-17 9 17h-21l14-14h22L0 114m21 0-8-23h7"/>
+                </g>
+                <circle cx="3" cy="81" r="5.5"/>
+                <path d="M-1 88l-10 10 13 5-3 11m-1-25 7 6 10-3" stroke="var(--cp-accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              </g>
+              <g class="track pale" data-label="TRUCK" transform="translate(-76 0)">
+                <rect x="-45" y="81" width="55" height="33" rx="2"/>
+                <path d="M14 89h19l12 15v13H14Z" fill="var(--cp-accent)"/>
+                <path d="M19 93h12l8 11H19Z" fill="currentColor"/>
+                <path d="M-35 98h29m-8-7 8 7-8 7" stroke="currentColor" stroke-width="3" fill="none"/>
+                <use href="#wheel" x="-28" y="117"/><use href="#wheel" x="30" y="117"/>
+              </g>
+            </g>
+            </g>
+            <g id="street-shot" visibility="hidden">
+              <rect width="520" height="150" fill="currentColor"/>
+              <g id="storefront">
+                <rect width="620" height="112" fill="url(#shop)"/>
+                <path d="M0 112h620M0 135h620" stroke="var(--cp-text-soft)" opacity=".6"/>
+                <path d="M0 123h620" stroke="var(--cp-accent)" stroke-width="21" opacity=".13"/>
+                <path d="M0 123h620" stroke="currentColor" stroke-width="21" stroke-dasharray="3 70"/>
+              </g>
+              <g id="shop-logo" class="track" data-label="LOGO">
+                <rect x="-31" y="45" width="62" height="44" rx="8" fill="currentColor" stroke="var(--cp-accent)"/>
+                <use href="#monogram" x="-25" y="51" stroke="var(--cp-accent)" stroke-width="4" fill="none"/>
+              </g>
+              <g id="pedestrian" class="track pale" data-label="PERSON">
+                <path d="M-46 126V97q0-15 16-15h12v44Z" fill="currentColor" stroke="var(--cp-text)"/>
+                <path d="M-37 126l4-26q2-10 21-14l3-18h21l2 18q20 4 23 15l6 25Z" fill="var(--cp-accent)"/>
+                <path d="M-13 85 4 98l12-12M4 98v28m-27 0 3-23m45 0 4 23" stroke="currentColor" stroke-width="2" fill="none"/>
+                <path d="M-26 87q14 10 11 39" stroke="currentColor" stroke-width="7" fill="none"/>
+                <path d="M-14 76q-17-7-12-25-3-13 11-18 7-11 23-3 17-3 20 14l-5 16-31 14Z" stroke="var(--cp-accent)" fill="currentColor"/>
+                <g class="track" data-label="FACE">
+                  <path d="M-10 53q8-1 14-10 8 8 18 6v13q0 16-13 16T-10 62Z" fill="var(--cp-text)" stroke="currentColor"/>
+                  <g fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M-6 55H6v5q-5 6-11 0zm16 0h12v5q-6 6-11 0zm-4 2h4M6 69q5 4 9-1"/>
+                    <path id="eyes" d="M1 57v3m15-3v3" stroke-width="2.4"/>
+                  </g>
+                </g>
+                <path d="M-19 60q0-31 23-28" stroke="var(--cp-text)" stroke-width="3" fill="none"/>
+                <rect x="-26" y="52" width="13" height="21" rx="6" fill="var(--cp-accent)" stroke="currentColor" stroke-width="2"/>
+              </g>
+              <g id="roadwork" class="track" data-label="HAZARD">
+                <path d="M-18 123-5 82H5l13 41Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M-8 91H8l2 7h-20Zm-5 16h26l2 7h-30Z" fill="var(--cp-text)"/>
+                <rect x="-24" y="121" width="48" height="6" rx="2"/>
+                <circle id="beacon" cx="0" cy="76" r="5" fill="var(--cp-text)"/>
+              </g>
+            </g>
+          </svg>
+          <div class="transport">
+            <button type="button" aria-label="Play tracking example">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path class="play-icon" d="M4 2l13 8-13 8Z"/><path class="pause-icon" d="M4 3h4v14H4zm8 0h4v14h-4z"/>
+              </svg>
+            </button>
+            <input type="range" min="0" max="14" step=".1" value="0" aria-label="Scrub through tracking example" />
+            <span>00:00 / 00:14</span>
+            <button type="button" aria-label="Detection overlays" aria-pressed="true" title="Hide detection overlays">
+              <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/>
+                <rect class="focus-point" x="7" y="7" width="6" height="6" rx="1"/>
+              </svg>
+            </button>
+          </div>
+        </figure>
+        <ul>
+          <li><a href="https://video.ai/" target="_blank" rel="noopener noreferrer"><span>Azure AI Video Indexer</span><span class="mono tag">video.ai &#8599;</span></a></li>
+          <li><a href="https://learn.microsoft.com/en-us/azure/azure-video-indexer/arc/azure-video-indexer-enabled-by-arc-overview" target="_blank" rel="noopener noreferrer"><span>Video Indexer on Azure Arc</span><span class="mono tag">Edge docs &#8599;</span></a></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+  <section class="wrap profile" id="experience" aria-label="Experience and skills" data-section="Experience">
+    <div>
+      <span class="mono kicker">Experience / 2015 – 2024</span>
+      <h2>Before Microsoft</h2>
+      <div class="timeline">
+        <details open>
+          <summary>
+            <span class="mono">Jan 2021 – Dec 2024</span>
+            <strong>Showdigs<small>Full stack developer &amp; mobile lead</small></strong>
+          </summary>
+          <p>As mobile lead, I worked with the product team on how people schedule and manage property tours. My work spanned the mobile app, the web experience and the APIs behind both.</p>
+          <p class="role-stack">React Native · Vue · Laravel · Node.js · AWS · DigitalOcean</p>
+        </details>
+        <details open>
+          <summary>
+            <span class="mono">Jul 2018 – Jan 2021</span>
+            <strong>Homeis<small>Full stack developer</small></strong>
+          </summary>
+          <p>We helped immigrants find community in a new country. I led the web platform and played a major role in developing the mobile app and backend APIs.</p>
+          <p class="role-stack">React · TypeScript · Node.js · MongoDB · Elasticsearch · Kubernetes · Google Cloud</p>
+        </details>
+        <details open>
+          <summary>
+            <span class="mono">Jan 2018 – Jun 2018</span>
+            <strong>Inception XR<small>Full stack developer</small></strong>
+          </summary>
+          <p>I took part in developing a streaming platform for 360° video and VR. We used WebVR, Three.js and WebGL to let viewers explore a scene directly in their browser.</p>
+        </details>
+        <details open>
+          <summary>
+            <span class="mono">Oct 2015 – Jan 2018</span>
+            <strong>Bit<small>Frontend engineer</small></strong>
+          </summary>
+          <p>Long before coding copilots went mainstream, we worked on a code search engine and an assistant that brought autocomplete and usage examples to the terminal and IDE. By the time I left, we’d created a community hub where developers could package, manage and share reusable code components.</p>
+        </details>
+      </div>
+      <a href="https://www.linkedin.com/in/schneider-or" target="_blank" rel="noopener noreferrer">Full experience on LinkedIn ↗</a>
+    </div>
+    <div>
+      <span class="mono kicker">How I work</span>
+      <h2>From infra to UX</h2>
+      <dl class="stack">
+        <div><dt>Cloud platforms</dt><dd>Azure · AWS · Google Cloud (GCP) · DigitalOcean</dd></div>
+        <div><dt>Infrastructure &amp; delivery</dt><dd>Kubernetes / AKS · KEDA · Helm · Terraform · Docker</dd></div>
+        <div><dt>Backend &amp; data</dt><dd>C# (.NET) · Python · TypeScript · Node.js · Laravel · PostgreSQL · MongoDB · Elasticsearch</dd></div>
+        <div><dt>AI &amp; retrieval</dt><dd>RAG systems · Microsoft Foundry · Foundry Local · Azure AI Vision · Milvus</dd></div>
+        <div><dt>Frontend &amp; mobile</dt><dd>React · React Native · Angular · Vue · Fluent UI</dd></div>
+        <div><dt>Product &amp; UX</dt><dd>Conversation design · Mobile flows · Interaction design</dd></div>
+      </dl>
+    </div>
+  </section>
+  <section class="wrap after-hours" id="interests" data-section="After hours" aria-labelledby="interests-title">
+    <div class="work-head"><h2 id="interests-title">Off the keyboard</h2><span class="mono">Pick one to try it</span></div>
+    <div class="interests">
+      <button type="button" class="print" id="piano">
+        <span class="artwork" aria-hidden="true">
+          <svg viewBox="0 0 220 220">
+            <g transform="rotate(-9 110 110)">
+              <rect class="ink" x="17" y="57" width="186" height="121" rx="10"/>
+              <rect class="rose" x="17" y="51" width="186" height="116" rx="10"/>
+              <path d="M30 64h40m109 0h10" fill="none" stroke="var(--cp-accent-fg)" stroke-width="4"/>
+              <circle class="ink" cx="167" cy="64" r="3"/>
+              <rect class="ink" x="23" y="73" width="174" height="91" rx="4"/>
+              <g class="paper" id="keys"></g>
+              <path class="ink" d="M42 74h14v56H42zm24 0h14v56H66zm48 0h14v56h-14zm24 0h14v56h-14zm24 0h14v56h-14z"/>
+            </g>
+          </svg>
+        </span>
+        <strong>Piano</strong><span class="caption">Play a chord</span>
+      </button>
+      <button type="button" class="print" id="chess">
+        <span class="artwork" aria-hidden="true">
+          <svg viewBox="0 0 220 220">
+            <defs>
+              <pattern id="squares" width="72" height="72" patternUnits="userSpaceOnUse">
+                <path class="ink" d="M0 0h72v72H0z"/><path class="paper" d="M0 0h36v36H0zm36 36h36v36H36z"/>
+              </pattern>
+            </defs>
+            <g transform="matrix(.94 .32 -.52 .58 72 51)">
+              <rect class="ink" y="10" width="180" height="144"/>
+              <rect width="180" height="144" fill="url(#squares)" stroke="var(--cp-accent-fg)" stroke-width="4"/>
+            </g>
+            <g id="knight" transform="translate(128.52 111.12)">
+              <ellipse class="ink" cy="1" rx="30" ry="8" opacity=".5"/>
+              <g class="rose" stroke="var(--cp-accent-fg)" stroke-linejoin="round" stroke-width="3">
+                <path d="M-19-9q-2-16 15-30l-12 4-12-9 17-21-3-12 12 7 10-6-1 9Q32-56 19-9Z"/>
+                <path d="M-20-14h40l6 11H-26Z"/>
+              </g>
+              <circle class="ink" cx="-10" cy="-54" r="2.5"/>
+              <path d="M5-60q14 8 8 37" fill="none" stroke="var(--cp-accent-fg)" stroke-width="3"/>
+            </g>
+          </svg>
+        </span>
+        <strong>Chess</strong><span class="caption">Move the knight</span>
+      </button>
+      <button type="button" class="print" id="cocktails">
+        <span class="artwork" aria-hidden="true">
+          <svg viewBox="0 0 220 220">
+            <path class="rose" d="M45 77h130l-65 61Z"/>
+            <path class="line" d="M28 61h164l-82 79ZM110 140v46M75 187h70"/>
+            <path class="line" opacity=".65" d="m73 89 23 22"/>
+            <path d="M101 105 176 26" stroke="var(--cp-text)" stroke-width="3" stroke-linecap="round"/>
+            <g class="garnish chosen" transform="translate(150 54)">
+              <circle class="rose" r="24" stroke="var(--cp-accent-fg)" stroke-width="3"/>
+              <path d="M0-20v40M-20 0h40M-14-14l28 28m0-28-28 28" stroke="var(--cp-accent-fg)" stroke-width="2"/>
+            </g>
+            <g class="garnish" transform="translate(144 59) rotate(40)">
+              <ellipse class="paper" cy="-12" rx="14" ry="11"/><ellipse class="paper" cy="14" rx="14" ry="11"/>
+              <circle class="rose" cy="-12" r="5"/><circle class="rose" cy="14" r="5"/>
+            </g>
+            <g class="garnish">
+              <path class="line" d="M130 58q14-19 33-32l1 32"/>
+              <circle class="rose" cx="130" cy="58" r="13"/><circle class="rose" cx="164" cy="58" r="13"/>
+              <path class="line" d="M123 56l3-4m31 4 3-4"/>
+            </g>
+          </svg>
+        </span>
+        <strong>Cocktails</strong><span class="caption">Swap garnish</span>
+      </button>
+      <button type="button" class="print" id="puzzle">
+        <span class="artwork" aria-hidden="true"><span class="cube-space"><span class="cube"></span></span></span>
+        <strong>Rubik’s Cube</strong><span class="caption">Spin the cube</span>
+      </button>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <button class="layout" type="button" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="13" height="5" rx="1"/><rect x="1.5" y="9.5" width="13" height="5" rx="1"/>
+      </svg>
+      <span>Vertical view</span>
+    </button>
+    <div class="pager" role="group" aria-label="Sections. Swipe, use the arrows, or press Space or Enter to advance.">
+      <button type="button" class="side" data-step="-1" tabindex="-1" aria-label="Previous section" title="Previous section (←)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </button>
+      <button type="button" data-step="-1" aria-label="Previous section" aria-keyshortcuts="ArrowLeft" title="Previous section (←)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </button>
+      <span class="mono" role="status"></span>
+      <button type="button" data-step="1" aria-label="Next section" aria-keyshortcuts="ArrowRight Space Enter" title="Next section (→, Space or Enter)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+      <button type="button" class="side" data-step="1" tabindex="-1" aria-label="Next section" title="Next section (→, Space or Enter)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+    <div class="contact-links mono">
+      <a href="mailto:orschneider@microsoft.com" target="_blank" rel="noopener noreferrer">Email &#8599;</a>
+      <a href="#">Back to top &#8593;</a>
+    </div>
+  </div>
+</footer>
+<script>
+  const {sin, cos, PI} = Math;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const root = document.documentElement;
+  const main = document.querySelector("main");
+  const sections = Array.from(main.querySelectorAll("[data-section]"));
+  const fullscreen = document.querySelector(".fullscreen");
+  const layout = document.querySelector(".layout");
+  const pageLabel = document.querySelector(".pager [role=status]");
+  const pageButtons = document.querySelectorAll(".pager button");
+  let pageIndex = 0;
+  const inDeck = () => root.classList.contains("deck");
+
+  function showPage(index) {
+    pageIndex = index;
+    sections.forEach((section,i) => { section.inert = i !== index; });
+    const page = sections[index];
+    for (const link of document.querySelectorAll("nav a[href^='#']")) {
+      if (link.hash === "#"+page.id) link.setAttribute("aria-current","location");
+      else link.removeAttribute("aria-current");
+    }
+    pageLabel.textContent = `${index+1} / ${sections.length} · ${page.dataset.section}`;
+    for (const button of pageButtons) {
+      if (button.dataset.step === "-1") {
+        button.disabled = index === 0;
+        continue;
+      }
+      const restart = index === sections.length-1;
+      const label = restart ? "Back to first page: Intro" : "Next section";
+      button.classList.toggle("restart",restart);
+      button.setAttribute("aria-label",label);
+      button.title = `${label} (→, Space or Enter)`;
+    }
+  }
+  function navigate(index) {
+    if (index === sections.length) {
+      index = 0;
+      sections[0].scrollTop = 0;
+    }
+    if (index < 0 || index >= sections.length || index === pageIndex) return;
+    const change = () => {
+      if (!inDeck()) return;
+      main.scrollTo({left:main.clientWidth*index,behavior:"instant"});
+      showPage(index);
+    };
+    if (reduced.matches) change();
+    else if (document.startViewTransition) document.startViewTransition(change);
+    else {
+      change();
+      main.animate([{opacity:.3},{opacity:1}],{duration:180,easing:"ease-out"});
+    }
+  }
+  for (const button of pageButtons) button.onclick = () => navigate(pageIndex+Number(button.dataset.step));
+  main.addEventListener("scroll", () => {
+    if (!inDeck()) return;
+    const index = Math.round(main.scrollLeft/main.clientWidth);
+    if (sections[index] && index !== pageIndex) showPage(index);
+  });
+  for (const link of document.querySelectorAll('a[href^="#"]:not(.skip)')) {
+    link.addEventListener("click", e => {
+      if (!inDeck() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const index = link.hash ? sections.findIndex(s => "#"+s.id === link.hash) : 0;
+      navigate(index);
+      sections[index].scrollTop = 0;
+    });
+  }
+  function setDeck(enabled, initialIndex) {
+    if (inDeck() === enabled) return;
+    if (enabled) {
+      pageIndex = initialIndex ?? sections.findLastIndex(s => s.getBoundingClientRect().top <= innerHeight*.4);
+      pageIndex = Math.max(0,pageIndex);
+    }
+    const page = sections[pageIndex];
+    const offset = enabled ? Math.max(0,-page.getBoundingClientRect().top) : page.scrollTop;
+    root.classList.toggle("deck",enabled);
+    const label = enabled ? "Vertical view" : "Horizontal view";
+    layout.querySelector("span").textContent = label;
+    layout.setAttribute("aria-label",label);
+    layout.title = label;
+    if (enabled) {
+      window.scrollTo({top:0,behavior:"instant"});
+      main.scrollTo({left:pageIndex*main.clientWidth,behavior:"instant"});
+      page.scrollTop = offset;
+      showPage(pageIndex);
+    } else {
+      for (const s of sections) s.inert = false;
+      document.querySelector("nav [aria-current]")?.removeAttribute("aria-current");
+      const top = pageIndex === 0 && !offset ? 0 : page.getBoundingClientRect().top+scrollY+offset;
+      window.scrollTo({top,behavior:"instant"});
+    }
+  }
+  layout.hidden = false;
+  layout.onclick = () => setDeck(!inDeck());
+  setDeck(true,sections.findIndex(s => s.id === location.hash.slice(1)));
+
+  async function toggleFullscreen() {
+    if (document.fullscreenElement === root) {
+      await document.exitFullscreen();
+      return;
+    }
+    setDeck(true);
+    if (!document.fullscreenEnabled) return;
+    try {
+      await root.requestFullscreen();
+    } catch (error) {
+      console.warn("Browser fullscreen unavailable. Using horizontal view in this window.",error);
+      pageLabel.textContent = "Windowed · "+sections[pageIndex].dataset.section;
+    }
+  }
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.onclick = toggleFullscreen;
+  document.addEventListener("fullscreenchange", () => {
+    const active = document.fullscreenElement === root;
+    fullscreen.setAttribute("aria-pressed",String(active));
+    fullscreen.querySelector("span").textContent = active ? "Exit fullscreen" : "Fullscreen mode";
+    fullscreen.querySelector("kbd").textContent = active ? "Esc" : "F";
+    fullscreen.title = active ? "Exit fullscreen (Esc)" : "Fullscreen mode (F)";
+  });
+  document.addEventListener("keydown", e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (e.key === "Escape" && document.fullscreenElement === root) {
+      e.preventDefault();
+      toggleFullscreen();
+      return;
+    }
+    if (e.target.matches("input,textarea,select,[contenteditable]")) return;
+    if (e.key.toLowerCase() === "f" && !e.repeat) {
+      e.preventDefault();
+      toggleFullscreen();
+      return;
+    }
+    if (!inDeck() || e.target.matches("canvas")) return;
+    if (e.key === " " || e.key === "Enter") {
+      if (e.target.closest("a,button,summary")) return;
+      e.preventDefault();
+      if (!e.repeat) navigate(pageIndex+(e.shiftKey ? -1 : 1));
+      return;
+    }
+    const destinations = {ArrowLeft:pageIndex-1,ArrowRight:pageIndex+1,Home:0,End:sections.length-1};
+    if (Object.hasOwn(destinations,e.key)) {
+      e.preventDefault();
+      navigate(destinations[e.key]);
+    }
+  });
+
+  const clip = document.querySelector(".clip");
+  const play = clip.querySelector("button");
+  const overlays = clip.querySelector("[aria-pressed]");
+  const scrub = clip.querySelector("input");
+  const clock = clip.querySelector(".transport span");
+  const scene = clip.querySelector(".scene");
+  const trafficShot = scene.querySelector("#traffic-shot");
+  const streetShot = scene.querySelector("#street-shot");
+  const storefront = scene.querySelector("#storefront");
+  const eyes = scene.querySelector("#eyes");
+  const beacon = scene.querySelector("#beacon");
+  const city = clip.querySelector("#city");
+  const lane = clip.querySelector("#lane");
+  const cut = 8;
+  const duration = Number(scrub.max);
+  let clipFrame = 0, position = 0, halfView = 260;
+  let clipVisible = false, autoplay = !reduced.matches;
+
+  // Size the illustrated tracking boxes once in each object's local coordinates.
+  const boxTemplate = clip.querySelector("#box-template");
+  function track(object) {
+    const {x,y,width,height} = object.getBBox();
+    const w = width+10, h = height+10;
+    const box = boxTemplate.cloneNode(true);
+    box.removeAttribute("id");
+    box.setAttribute("transform",`translate(${x-5} ${y-5})`);
+    const [outline,corners,tag,label] = box.children;
+    outline.setAttribute("width",w);
+    outline.setAttribute("height",h);
+    corners.setAttribute("d",`M0 8V0h8M${w-8} 0h8v8M${w} ${h-8}v8h-8M8 ${h}H0v-8`);
+    label.textContent = object.dataset.label;
+    tag.setAttribute("width",label.textContent.length*7.5+8);
+    object.append(box);
+    return (cx,cy=0) => {
+      object.setAttribute("transform",`translate(${cx} ${cy})`);
+      const clearance = halfView - Math.abs(cx-260) - w/2;
+      box.setAttribute("opacity",Math.max(0,Math.min(1,clearance/12)));
+    };
+  }
+  const traffic = Array.from(scene.querySelectorAll("#traffic .track"),track);
+  const fly = track(scene.querySelector("#plane"));
+  const walk = track(scene.querySelector("#pedestrian"));
+  track(scene.querySelector('[data-label="FACE"]'));
+  const logo = track(scene.querySelector("#shop-logo"));
+  const roadwork = track(scene.querySelector("#roadwork"));
+  overlays.onclick = () => {
+    const hidden = clip.classList.toggle("hide-boxes");
+    overlays.setAttribute("aria-pressed",String(!hidden));
+    overlays.title = hidden ? "Show detection overlays" : "Hide detection overlays";
+  };
+
+  function seek(seconds) {
+    position = seconds;
+    scrub.value = seconds;
+    scrub.setAttribute("aria-valuetext", `${scrub.value} of ${duration} seconds`);
+    clock.textContent = `00:${String(Math.floor(seconds)).padStart(2,"0")} / 00:${String(duration).padStart(2,"0")}`;
+    const street = seconds >= cut && seconds < duration;
+    trafficShot.style.visibility = street ? "hidden" : "visible";
+    streetShot.style.visibility = street ? "visible" : "hidden";
+    if (street) {
+      const t = (seconds-cut)/(duration-cut);
+      const spread = Math.min(164,halfView*.66);
+      const pan = (1-2*t)*4;
+      storefront.setAttribute("transform",`translate(${pan-4} 0)`);
+      logo(260-spread+pan);
+      roadwork(260+spread+pan);
+      walk(260+Math.max(5,spread-100)*(2*t-1),2*sin(16*PI*t));
+      eyes.setAttribute("opacity",Math.abs(sin(PI*(t*3+.3))) < .08 ? 0 : 1);
+      beacon.setAttribute("opacity",.65+.35*cos(10*PI*t));
+      return;
+    }
+    const progress = seconds === duration ? 0 : seconds/cut;
+    // Wrap offscreen and travel whole pattern periods so the cut is seamless.
+    const spacing = Math.max(124,(halfView+72)/2);
+    traffic.forEach((move,i) => {
+      const step = (progress*traffic.length+i+1) % traffic.length;
+      move(260+(step-2)*spacing);
+    });
+    fly(580-(372+640*progress)%640,35+sin(2*PI*progress));
+    city.setAttribute("transform", `translate(${-320*progress} 0)`);
+    lane.setAttribute("transform", `translate(${-(progress*16%1)*85} 0)`);
+  }
+  function syncClip() {
+    cancelAnimationFrame(clipFrame);
+    const playing = autoplay && clipVisible && !document.hidden;
+    clip.classList.toggle("playing",playing);
+    play.setAttribute("aria-label", playing ? "Pause tracking example" : "Play tracking example");
+    if (!playing) return;
+    const start = performance.now() - position*1000;
+    function advance(now) {
+      seek(Math.max(0,(now-start)/1000) % duration);
+      clipFrame = requestAnimationFrame(advance);
+    }
+    clipFrame = requestAnimationFrame(advance);
+  }
+  play.onclick = () => { autoplay = !autoplay; syncClip(); };
+  scrub.oninput = () => {
+    autoplay = false;
+    syncClip();
+    seek(scrub.valueAsNumber);
+  };
+  new ResizeObserver(() => {
+    halfView = Math.min(260,97*scene.clientWidth/scene.clientHeight);
+    seek(position);
+  }).observe(scene);
+  new IntersectionObserver(([entry]) => {
+    clipVisible = entry.isIntersecting;
+    syncClip();
+  }).observe(clip);
+  document.addEventListener("visibilitychange",syncClip);
+  reduced.addEventListener("change", () => { autoplay = !reduced.matches; syncClip(); });
+
+  const canvas = document.querySelector("#art");
+  const ctx = canvas.getContext("2d");
+  const colors = getComputedStyle(document.documentElement);
+  const ink = colors.getPropertyValue("--cp-accent");
+  const light = colors.getPropertyValue("--cp-text");
+  const modes = document.querySelectorAll("[data-select]");
+  const intro = document.querySelector(".intro-copy");
+  const words = intro.querySelectorAll(".word span");
+  const bios = document.querySelectorAll(".bio p");
+  let typingFrame = 0;
+  function finishTyping() {
+    cancelAnimationFrame(typingFrame);
+    CSS.highlights?.delete("untyped");
+    intro.classList.remove("typing");
+  }
+  function typeIntro(index,initial=false) {
+    finishTyping();
+    if (reduced.matches || !CSS.highlights || !window.Highlight) return;
+    // Leave the actual text and its line wrapping intact, including inline emphasis.
+    const letters = [];
+    let delay = 0;
+    for (const part of [initial ? intro.querySelector(".lead") : words[index], bios[index]]) {
+      const walker = document.createTreeWalker(part,NodeFilter.SHOW_TEXT);
+      const headline = part !== bios[index];
+      for (let node=walker.nextNode(); node; node=walker.nextNode()) {
+        if (node.parentElement.closest('[aria-hidden="true"]')) continue;
+        for (let i=0;i<node.length;i++) {
+          letters.push({node,i,at:delay});
+          delay += headline ? 48 : initial ? 9 : 6;
+          if (node.data[i] === ".") delay += 85;
+          if (node.data[i] === ",") delay += 35;
+        }
+      }
+    }
+    const pending = new Range(), glyph = new Range();
+    pending.setEndAfter(bios[index]);
+    CSS.highlights.set("untyped",new Highlight(pending));
+    const start = performance.now();
+    let current = -1;
+    function type(now) {
+      const elapsed = now-start;
+      if (elapsed >= delay+320) return finishTyping();
+      if (current+1 < letters.length && letters[current+1].at <= elapsed) {
+        while (current+1 < letters.length && letters[current+1].at <= elapsed) current++;
+        const {node,i} = letters[current];
+        pending.setStart(node,i+1);
+        glyph.setStart(node,i);
+        glyph.setEnd(node,i+1);
+        const rect = glyph.getBoundingClientRect();
+        const origin = intro.getBoundingClientRect();
+        intro.style.setProperty("--caret-x",`${rect.right-origin.left+1}px`);
+        intro.style.setProperty("--caret-y",`${rect.top-origin.top}px`);
+        intro.style.setProperty("--caret-height",`${rect.height}px`);
+        intro.classList.add("typing");
+      }
+      typingFrame = requestAnimationFrame(type);
+    }
+    type(start);
+  }
+  intro.addEventListener("pointerdown",finishTyping);
+  reduced.addEventListener("change",finishTyping);
+  let paused = reduced.matches, visible = true, frame = 0, time = 0, last = 0;
+  let target = 0, mix = 0, pitch = 0, yaw = 0, drag = null;
+  let hoverX = 0, hoverY = 0, aimX = 0, aimY = 0;
+
+  // Map the knot and the fluted shell onto the same grid, then rotate the blended points.
+  const rings = Array.from({length: 252}, (_,i) => {
+    const t = i / 252 * 2 * PI;
+    const angle = Math.atan2(-sin(t)+4*sin(2*t),cos(t)+4*cos(2*t));
+    const strands = Array.from({length:38}, (_,j) => {
+      const lat = ((j+.5)/38-.5)*PI;
+      const lon = t + .6*sin(2*lat);
+      const bend = lat + .16*cos(lat)*sin(3*t+5*lat);
+      const radius = 2.66+.53*cos(lat)*cos(5*t-3*lat)+.24*sin(4*lat);
+      return {v:j*2*PI/38, sx:radius*cos(bend)*cos(lon),
+              sy:radius*sin(bend), sz:radius*cos(bend)*sin(lon)};
+    });
+    return {strands, t, x:sin(t)+2*sin(2*t), y:cos(t)-2*cos(2*t), z:-sin(3*t), nx:-sin(angle), ny:cos(angle)};
+  });
+
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const s = canvas.width / 620;
+    const a = time*.13 + yaw + hoverX + .27, b = pitch + hoverY + .26*sin(time*.42);
+    const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
+    const blend = mix*mix*(3-2*mix);
+    for (const {strands,t,x,y,z,nx,ny} of rings) {
+      const w = .56+.11*sin(t*5-time*1.7);
+      const glow = Math.pow(.5+.5*cos(t*3-time*2),12);
+      const swell = blend*(1+.05*sin(t*3+time));
+      for (const {v,sx,sy,sz} of strands) {
+        const phase = v+2*t+time*.36;
+        const offset = w*cos(phase);
+        const dx = (x+offset*nx)*(1-blend) + sx*swell;
+        const dy = (y+offset*ny)*(1-blend) + sy*swell;
+        const dz = (z+w*sin(phase))*(1-blend) + sz*swell;
+        const kz = dx*sa+dz*ca;
+        const depth = (kz*cb+dy*sb)/3.6;
+        const px = (310+72*(dx*ca-dz*sa))*s;
+        const py = canvas.height*.5 + 68*(dy*cb-kz*sb)*s;
+        const size = (1.85+.9*depth+.65*glow)*s;
+        ctx.globalAlpha = Math.min(1,.54+.32*depth+.22*glow);
+        ctx.fillStyle = glow>.76 && sin(phase)>.15 ? light : ink;
+        ctx.fillRect(px-size/2,py-size/2,size,size);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function tick(now) {
+    if (!last) last = now;
+    if (now-last >= 30) {
+      const dt = Math.min(.06,(now-last)/1000);
+      last = now;
+      if (!drag) {
+        time += dt;
+        hoverX += (aimX-hoverX)*.2;
+        hoverY += (aimY-hoverY)*.2;
+      }
+      mix += Math.sign(target-mix)*Math.min(Math.abs(target-mix),dt*1.4);
+      draw();
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    last = 0;
+    if (paused) mix = target;
+    draw();
+    if (visible && !paused) frame = requestAnimationFrame(tick);
+  }
+  new ResizeObserver(() => {
+    const scale = Math.min(2,devicePixelRatio);
+    canvas.width = Math.round(canvas.clientWidth*scale);
+    canvas.height = Math.round(canvas.clientHeight*scale);
+    draw();
+  }).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(canvas);
+  canvas.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, yaw, pitch};
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (drag) {
+      if (drag.id !== e.pointerId) return;
+      yaw = drag.yaw - (e.clientX-drag.x)*2*PI/canvas.clientWidth;
+      pitch = drag.pitch - (e.clientY-drag.y)*2*PI/canvas.clientHeight;
+      draw();
+    } else if (e.pointerType !== "touch" && !paused) {
+      aimX = (.5-e.offsetX/canvas.clientWidth)*2;
+      aimY = (.5-e.offsetY/canvas.clientHeight)*1.6;
+    }
+  });
+  canvas.addEventListener("pointerleave", () => { aimX = aimY = 0; });
+  function release(e) {
+    if (drag?.id !== e.pointerId) return;
+    drag = null;
+    aimX = hoverX;
+    aimY = hoverY;
+  }
+  for (const event of ["pointerup","pointercancel","lostpointercapture"]) {
+    canvas.addEventListener(event,release);
+  }
+  window.addEventListener("blur", () => {
+    drag = null;
+    aimX = aimY = 0;
+  });
+  canvas.addEventListener("keydown", e => {
+    switch (e.key) {
+      case "ArrowLeft": yaw += .18; break;
+      case "ArrowRight": yaw -= .18; break;
+      case "ArrowUp": pitch += .18; break;
+      case "ArrowDown": pitch -= .18; break;
+      case " ": if (!e.repeat) { paused = !paused; sync(); } break;
+      default: return;
+    }
+    e.preventDefault();
+    draw();
+  });
+  reduced.onchange = () => { paused = reduced.matches; sync(); };
+  modes.forEach((button,index) => button.addEventListener("click", () => {
+    if (index === target) return;
+    target = index;
+    modes.forEach((option,i) => {
+      option.setAttribute("aria-pressed",String(i === target));
+      words[i].setAttribute("aria-hidden",String(i !== target));
+      bios[i].setAttribute("aria-hidden",String(i !== target));
+    });
+    typeIntro(index);
+    sync();
+  }));
+  typeIntro(0,true);
+  sync();
+
+  const piano = document.querySelector("#piano");
+  const notes = [261.63,293.66,329.63,349.23,392,440,493.88];
+  const chords = [[0,2,4,6],[1,3,5],[0,3,5],[1,3,4,6]];
+  const keys = notes.map((_,i) => {
+    const key = document.createElementNS("http://www.w3.org/2000/svg","rect");
+    key.setAttribute("x",26+i*24);
+    key.setAttribute("y",76);
+    key.setAttribute("width",22);
+    key.setAttribute("height",84);
+    key.setAttribute("rx",2);
+    document.querySelector("#keys").append(key);
+    return key;
+  });
+  let audio, chord = 0;
+  piano.onclick = async () => {
+    try {
+      audio ??= new AudioContext();
+      if (audio.state === "suspended") await audio.resume();
+    } catch (error) {
+      piano.querySelector(".caption").textContent = "Audio unavailable";
+      console.warn("Could not start piano audio.",error);
+      return;
+    }
+    chords[chord].forEach((note,i) => {
+      const at = audio.currentTime + i*.075;
+      const sound = audio.createOscillator();
+      const volume = audio.createGain();
+      sound.type = "triangle";
+      sound.frequency.value = notes[note];
+      volume.gain.setValueAtTime(0,at);
+      volume.gain.linearRampToValueAtTime(.09,at+.015);
+      volume.gain.exponentialRampToValueAtTime(.0001,at+1.65);
+      sound.connect(volume).connect(audio.destination);
+      sound.start(at);
+      sound.stop(at+1.7);
+      keys[note].animate([{fill:ink,transform:reduced.matches ? "none" : "translateY(5px)"},{fill:light,transform:"none"}],{duration:690,delay:i*75});
+    });
+    chord = (chord+1)%chords.length;
+  };
+
+  const knight = document.querySelector("#knight");
+  const squares = [[2,1],[4,2],[2,3],[0,2]];
+  let square = 0;
+  document.querySelector("#chess").onclick = () => {
+    square = (square+1)%squares.length;
+    const [column,row] = squares[square];
+    const board = document.querySelector("#chess svg > g").transform.baseVal.getItem(0).matrix;
+    const point = new DOMPoint(36*column+18,36*row+18).matrixTransform(board);
+    const from = knight.transform.baseVal.getItem(0).matrix;
+    if (!reduced.matches) {
+      knight.animate([
+        {transform:`translate(${from.e}px,${from.f}px)`},
+        {transform:`translate(${(from.e+point.x)/2}px,${(from.f+point.y)/2-26}px)`},
+        {transform:`translate(${point.x}px,${point.y}px)`}
+      ],{duration:420,easing:"ease-in-out"});
+    }
+    knight.setAttribute("transform",`translate(${point.x} ${point.y})`);
+  };
+
+  const garnishes = document.querySelectorAll(".garnish");
+  let garnish = 0;
+  document.querySelector("#cocktails").onclick = () => {
+    garnishes[garnish].classList.remove("chosen");
+    garnish = (garnish+1)%garnishes.length;
+    garnishes[garnish].classList.add("chosen");
+    if (!reduced.matches) garnishes[garnish].animate([{opacity:0},{opacity:1}],{duration:280});
+  };
+
+  const cube = document.querySelector(".cube");
+  const tiles = ["accent","text","border-strong","accent-hover","text-soft"];
+  const faces = ["rotateY(0deg)","rotateY(90deg)","rotateY(180deg)","rotateY(-90deg)","rotateX(90deg)","rotateX(-90deg)"];
+  faces.forEach((rotation,i) => {
+    const face = document.createElement("span");
+    face.className = "face";
+    face.style.transform = `${rotation} translateZ(23cqi)`;
+    for (let j=0;j<9;j++) {
+      const tile = document.createElement("span");
+      tile.style.background = `var(--cp-${tiles[(i+j*2+Math.floor(j/3)*2)%tiles.length]})`;
+      face.append(tile);
+    }
+    cube.append(face);
+  });
+  let turns = 0;
+  document.querySelector("#puzzle").onclick = () => {
+    turns++;
+    cube.style.transform = `rotateY(${turns*90}deg) rotateX(${Math.floor(turns/2)*90}deg)`;
+  };
+</script>
+</body>
+</html>
