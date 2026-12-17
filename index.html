@@ -43,6 +43,13 @@
   if (!["light", "dark"].includes(new URLSearchParams(location.search).get("clawpilotTheme"))) {
     document.documentElement.dataset.theme = "dark";
   }
+  const mobileView = matchMedia("(max-width:860px), (pointer:coarse) and (max-width:960px)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  // Reserve the first slide and its text before the browser paints a partial document.
+  document.documentElement.classList.add("deck");
+  if (!reduced.matches && CSS.highlights && window.Highlight) {
+    document.documentElement.classList.add("intro-pending");
+  }
 </script>
 <style>
 :root {
@@ -147,6 +154,7 @@ h1 { margin: 28px 0; font-size: min(8.35vw,7.2rem); line-height: .87; letter-spa
 h1 span { display: block; color: var(--cp-accent); }
 .lead { width:fit-content; font-size: clamp(1.16rem, 2vw, 1.55rem); font-weight: 650; letter-spacing: -.025em; }
 .intro-copy { position:relative; }
+.intro-pending .intro-copy { opacity:0; }
 ::highlight(untyped) { color:transparent; }
 .intro-copy.typing::after {
   content:""; position:absolute; pointer-events:none; left:var(--caret-x); top:var(--caret-y);
@@ -298,14 +306,11 @@ details p { padding-top:8px; max-width:60ch; }
 .fullscreen:hover, .layout:hover, .pager button:hover, nav [aria-current] { color:var(--cp-accent); border-color:var(--cp-accent); }
 .fullscreen kbd { color:var(--cp-text-soft); font: .74rem var(--mono); }
 .pager, .deck .contact-links a[href="#"] { display:none; }
-.deck { view-transition-name:none; }
 .deck body { --rail:64px; height:100dvh; overflow:hidden; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
 .deck main {
   display:flex; min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain;
-  scroll-snap-type:x mandatory; scrollbar-width:none; view-transition-name:section-view;
+  scroll-snap-type:x mandatory; scrollbar-width:none;
 }
-::view-transition { pointer-events:none; }
-::view-transition-group(section-view) { animation-duration:180ms; animation-timing-function:ease-out; }
 .deck main > section {
   flex:0 0 100%; min-width:0; overflow-y:auto; scroll-snap-align:start; scroll-snap-stop:always;
   border:0; overscroll-behavior-y:contain; scrollbar-width:thin; scrollbar-color:var(--cp-border-strong) transparent;
@@ -324,10 +329,16 @@ details p { padding-top:8px; max-width:60ch; }
 .deck .timeline p { padding-top:6px; }
 .deck .stack div { padding-block:14px; }
 .deck footer { padding-block:8px; }
-.deck footer .wrap { display:grid; grid-template-columns:1fr auto 1fr; }
-.deck .contact-links { justify-self:end; }
-.deck .pager { display:flex; align-items:center; gap:12px; }
-.pager > span { text-align:center; min-width:17ch; color:var(--cp-text-soft); }
+.deck footer .wrap { display:grid; grid-template-columns:minmax(0,1fr) min(100%,280px) minmax(0,1fr); gap:0; }
+.deck .contact-links { grid-column:3; justify-self:end; }
+.deck .pager { grid-column:2; display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; }
+.pager [role="status"] {
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; text-align:center;
+  color:var(--cp-text-soft); font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.pager .page-name { color:var(--cp-text); }
+.pager [role="status"] [aria-hidden] { color:var(--cp-accent); }
+.pager button:not(.side) { height:44px; padding:0; }
 .pager button { font-size:1.2rem; }
 .pager button:disabled { opacity:.35; cursor:default; }
 .pager .side {
@@ -342,12 +353,9 @@ details p { padding-top:8px; max-width:60ch; }
 .pager button:enabled:active { color:var(--cp-accent-fg); background:var(--cp-accent); }
 .pager button svg { width:22px; flex:none; }
 .pager button:not(.side) svg { width:18px; }
-.pager .restart { color:var(--cp-accent); gap:6px; padding-inline:10px; border-color:var(--cp-accent); }
+.pager .restart { color:var(--cp-accent); padding:0; border-color:var(--cp-accent); }
 .pager .restart > * { display:none; }
 .pager .restart::before { content:"↺"; line-height:1; }
-.pager .restart::after { content:"Back to intro"; font-size:.84rem; }
-.pager .side.restart { flex-direction:column; gap:3px; padding:0; }
-.pager .side.restart::after { content:"Intro"; font: .62rem var(--mono); }
 @media (max-width:919px) {
   .deck main > .work { padding-block:28px; }
   .deck .work-head { gap:12px; margin-bottom:24px; }
@@ -368,7 +376,7 @@ details p { padding-top:8px; max-width:60ch; }
 }
 @media (max-width:860px), (pointer:coarse) and (max-width:960px) {
   .deck body { --rail:clamp(16px,5vw,32px); }
-  .pager .side { display:none; }
+  .layout, .pager .side { display:none; }
 }
 @media (min-width:861px) and (max-height:800px) {
   .hero { padding-block:12px; }
@@ -435,13 +443,8 @@ details p { padding-top:8px; max-width:60ch; }
 }
 @media (max-width: 620px) {
   .pager button:focus-visible { outline-offset:-3px; }
-  .pager .restart:not(.side) { padding-inline:6px; gap:3px; }
-  .pager .restart:not(.side)::after { content:"Intro"; font-size:.75rem; }
-  nav a span, .deck .contact-links a, .deck .layout span { display:none; }
-  .deck .layout { padding:0; }
-  .deck footer .wrap { grid-template-columns:40px minmax(0,1fr); gap:4px; }
-  .deck .pager { gap:4px; justify-content:center; }
-  .pager > span { min-width:0; letter-spacing:.045em; }
+  nav a span, .deck .contact-links { display:none; }
+  .pager > span { letter-spacing:.045em; }
   nav, .contact-links { gap: 12px; }
   nav a { font-size:.83rem; }
   .topbar { gap:8px; }
@@ -451,11 +454,8 @@ details p { padding-top:8px; max-width:60ch; }
   .tag { white-space:normal; }
 }
 @media (pointer:coarse) {
-  .layout, .fullscreen, .pager button:not(.side), .transport button { min-width:44px; min-height:44px; }
+  .layout, .fullscreen, .transport button { min-width:44px; min-height:44px; }
   .deck .project a { min-height:48px; }
-}
-@media (pointer:coarse) and (max-width:620px) {
-  .deck footer .wrap { grid-template-columns:44px minmax(0,1fr); }
 }
 @media (max-width: 440px) {
   .transport { gap:4px; padding-inline:0; }
@@ -468,7 +468,6 @@ details p { padding-top:8px; max-width:60ch; }
   nav a { font-size:.74rem; }
   .topbar { gap:4px; width:calc(100% - 24px); }
   .deck footer .wrap { width:calc(100% - 20px); }
-  .pager > .mono { font-size:.62rem; letter-spacing:0; white-space:nowrap; }
   .modes svg { display:none; }
 }
 @media (max-width:860px) and (max-height:740px) {
@@ -517,9 +516,9 @@ details p { padding-top:8px; max-width:60ch; }
   <div class="wrap topbar">
     <a class="brand mono" href="#" aria-label="Or Schneider, home"><svg class="mark" viewBox="0 0 50 32" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><g id="monogram"><circle cx="15" cy="16" r="12"/><path d="M48 4H36a6 6 0 0 0 0 12h5a6 6 0 0 1 0 12H28"/></g></svg><span>Or Schneider</span></a>
     <nav aria-label="Primary">
-      <a href="#work">Work</a>
-      <a href="#experience">Experience</a>
-      <a class="after-link" href="#interests">After hours</a>
+      <a href="#work" aria-label="Now: current work">Now</a>
+      <a href="#experience" aria-label="Before: past experience">Before</a>
+      <a class="after-link" href="#interests" aria-label="Always: personal interests">Always</a>
       <a href="https://github.com/SchneiderOr" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span></a>
       <a href="https://www.linkedin.com/in/schneider-or" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&#8599;</span></a>
       <button type="button" class="fullscreen" aria-label="Fullscreen mode" aria-pressed="false" aria-keyshortcuts="f" title="Fullscreen mode (F)" hidden>
@@ -588,7 +587,7 @@ details p { padding-top:8px; max-width:60ch; }
       </figure>
     </div>
   </section>
-  <section id="work" class="wrap work" aria-labelledby="work-heading" data-section="Work">
+  <section id="work" class="wrap work" aria-labelledby="work-heading" data-section="Now">
     <div class="work-head"><h2 id="work-heading">What I’m working on</h2><span class="mono">Microsoft / Edge AI · Jan 2025 – Present</span></div>
     <div class="projects">
       <article class="project">
@@ -793,9 +792,9 @@ details p { padding-top:8px; max-width:60ch; }
       </article>
     </div>
   </section>
-  <section class="wrap profile" id="experience" aria-label="Experience and skills" data-section="Experience">
+  <section class="wrap profile" id="experience" aria-label="Experience and skills" data-section="Before">
     <div>
-      <span class="mono kicker">Experience / 2015 – 2024</span>
+      <span class="mono kicker">Over a decade in software</span>
       <h2>Before Microsoft</h2>
       <div class="timeline">
         <details open>
@@ -832,7 +831,7 @@ details p { padding-top:8px; max-width:60ch; }
       <a href="https://www.linkedin.com/in/schneider-or" target="_blank" rel="noopener noreferrer">Full experience on LinkedIn ↗</a>
     </div>
     <div>
-      <span class="mono kicker">How I work</span>
+      <span class="mono kicker">Engineering expertise</span>
       <h2>From infra to UX</h2>
       <dl class="stack">
         <div><dt>Cloud platforms</dt><dd>Azure · AWS · Google Cloud (GCP) · DigitalOcean</dd></div>
@@ -844,7 +843,7 @@ details p { padding-top:8px; max-width:60ch; }
       </dl>
     </div>
   </section>
-  <section class="wrap after-hours" id="interests" data-section="After hours" aria-labelledby="interests-title">
+  <section class="wrap after-hours" id="interests" data-section="Always" aria-labelledby="interests-title">
     <div class="work-head"><h2 id="interests-title">Off the keyboard</h2><span class="mono">Pick one to try it</span></div>
     <div class="interests">
       <button type="button" class="print" id="piano">
@@ -934,7 +933,9 @@ details p { padding-top:8px; max-width:60ch; }
       <button type="button" data-step="-1" aria-label="Previous section" aria-keyshortcuts="ArrowLeft" title="Previous section (←)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
       </button>
-      <span class="mono" role="status"></span>
+      <span class="mono" role="status" aria-atomic="true">
+        <span class="page-count">1 / 4</span><span aria-hidden="true">·</span><span class="page-name">Intro</span>
+      </span>
       <button type="button" data-step="1" aria-label="Next section" aria-keyshortcuts="ArrowRight Space Enter" title="Next section (→, Space or Enter)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       </button>
@@ -950,15 +951,17 @@ details p { padding-top:8px; max-width:60ch; }
 </footer>
 <script>
   const {sin, cos, PI} = Math;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
   const main = document.querySelector("main");
   const sections = Array.from(main.querySelectorAll("[data-section]"));
   const fullscreen = document.querySelector(".fullscreen");
   const layout = document.querySelector(".layout");
-  const pageLabel = document.querySelector(".pager [role=status]");
+  const pageCount = document.querySelector(".pager .page-count");
+  const pageName = document.querySelector(".pager .page-name");
   const pageButtons = document.querySelectorAll(".pager button");
   let pageIndex = 0;
+  let pendingPage = null;
+  let fade = null;
   const inDeck = () => root.classList.contains("deck");
 
   function showPage(index) {
@@ -969,7 +972,8 @@ details p { padding-top:8px; max-width:60ch; }
       if (link.hash === "#"+page.id) link.setAttribute("aria-current","location");
       else link.removeAttribute("aria-current");
     }
-    pageLabel.textContent = `${index+1} / ${sections.length} · ${page.dataset.section}`;
+    pageCount.textContent = `${index+1} / ${sections.length}`;
+    pageName.textContent = page.dataset.section;
     for (const button of pageButtons) {
       if (button.dataset.step === "-1") {
         button.disabled = index === 0;
@@ -982,29 +986,60 @@ details p { padding-top:8px; max-width:60ch; }
       button.title = `${label} (→, Space or Enter)`;
     }
   }
+  function cancelFade() {
+    fade?.cancel();
+    fade = null;
+    pendingPage = null;
+  }
   function navigate(index) {
     if (index === sections.length) {
       index = 0;
       sections[0].scrollTop = 0;
     }
-    if (index < 0 || index >= sections.length || index === pageIndex) return;
-    const change = () => {
-      if (!inDeck()) return;
+    if (!sections[index] || index === (pendingPage ?? pageIndex)) return;
+    if (reduced.matches) {
+      cancelFade();
       main.scrollTo({left:main.clientWidth*index,behavior:"instant"});
       showPage(index);
-    };
-    if (reduced.matches) change();
-    else if (document.startViewTransition) document.startViewTransition(change);
-    else {
-      change();
-      main.animate([{opacity:.3},{opacity:1}],{duration:180,easing:"ease-out"});
+      return;
     }
+    // Quick successive presses retarget the same fade instead of stacking animations.
+    if (pendingPage !== null) {
+      pendingPage = index;
+      return;
+    }
+    pendingPage = index;
+    const opacity = getComputedStyle(main).opacity;
+    fade?.cancel();
+    const easing = "cubic-bezier(.33, 0, .67, 1)";
+    const outgoing = main.animate([{opacity},{opacity:0}],{duration:320,easing,fill:"forwards"});
+    fade = outgoing;
+    outgoing.onfinish = () => {
+      if (fade !== outgoing) return;
+      const destination = pendingPage;
+      pendingPage = null;
+      main.scrollTo({left:main.clientWidth*destination,behavior:"instant"});
+      showPage(destination);
+      outgoing.cancel();
+      fade = main.animate([{opacity:0},{opacity:1}],{duration:480,easing});
+    };
   }
-  for (const button of pageButtons) button.onclick = () => navigate(pageIndex+Number(button.dataset.step));
+  function stepPage(step) {
+    navigate((pendingPage ?? pageIndex)+step);
+  }
+  for (const button of pageButtons) button.onclick = () => stepPage(Number(button.dataset.step));
+  reduced.addEventListener("change", () => {
+    const destination = pendingPage;
+    cancelFade();
+    if (destination !== null) navigate(destination);
+  });
   main.addEventListener("scroll", () => {
     if (!inDeck()) return;
     const index = Math.round(main.scrollLeft/main.clientWidth);
-    if (sections[index] && index !== pageIndex) showPage(index);
+    if (sections[index] && index !== pageIndex) {
+      cancelFade();
+      showPage(index);
+    }
   });
   for (const link of document.querySelectorAll('a[href^="#"]:not(.skip)')) {
     link.addEventListener("click", e => {
@@ -1016,7 +1051,8 @@ details p { padding-top:8px; max-width:60ch; }
     });
   }
   function setDeck(enabled, initialIndex) {
-    if (inDeck() === enabled) return;
+    if (initialIndex === undefined && inDeck() === enabled) return;
+    cancelFade();
     if (enabled) {
       pageIndex = initialIndex ?? sections.findLastIndex(s => s.getBoundingClientRect().top <= innerHeight*.4);
       pageIndex = Math.max(0,pageIndex);
@@ -1043,6 +1079,9 @@ details p { padding-top:8px; max-width:60ch; }
   layout.hidden = false;
   layout.onclick = () => setDeck(!inDeck());
   setDeck(true,sections.findIndex(s => s.id === location.hash.slice(1)));
+  mobileView.addEventListener("change", e => {
+    if (e.matches) setDeck(true);
+  });
 
   async function toggleFullscreen() {
     if (document.fullscreenElement === root) {
@@ -1055,7 +1094,6 @@ details p { padding-top:8px; max-width:60ch; }
       await root.requestFullscreen();
     } catch (error) {
       console.warn("Browser fullscreen unavailable. Using horizontal view in this window.",error);
-      pageLabel.textContent = "Windowed · "+sections[pageIndex].dataset.section;
     }
   }
   fullscreen.hidden = !document.fullscreenEnabled;
@@ -1071,7 +1109,7 @@ details p { padding-top:8px; max-width:60ch; }
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     if (inDeck() && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       e.preventDefault();
-      navigate(pageIndex+(e.key === "ArrowRight" ? 1 : -1));
+      stepPage(e.key === "ArrowRight" ? 1 : -1);
       return;
     }
     if (e.key === "Escape" && document.fullscreenElement === root) {
@@ -1089,7 +1127,7 @@ details p { padding-top:8px; max-width:60ch; }
     if (e.key === " " || e.key === "Enter") {
       if (e.target.closest("a,button,summary")) return;
       e.preventDefault();
-      if (!e.repeat) navigate(pageIndex+(e.shiftKey ? -1 : 1));
+      if (!e.repeat) stepPage(e.shiftKey ? -1 : 1);
       return;
     }
     const destinations = {Home:0,End:sections.length-1};
@@ -1274,7 +1312,7 @@ details p { padding-top:8px; max-width:60ch; }
   reduced.addEventListener("change",finishTyping);
   let paused = reduced.matches, visible = true, frame = 0, time = 0, last = 0;
   let target = 0, mix = 0, pitch = 0, yaw = 0, drag = null;
-  let hoverPoint = null, aimYaw = 0, aimPitch = 0;
+  let hoverPoint = null;
   let spinYaw = 0, spinPitch = 0;
 
   // Map the knot and the fluted shell onto the same grid, then rotate the blended points.
@@ -1333,14 +1371,9 @@ details p { padding-top:8px; max-width:60ch; }
           const decay = Math.exp(-2.5*dt);
           yaw += spinYaw*(1-decay)/2.5;
           pitch += spinPitch*(1-decay)/2.5;
-          aimYaw = yaw;
-          aimPitch = pitch;
           spinYaw *= decay;
           spinPitch *= decay;
           if (Math.hypot(spinYaw,spinPitch) < .04) spinYaw = spinPitch = 0;
-        } else {
-          yaw += (aimYaw-yaw)*.2;
-          pitch += (aimPitch-pitch)*.2;
         }
       }
       mix += Math.sign(target-mix)*Math.min(Math.abs(target-mix),dt*1.4);
@@ -1350,7 +1383,10 @@ details p { padding-top:8px; max-width:60ch; }
   }
   function sync() {
     cancelAnimationFrame(frame);
-    if (!visible || paused) spinYaw = spinPitch = 0;
+    if (!visible || paused) {
+      spinYaw = spinPitch = 0;
+      hoverPoint = null;
+    }
     last = 0;
     if (paused) mix = target;
     draw();
@@ -1369,7 +1405,7 @@ details p { padding-top:8px; max-width:60ch; }
   canvas.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0) return;
     spinYaw = spinPitch = 0;
-    endHover();
+    hoverPoint = null;
     canvas.setPointerCapture(e.pointerId);
     drag = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, vx:0, vy:0};
   });
@@ -1388,36 +1424,37 @@ details p { padding-top:8px; max-width:60ch; }
       yaw += dx;
       pitch += dy;
       draw();
-    } else if (e.pointerType !== "touch" && !paused) {
-      spinYaw = spinPitch = 0;
-      // Rotate from the last point inside the canvas, never from an absolute cursor position.
-      if (hoverPoint) {
-        aimYaw -= (e.clientX-hoverPoint.x)*2/canvas.clientWidth;
-        aimPitch -= (e.clientY-hoverPoint.y)*1.6/canvas.clientHeight;
-      }
-      hoverPoint = {x:e.clientX,y:e.clientY};
     }
   });
-  function endHover() {
-    hoverPoint = null;
-    aimYaw = yaw;
-    aimPitch = pitch;
+  function setSpin(vx,vy,limit) {
+    const scale = limit/Math.max(limit,Math.hypot(vx,vy));
+    spinYaw = vx*scale;
+    spinPitch = vy*scale;
   }
-  canvas.addEventListener("pointerleave",endHover);
+  const hero = document.querySelector(".hero-band");
+  hero.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || drag || paused || !visible || e.buttons) {
+      hoverPoint = null;
+      return;
+    }
+    // Keep momentum across the canvas boundary, but never count travel outside the hero.
+    if (hoverPoint) {
+      const dx = (hoverPoint.x-e.clientX)/canvas.clientWidth;
+      const dy = (hoverPoint.y-e.clientY)/canvas.clientHeight;
+      setSpin(spinYaw+dx*5,spinPitch+dy*4,5);
+    }
+    hoverPoint = {x:e.clientX,y:e.clientY};
+  });
+  hero.addEventListener("pointerleave", () => { hoverPoint = null; });
   function release(e) {
     if (drag?.id !== e.pointerId) return;
-    // A held finger, cancelled gesture or mouse release should keep its exact pose.
-    if (e.type === "pointerup" && e.pointerType === "touch" && !paused && visible && e.timeStamp-drag.time < 90) {
-      const speed = Math.hypot(drag.vx,drag.vy);
-      if (speed > .45) {
-        const scale = Math.min(1,9/speed);
-        spinYaw = drag.vx*scale;
-        spinPitch = drag.vy*scale;
-        last = performance.now();
-      }
+    if (e.type === "pointerup" && !paused && visible && e.timeStamp-drag.time < 90 &&
+        Math.hypot(drag.vx,drag.vy) > .45) {
+      setSpin(drag.vx,drag.vy,9);
+      last = performance.now();
     }
     drag = null;
-    endHover();
+    hoverPoint = null;
   }
   for (const event of ["pointerup","pointercancel","lostpointercapture"]) {
     canvas.addEventListener(event,release);
@@ -1425,7 +1462,7 @@ details p { padding-top:8px; max-width:60ch; }
   window.addEventListener("blur", () => {
     drag = null;
     spinYaw = spinPitch = 0;
-    endHover();
+    hoverPoint = null;
   });
   canvas.addEventListener("keydown", e => {
     if (e.defaultPrevented) return;
@@ -1439,7 +1476,7 @@ details p { padding-top:8px; max-width:60ch; }
     }
     e.preventDefault();
     spinYaw = spinPitch = 0;
-    endHover();
+    hoverPoint = null;
     draw();
   });
   reduced.onchange = () => { paused = reduced.matches; sync(); };
@@ -1454,7 +1491,10 @@ details p { padding-top:8px; max-width:60ch; }
     typeIntro(index);
     sync();
   }));
-  typeIntro(0,true);
+  if (root.classList.contains("intro-pending")) {
+    typeIntro(0,true);
+    root.classList.remove("intro-pending");
+  }
   sync();
 
   const piano = document.querySelector("#piano");
