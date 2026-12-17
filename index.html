@@ -50,9 +50,53 @@
   if (!reduced.matches && CSS.highlights && window.Highlight) {
     document.documentElement.classList.add("intro-pending");
   }
+  const originalTheme = document.documentElement.dataset.theme;
+  const storageKey = "or-schneider.surprise.v1";
+  const patterns = ["dots","lines","grid","weave"];
+  const finishes = [
+    ["Bloom","Blush","accent","accent",16],
+    ["Ember","Paprika","danger","danger",21],
+    ["Amber","Marigold","warning","warning",17],
+    ["Orchard","Pistachio","success","warning",20],
+    ["Pine","Meadow","success","success",16],
+    ["Midnight","Porcelain","link","text",22],
+    ["Aubergine","Iris","accent","link",22],
+    ["Copper","Apricot","warning","danger",23],
+    ["Graphite","Ink","text","text",10],
+    ["Rosewood","Sorbet","accent","warning",24],
+    ["Cinder","Parchment","text","warning",13],
+    ["Mulberry","Petal","danger","accent",25]
+  ].flatMap(([dark,day,a,b,weight]) => [dark,day].map((name,j) => ({
+    name, theme:j ? "light" : "dark", weight,
+    tint:`color-mix(in srgb,var(--cp-${a}) 66%,var(--cp-${b}))`
+  })));
+  function applyFinish(html,choice) {
+    const finish = finishes.find(item => item.name === choice?.finish);
+    if (finish && patterns.includes(choice.pattern)) {
+      html.dataset.finish = finish.name;
+      html.dataset.theme = finish.theme;
+      html.dataset.pattern = choice.pattern;
+      html.style.setProperty("--cp-tint",finish.tint);
+      html.style.setProperty("--tint-weight",`${finish.weight}%`);
+    } else {
+      html.dataset.theme = originalTheme;
+      delete html.dataset.finish;
+      delete html.dataset.pattern;
+      html.style.removeProperty("--cp-tint");
+      html.style.removeProperty("--tint-weight");
+    }
+  }
+  // Only apply known theme tokens before first paint, never raw values from storage.
+  let selection = null;
+  try {
+    selection = JSON.parse(localStorage.getItem(storageKey));
+    applyFinish(document.documentElement,selection);
+  } catch (error) {
+    console.warn("Saved theme could not be loaded.",error);
+  }
 </script>
 <style>
-:root {
+:root, #gallery[data-theme="light"] {
   color-scheme: light;
   --cp-bg: #f7f4ef;
   --cp-bg-elevated: #fcfbf8;
@@ -78,7 +122,7 @@
   --cp-sheen: rgba(255, 255, 255, 0.55);
   --cp-highlight: rgba(177, 31, 75, 0.12);
 }
-html[data-theme="dark"] {
+html[data-theme="dark"], #gallery[data-theme="dark"] {
   color-scheme: dark;
   --cp-bg: #3d3b3a;
   --cp-bg-elevated: #343231;
@@ -104,7 +148,7 @@ html[data-theme="dark"] {
   --cp-sheen: rgba(255, 255, 255, 0.04);
   --cp-highlight: rgba(253, 142, 161, 0.12);
 }
-:root { --mono: Consolas, "Courier New", Courier, monospace; }
+:root { --mono: Consolas, "Courier New", Courier, monospace; --cp-backdrop:var(--cp-overlay); }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -136,6 +180,7 @@ header { border-bottom: 1px solid var(--cp-border); }
 nav, .contact-links { gap: 24px; }
 nav a { font-size: .9rem; color: var(--cp-text-soft); }
 nav a:hover, .contact-links a:hover { color: var(--cp-accent); }
+.email-icon, .social-icon { display:none; }
 .hero-band {
   background-image: radial-gradient(ellipse at 76% 46%,var(--cp-accent-soft),transparent 39%);
   border-bottom: 1px solid var(--cp-border);
@@ -179,7 +224,12 @@ h1 span { display: block; color: var(--cp-accent); }
 .art-stage { display:contents; }
 canvas { width:100%; aspect-ratio:1.15; display:block; touch-action:pinch-zoom; cursor:grab; user-select:none; }
 canvas:active { cursor:grabbing; }
-canvas:focus-visible { outline:2px solid var(--cp-accent); border-radius:16px; }
+/* Mark keyboard focus with the rotation hint rather than boxing in the artwork. */
+canvas:focus-visible { outline:none; }
+.board:has(canvas:focus-visible) .drag-hint,
+#gallery:has(canvas:focus-visible) .gallery-hint {
+  color:var(--cp-text); text-decoration:underline; text-underline-offset:4px;
+}
 .drag-hint { display:flex; justify-content:center; gap:8px; align-items:center; color:var(--cp-text-soft); margin:4px 0 12px; font: .75rem var(--mono); }
 .modes { display:flex; justify-content:center; gap:12px; }
 .modes button { background:none; border:none; font: 600 .78rem/1.4 var(--mono); color:var(--cp-text-soft); }
@@ -356,6 +406,129 @@ details p { padding-top:8px; max-width:60ch; }
 .pager .restart { color:var(--cp-accent); padding:0; border-color:var(--cp-accent); }
 .pager .restart > * { display:none; }
 .pager .restart::before { content:"↺"; line-height:1; }
+.surprise, .remix, .dismiss, .reset-theme {
+  display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px;
+  padding:0; border:0; border-radius:.625rem; cursor:pointer; background:none;
+}
+.surprise { gap:8px; font:inherit; text-transform:inherit; letter-spacing:inherit; }
+.surprise[hidden] { display:none; }
+.surprise svg { color:var(--cp-accent); transition:transform .4s; }
+.surprise:hover svg { transform:rotate(30deg) scale(1.1); }
+.surprise:hover, .reset-theme:hover, .dismiss:hover { color:var(--cp-accent); }
+.contact-links { position:relative; }
+.home-hint {
+  position:absolute; right:0; bottom:calc(100% + 16px); z-index:3;
+  width:max-content; max-width:calc(100vw - 40px); padding:12px 16px;
+  background:var(--cp-surface); color:var(--cp-text); border:1px solid var(--cp-border);
+  border-radius:.625rem; box-shadow:var(--cp-shadow); font:600 .9rem/1.4 "Segoe UI", Aptos, Calibri, sans-serif;
+  text-transform:none; letter-spacing:normal; animation:enter .35s both;
+}
+.home-hint::after { content:" ↗"; color:var(--cp-accent); }
+.home-hint[hidden] { display:none; }
+.home-hint:hover, .home-hint:focus-visible { border-color:var(--cp-accent); }
+html[data-finish], #gallery[data-finish] {
+  --cp-gallery:color-mix(in srgb,var(--cp-tint) var(--tint-weight),var(--cp-accent-fg));
+  --cp-glint:color-mix(in srgb,var(--cp-tint) 74%,var(--cp-text));
+  --cp-hairline:color-mix(in srgb,var(--cp-glint) 9%,transparent);
+  --cp-card:color-mix(in srgb,var(--cp-gallery) 46%,var(--cp-surface));
+  --cp-border:color-mix(in srgb,var(--cp-glint) 24%,var(--cp-gallery));
+  --cp-text-soft:color-mix(in srgb,var(--cp-text) 83%,var(--cp-gallery));
+}
+[data-pattern="dots"] {
+  --cp-texture:radial-gradient(color-mix(in srgb,var(--cp-glint) 35%,transparent) .75px, transparent 1px);
+  --pattern-size:18px 18px;
+}
+[data-pattern="lines"] {
+  --cp-texture:linear-gradient(135deg,transparent 47%,var(--cp-hairline) 48% 52%,transparent 53%);
+  --pattern-size:14px 14px;
+}
+[data-pattern="grid"] {
+  --cp-texture:linear-gradient(var(--cp-hairline) 1px,transparent 1px),linear-gradient(90deg,var(--cp-hairline) 1px,transparent 1px);
+  --pattern-size:32px 32px;
+}
+[data-pattern="weave"] {
+  --cp-texture:linear-gradient(45deg,transparent 48%,var(--cp-hairline) 49% 51%,transparent 52%),
+    linear-gradient(-45deg,transparent 48%,var(--cp-hairline) 49% 51%,transparent 52%);
+  --pattern-size:24px 24px;
+}
+html[data-finish] :is(body,header,footer), #gallery[data-finish] {
+  background-color:var(--cp-gallery);
+  background-image:var(--cp-texture);
+  background-size:var(--pattern-size);
+}
+html[data-finish] .hero-band { background-color:transparent; }
+html[data-finish] .hero-band, #gallery[data-finish] .gallery-stage {
+  background-image:radial-gradient(ellipse at center,color-mix(in srgb,var(--cp-glint) 18%,transparent),transparent 68%);
+}
+html[data-finish] :is(.project,.print,.button:not(.primary),.pager .side,.transport) {
+  background-color:var(--cp-card);
+}
+html[data-finish] .artwork {
+  background-image:radial-gradient(ellipse at center,var(--cp-accent-soft),transparent 70%),var(--cp-texture);
+  background-size:100% 100%,var(--pattern-size);
+}
+@media (max-width:860px) {
+  html[data-finish] .hero .modes { background-color:var(--cp-card); }
+}
+.art-stage, .gallery-stage { color:var(--cp-glint,var(--cp-text)); }
+html:has(#gallery[open]) { overflow:hidden; }
+#gallery {
+  width:min(92vw,640px); max-width:none; max-height:94dvh; padding:0;
+  color:var(--cp-text); background:var(--cp-surface);
+  border:1px solid var(--cp-border-strong); border-radius:16px; box-shadow:var(--cp-shadow);
+  overscroll-behavior:contain;
+}
+@keyframes gallery-in { from { opacity:0; } to { opacity:1; } }
+#gallery[open] { animation:gallery-in .55s ease-in-out both; view-transition-name:art-preview; }
+#gallery[open]::backdrop { animation:gallery-in .45s ease-out both; }
+#gallery::backdrop { background:var(--cp-backdrop); backdrop-filter:blur(6px); }
+/* Shuffle only the preview. On close, blend the new page over a solid old frame. */
+html:has(#gallery[open]) { view-transition-name:none; }
+::view-transition-old(root), ::view-transition-old(art-preview) { animation:none; mix-blend-mode:normal; }
+::view-transition-new(root), ::view-transition-new(art-preview) {
+  animation:gallery-in 1.25s ease-in-out both; mix-blend-mode:normal;
+}
+::view-transition-new(art-preview) { animation-duration:.95s; }
+/* Keep a single live canvas above the crossfading theme snapshots. */
+#art, html:not(:has(#gallery[open])) .art-stage canvas { view-transition-name:sculpture; }
+::view-transition-group(sculpture) { animation:none; }
+::view-transition-old(sculpture) { display:none; }
+::view-transition-new(sculpture) { animation:none; mix-blend-mode:normal; }
+::view-transition { pointer-events:none; }
+@supports not (view-transition-name:root) {
+  .theme-fade :is(body,header,footer,#gallery,button,.project,.hero-band) {
+    transition:background-color 1.25s ease-in-out, color 1.25s ease-in-out, border-color 1.25s ease-in-out;
+  }
+}
+.gallery-head, .gallery-actions { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; gap:8px; }
+.gallery-head .mono { color:var(--cp-accent); }
+.gallery-head h2 { font-size:clamp(1.4rem,4vw,2rem); margin-top:4px; }
+.dismiss { border:1px solid var(--cp-border); }
+.gallery-stage {
+  display:grid; place-items:center; position:relative;
+  background:radial-gradient(ellipse at center,var(--cp-accent-soft),transparent 68%);
+}
+.gallery-stage canvas { width:min(100%, max(120px, (94dvh - 216px)*1.15)); }
+.gallery-hint { text-align:center; margin:0; padding-inline:12px; text-wrap:balance; color:var(--cp-text-soft); font-size:.8rem; }
+.gallery-actions { margin-top:16px; border-top:1px solid var(--cp-border); }
+.remix { gap:8px; padding:0 16px; background:var(--cp-accent); color:var(--cp-accent-fg); font-weight:600; }
+.remix:hover { background:var(--cp-accent-hover); }
+.reset-theme { color:var(--cp-text-soft); font-size:.9rem; }
+@media (max-height:460px) and (orientation:landscape) {
+  #gallery[open] { display:grid; grid-template-columns:1fr 1fr; align-items:center; }
+  .gallery-stage { grid-column:1; grid-row:1/4; }
+  .gallery-stage canvas { width:min(100%,100dvh); }
+  .gallery-head, .gallery-actions { padding:8px 12px; }
+  .gallery-head h2 { font-size:1.25rem; }
+  .gallery-actions { margin:0; flex-wrap:wrap; }
+  .gallery-hint { text-align:left; padding-inline:12px; }
+}
+@media (max-width:1050px) {
+  nav { gap:16px; }
+  .email-icon { display:block; }
+  nav .email-link { display:grid; place-items:center; width:40px; height:44px; }
+  .email-link span { display:none; }
+}
 @media (max-width:919px) {
   .deck main > .work { padding-block:28px; }
   .deck .work-head { gap:12px; margin-bottom:24px; }
@@ -416,7 +589,7 @@ details p { padding-top:8px; max-width:60ch; }
     grid-row:4; display:grid; align-self:stretch; width:100%; grid-template-rows:minmax(118px,1fr) auto auto;
     justify-items:center;
   }
-  .art-stage { display:grid; place-items:center; container-type:size; width:100%; }
+  .art-stage { display:grid; place-items:center; position:relative; container-type:size; width:100%; }
   .art-stage canvas { width:min(100% - 40px,115cqh); height:auto; }
   .hero .drag-hint { margin:0 0 12px; font-size:.68rem; }
   .hero .modes {
@@ -443,7 +616,10 @@ details p { padding-top:8px; max-width:60ch; }
 }
 @media (max-width: 620px) {
   .pager button:focus-visible { outline-offset:-3px; }
-  nav a span, .deck .contact-links { display:none; }
+  nav a span, .surprise span { display:none; }
+  .deck footer .wrap { grid-template-columns:1fr min(100% - 96px,280px) 1fr; }
+  .gallery-head, .gallery-actions { padding:12px 16px; }
+  .gallery-actions { font-size:.9rem; }
   .pager > span { letter-spacing:.045em; }
   nav, .contact-links { gap: 12px; }
   nav a { font-size:.83rem; }
@@ -458,6 +634,10 @@ details p { padding-top:8px; max-width:60ch; }
   .deck .project a { min-height:48px; }
 }
 @media (max-width: 440px) {
+  .social-link { justify-content:center; min-width:36px; font-size:0; }
+  .social-icon { display:block; }
+  .topbar nav { gap:clamp(6px,calc(12vw - 32px),16px); }
+  .pager [role="status"] { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
   .transport { gap:4px; padding-inline:0; }
   .deck .project a { flex-wrap:wrap; gap:4px 12px; padding-block:12px; }
   .deck .project a .tag { white-space:nowrap; }
@@ -472,6 +652,10 @@ details p { padding-top:8px; max-width:60ch; }
 }
 @media (max-width:860px) and (max-height:740px) {
   .hero .drag-hint { display:none; }
+  .art-stage:has(canvas:focus-visible)::after {
+    content:"↑ ↓ Rotate"; position:absolute; bottom:4px; left:0; padding:2px 6px;
+    font:.72rem var(--mono); background:var(--cp-surface); color:var(--cp-text);
+  }
   .hero .modes { grid-row:3; }
   .hero .specialties li { gap:2px; }
   .hero .specialties svg { width:15px; height:15px; }
@@ -519,8 +703,16 @@ details p { padding-top:8px; max-width:60ch; }
       <a href="#work" aria-label="Now: current work">Now</a>
       <a href="#experience" aria-label="Before: past experience">Before</a>
       <a class="after-link" href="#interests" aria-label="Always: personal interests">Always</a>
-      <a href="https://github.com/SchneiderOr" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span></a>
-      <a href="https://www.linkedin.com/in/schneider-or" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&#8599;</span></a>
+      <a class="social-link" aria-label="GitHub" href="https://github.com/SchneiderOr" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span>
+        <svg class="social-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21v-3c-4 1-4-2-6-2m12 5v-3c0-1-.3-1.7-1-2 4-.5 7-2 7-7 0-1.4-.6-2.5-1.5-3.4.4-1.2.4-2.2 0-3.6-1.6 0-3.1.8-4.3 1.7a15 15 0 0 0-6.4 0C7.6 2.8 6.1 2 4.5 2c-.4 1.4-.4 2.4 0 3.6C3.6 6.5 3 7.6 3 9c0 5 3 6.5 7 7-.7.3-1 1-1 2"/></svg>
+      </a>
+      <a class="social-link" aria-label="LinkedIn" href="https://www.linkedin.com/in/schneider-or" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&#8599;</span>
+        <svg class="social-icon" width="19" height="19" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="2"/><path d="M1 7h4v12H1zm7 0h3.6v1.7C14.2 5 19 6.2 19 11.3V19h-4v-7c0-3.2-3.2-2.9-3.2.2V19H8z"/></svg>
+      </a>
+      <a class="email-link" href="mailto:orschneider@microsoft.com" target="_blank" rel="noopener noreferrer" aria-label="Email Or Schneider" title="Email Or Schneider">
+        <svg class="email-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+        <span>Email ↗</span>
+      </a>
       <button type="button" class="fullscreen" aria-label="Fullscreen mode" aria-pressed="false" aria-keyshortcuts="f" title="Fullscreen mode (F)" hidden>
         <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <path class="expand-icon" d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/>
@@ -944,11 +1136,35 @@ details p { padding-top:8px; max-width:60ch; }
       </button>
     </div>
     <div class="contact-links mono">
-      <a href="mailto:orschneider@microsoft.com" target="_blank" rel="noopener noreferrer">Email &#8599;</a>
+      <button class="surprise" type="button" aria-label="Surprise me" title="Surprise me" aria-haspopup="dialog" aria-controls="gallery" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg>
+        <span>Surprise me</span>
+      </button>
+      <a href="#name" class="home-hint" hidden>Try your new sculpture on Intro</a>
       <a href="#">Back to top &#8593;</a>
     </div>
   </div>
 </footer>
+<dialog id="gallery" closedby="any" aria-labelledby="piece-name" aria-describedby="gallery-hint">
+  <div class="gallery-head">
+    <div aria-live="polite" aria-atomic="true">
+      <span class="mono" id="finish-name"></span>
+      <h2 id="piece-name"></h2>
+    </div>
+    <button class="dismiss" type="button" aria-label="Close" title="Close (Esc)">
+      <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M4 16 16 4"/></svg>
+    </button>
+  </div>
+  <div class="gallery-stage"></div>
+  <p id="gallery-hint" class="gallery-hint">Drag or use the arrow keys to rotate. Close to keep this look.</p>
+  <div class="gallery-actions">
+    <button class="reset-theme" type="button">Reset to default</button>
+    <button class="remix" type="button">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h2c5 0 7 10 12 10h2m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-5q2-2 4-2h2m-3-3 3 3-3 3"/></svg>
+      Shuffle
+    </button>
+  </div>
+</dialog>
 <script>
   const {sin, cos, PI} = Math;
   const root = document.documentElement;
@@ -956,6 +1172,37 @@ details p { padding-top:8px; max-width:60ch; }
   const sections = Array.from(main.querySelectorAll("[data-section]"));
   const fullscreen = document.querySelector(".fullscreen");
   const layout = document.querySelector(".layout");
+  const gallery = document.querySelector("#gallery");
+  const homeHint = document.querySelector(".home-hint");
+  let hintTimer;
+  function hideHint() {
+    clearTimeout(hintTimer);
+    homeHint.hidden = true;
+  }
+  function scheduleHintDismissal() {
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(hideHint,6500);
+  }
+  function showHint() {
+    if (gallery.open || !selection || (inDeck() ? pageIndex === 0 : sections[0].getBoundingClientRect().bottom > 0)) return;
+    homeHint.textContent = `Try ${selection.name} on the home page`;
+    homeHint.hidden = false;
+    scheduleHintDismissal();
+  }
+  homeHint.onfocus = homeHint.onmouseenter = () => clearTimeout(hintTimer);
+  homeHint.onblur = homeHint.onmouseleave = () => {
+    if (!homeHint.matches(":focus, :hover")) scheduleHintDismissal();
+  };
+  homeHint.onclick = () => {
+    hideHint();
+    if (inDeck()) {
+      sections[0].scrollTop = 0;
+      navigate(0);
+    } else {
+      window.scrollTo({top:0,behavior:reduced.matches ? "instant" : "smooth"});
+    }
+    return false;
+  };
   const pageCount = document.querySelector(".pager .page-count");
   const pageName = document.querySelector(".pager .page-name");
   const pageButtons = document.querySelectorAll(".pager button");
@@ -965,6 +1212,7 @@ details p { padding-top:8px; max-width:60ch; }
   const inDeck = () => root.classList.contains("deck");
 
   function showPage(index) {
+    if (index === 0) hideHint();
     pageIndex = index;
     sections.forEach((section,i) => { section.inert = i !== index; });
     const page = sections[index];
@@ -1041,7 +1289,7 @@ details p { padding-top:8px; max-width:60ch; }
       showPage(index);
     }
   });
-  for (const link of document.querySelectorAll('a[href^="#"]:not(.skip)')) {
+  for (const link of document.querySelectorAll('a[href^="#"]:not(.skip,.home-hint)')) {
     link.addEventListener("click", e => {
       if (!inDeck() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
@@ -1052,6 +1300,7 @@ details p { padding-top:8px; max-width:60ch; }
   }
   function setDeck(enabled, initialIndex) {
     if (initialIndex === undefined && inDeck() === enabled) return;
+    hideHint();
     cancelFade();
     if (enabled) {
       pageIndex = initialIndex ?? sections.findLastIndex(s => s.getBoundingClientRect().top <= innerHeight*.4);
@@ -1106,7 +1355,7 @@ details p { padding-top:8px; max-width:60ch; }
     fullscreen.title = active ? "Exit fullscreen (Esc)" : "Fullscreen mode (F)";
   });
   document.addEventListener("keydown", e => {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (gallery.open || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     if (inDeck() && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       e.preventDefault();
       stepPage(e.key === "ArrowRight" ? 1 : -1);
@@ -1221,7 +1470,7 @@ details p { padding-top:8px; max-width:60ch; }
   }
   function syncClip() {
     cancelAnimationFrame(clipFrame);
-    const playing = autoplay && clipVisible && !document.hidden;
+    const playing = autoplay && clipVisible && !document.hidden && !gallery.open;
     clip.classList.toggle("playing",playing);
     play.setAttribute("aria-label", playing ? "Pause tracking example" : "Play tracking example");
     if (!playing) return;
@@ -1252,8 +1501,8 @@ details p { padding-top:8px; max-width:60ch; }
   const canvas = document.querySelector("#art");
   const ctx = canvas.getContext("2d");
   const colors = getComputedStyle(document.documentElement);
-  const ink = colors.getPropertyValue("--cp-accent");
-  const light = colors.getPropertyValue("--cp-text");
+  let ink = colors.getPropertyValue("--cp-accent");
+  let light = colors.getPropertyValue("--cp-text");
   const modes = document.querySelectorAll("[data-select]");
   const intro = document.querySelector(".intro-copy");
   const words = intro.querySelectorAll(".word span");
@@ -1314,9 +1563,32 @@ details p { padding-top:8px; max-width:60ch; }
   let target = 0, mix = 0, pitch = 0, yaw = 0, drag = null;
   let hoverPoint = null;
   let spinYaw = 0, spinPitch = 0;
+  const rotationKeys = new Set();
+  const directions = {
+    ArrowLeft:[1,0], ArrowRight:[-1,0], ArrowUp:[0,1], ArrowDown:[0,-1]
+  };
+  let keyYaw = 0, keyPitch = 0;
+  function stopKeys() {
+    rotationKeys.clear();
+    keyYaw = keyPitch = 0;
+  }
+  function turnWithKeys(dt) {
+    let x = 0, y = 0;
+    for (const key of rotationKeys) {
+      x += directions[key][0];
+      y += directions[key][1];
+    }
+    const speed = 2.6/Math.max(1,Math.hypot(x,y));
+    const ease = 1-Math.exp(-dt*(rotationKeys.size ? 10 : 14));
+    keyYaw += (x*speed-keyYaw)*ease;
+    keyPitch += (y*speed-keyPitch)*ease;
+    yaw += keyYaw*dt;
+    pitch += keyPitch*dt;
+    if (!rotationKeys.size && Math.hypot(keyYaw,keyPitch)<.01) stopKeys();
+  }
 
   // Map the knot and the fluted shell onto the same grid, then rotate the blended points.
-  const rings = Array.from({length: 252}, (_,i) => {
+  const heroRings = Array.from({length: 252}, (_,i) => {
     const t = i / 252 * 2 * PI;
     const angle = Math.atan2(-sin(t)+4*sin(2*t),cos(t)+4*cos(2*t));
     const strands = Array.from({length:38}, (_,j) => {
@@ -1329,6 +1601,14 @@ details p { padding-top:8px; max-width:60ch; }
     });
     return {strands, t, x:sin(t)+2*sin(2*t), y:cos(t)-2*cos(2*t), z:-sin(3*t), nx:-sin(angle), ny:cos(angle)};
   });
+  let rings = heroRings;
+  let glint = light;
+  // Every surface uses the same particle order. Capture the displayed pose, even mid-morph.
+  const coordinates = new Float32Array(heroRings.length * heroRings[0].strands.length * 3);
+  let morph = null;
+  function capturePose() {
+    return {points:coordinates.slice(),ink,light,glint};
+  }
 
   function draw() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -1336,23 +1616,54 @@ details p { padding-top:8px; max-width:60ch; }
     const a = time*.13 + yaw + .27, b = pitch + .26*sin(time*.42);
     const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
     const blend = mix*mix*(3-2*mix);
+    const progress = morph ? Math.min(1,(performance.now()-morph.start)/morph.duration) : 1;
+    if (progress >= 1 || reduced.matches || paused) morph = null;
+    let index = 0;
+    let tone = ink, highlight = light, tint = glint;
+    if (morph) {
+      const eased = progress*progress*(3-2*progress);
+      const mixColor = (from,to) => `color-mix(in srgb, ${from}, ${to} ${eased*100}%)`;
+      tone = mixColor(morph.ink,ink);
+      highlight = mixColor(morph.light,light);
+      tint = mixColor(morph.glint,glint);
+    }
     for (const {strands,t,x,y,z,nx,ny} of rings) {
       const w = .56+.11*sin(t*5-time*1.7);
       const glow = Math.pow(.5+.5*cos(t*3-time*2),12);
       const swell = blend*(1+.05*sin(t*3+time));
-      for (const {v,sx,sy,sz} of strands) {
+      const breath = 1+.035*sin(3*t+time);
+      const u = Math.min(1,Math.max(0,(progress-.06*(1-cos(t)))/.88));
+      const travel = u*u*(3-2*u);
+      for (const {v,sx,sy,sz,point} of strands) {
         const phase = v+2*t+time*.36;
-        const offset = w*cos(phase);
-        const dx = (x+offset*nx)*(1-blend) + sx*swell;
-        const dy = (y+offset*ny)*(1-blend) + sy*swell;
-        const dz = (z+w*sin(phase))*(1-blend) + sz*swell;
+        let dx,dy,dz;
+        if (point) {
+          const twist = blend*point[1]*.38;
+          dx = breath*(point[0]*cos(twist)-point[2]*sin(twist));
+          dy = breath*point[1];
+          dz = breath*(point[2]*cos(twist)+point[0]*sin(twist));
+        } else {
+          const offset = w*cos(phase);
+          dx = (x+offset*nx)*(1-blend) + sx*swell;
+          dy = (y+offset*ny)*(1-blend) + sy*swell;
+          dz = (z+w*sin(phase))*(1-blend) + sz*swell;
+        }
         const kz = dx*sa+dz*ca;
-        const depth = (kz*cb+dy*sb)/3.6;
-        const px = (310+72*(dx*ca-dz*sa))*s;
-        const py = canvas.height*.5 + 68*(dy*cb-kz*sb)*s;
+        let rx = dx*ca-dz*sa, ry = dy*cb-kz*sb, depth = (kz*cb+dy*sb)/3.6;
+        if (morph) {
+          const from = morph.points;
+          rx = from[index]*(1-travel)+rx*travel;
+          ry = from[index+1]*(1-travel)+ry*travel;
+          depth = from[index+2]*(1-travel)+depth*travel;
+        }
+        coordinates[index++] = rx;
+        coordinates[index++] = ry;
+        coordinates[index++] = depth;
+        const px = (310+72*rx)*s;
+        const py = canvas.height*.5 + 68*ry*s;
         const size = (1.85+.9*depth+.65*glow)*s;
         ctx.globalAlpha = Math.min(1,.54+.32*depth+.22*glow);
-        ctx.fillStyle = glow>.76 && sin(phase)>.15 ? light : ink;
+        ctx.fillStyle = glow>.76 && sin(phase)>.15 ? highlight : (point || morph) && sin(phase)>.05 ? tint : tone;
         ctx.fillRect(px-size/2,py-size/2,size,size);
       }
     }
@@ -1361,11 +1672,13 @@ details p { padding-top:8px; max-width:60ch; }
   function tick(now) {
     if (!last) last = now;
     const spinning = spinYaw !== 0 || spinPitch !== 0;
-    if (spinning || now-last >= 30) {
+    const turning = rotationKeys.size || keyYaw || keyPitch;
+    if (morph || spinning || turning || now-last >= 30) {
       const dt = Math.max(0,Math.min(.06,(now-last)/1000));
       last = now;
       if (!drag) {
         time += dt;
+        if (turning) turnWithKeys(dt);
         if (spinning) {
           // Integrate the same exponential slowdown on both 60 Hz and 120 Hz screens.
           const decay = Math.exp(-2.5*dt);
@@ -1384,6 +1697,7 @@ details p { padding-top:8px; max-width:60ch; }
   function sync() {
     cancelAnimationFrame(frame);
     if (!visible || paused) {
+      stopKeys();
       spinYaw = spinPitch = 0;
       hoverPoint = null;
     }
@@ -1392,18 +1706,20 @@ details p { padding-top:8px; max-width:60ch; }
     draw();
     if (visible && !paused) frame = requestAnimationFrame(tick);
   }
-  new ResizeObserver(() => {
+  function sizeSculpture() {
     const scale = Math.min(2,devicePixelRatio);
     canvas.width = Math.round(canvas.clientWidth*scale);
     canvas.height = Math.round(canvas.clientHeight*scale);
     draw();
-  }).observe(canvas);
+  }
+  new ResizeObserver(sizeSculpture).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
   }).observe(canvas);
   canvas.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0) return;
+    stopKeys();
     spinYaw = spinPitch = 0;
     hoverPoint = null;
     canvas.setPointerCapture(e.pointerId);
@@ -1432,8 +1748,8 @@ details p { padding-top:8px; max-width:60ch; }
     spinPitch = vy*scale;
   }
   const hero = document.querySelector(".hero-band");
-  hero.addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse" || drag || paused || !visible || e.buttons) {
+  function followPointer(e) {
+    if (e.pointerType !== "mouse" || drag || rotationKeys.size || paused || !visible || e.buttons) {
       hoverPoint = null;
       return;
     }
@@ -1444,8 +1760,11 @@ details p { padding-top:8px; max-width:60ch; }
       setSpin(spinYaw+dx*5,spinPitch+dy*4,5);
     }
     hoverPoint = {x:e.clientX,y:e.clientY};
-  });
-  hero.addEventListener("pointerleave", () => { hoverPoint = null; });
+  }
+  for (const surface of [hero, gallery]) {
+    surface.addEventListener("pointermove",followPointer);
+    surface.addEventListener("pointerleave", () => { hoverPoint = null; });
+  }
   function release(e) {
     if (drag?.id !== e.pointerId) return;
     if (e.type === "pointerup" && !paused && visible && e.timeStamp-drag.time < 90 &&
@@ -1460,42 +1779,256 @@ details p { padding-top:8px; max-width:60ch; }
     canvas.addEventListener(event,release);
   }
   window.addEventListener("blur", () => {
+    stopKeys();
     drag = null;
     spinYaw = spinPitch = 0;
     hoverPoint = null;
   });
-  canvas.addEventListener("keydown", e => {
-    if (e.defaultPrevented) return;
-    switch (e.key) {
-      case "ArrowLeft": yaw += .18; break;
-      case "ArrowRight": yaw -= .18; break;
-      case "ArrowUp": pitch += .18; break;
-      case "ArrowDown": pitch -= .18; break;
-      case " ": if (!e.repeat) { paused = !paused; sync(); } break;
-      default: return;
+  function rotateWithKeys(e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === " " && e.target === canvas) {
+      e.preventDefault();
+      if (!e.repeat) { paused = !paused; sync(); }
+      return;
     }
+    if (!Object.hasOwn(directions,e.key)) return;
     e.preventDefault();
+    if (drag) return;
+    if (gallery.open && document.activeElement !== canvas) canvas.focus({preventScroll:true});
+    const [x,y] = directions[e.key];
+    if (paused || reduced.matches) {
+      yaw += x*.12;
+      pitch += y*.12;
+      draw();
+      return;
+    }
+    if (e.repeat || rotationKeys.has(e.key)) return;
     spinYaw = spinPitch = 0;
     hoverPoint = null;
-    draw();
-  });
+    // A quick tap can start and finish between frames. Give it a small initial velocity.
+    if (x && Math.abs(keyYaw)<.1) keyYaw = x*1.2;
+    if (y && Math.abs(keyPitch)<.1) keyPitch = y*1.2;
+    rotationKeys.add(e.key);
+  }
+  canvas.addEventListener("keydown",rotateWithKeys);
+  gallery.addEventListener("keydown",rotateWithKeys);
+  window.addEventListener("keyup",e => rotationKeys.delete(e.key));
+  canvas.addEventListener("blur",stopKeys);
   reduced.onchange = () => { paused = reduced.matches; sync(); };
-  modes.forEach((button,index) => button.addEventListener("click", () => {
-    if (index === target) return;
+  function setMode(index) {
     target = index;
     modes.forEach((option,i) => {
       option.setAttribute("aria-pressed",String(i === target));
       words[i].setAttribute("aria-hidden",String(i !== target));
       bios[i].setAttribute("aria-hidden",String(i !== target));
     });
+  }
+  modes.forEach((button,index) => button.addEventListener("click", () => {
+    if (index === target) return;
+    setMode(index);
     typeIntro(index);
     sync();
   }));
+  const surprise = document.querySelector(".surprise");
+  const homeStage = canvas.parentElement;
+  const placeholder = document.createElement("canvas");
+  placeholder.setAttribute("aria-hidden","true");
+  const stage = gallery.querySelector(".gallery-stage");
+  const polar = (r,t,z) => [r*cos(t),r*sin(t),z];
+  const knot = (loops,lobes) => (t,v) => {
+    const u = lobes*t;
+    return polar(2+.76*cos(u)+.44*cos(v),loops*t,1.23*sin(u)+.44*sin(v));
+  };
+  const flower = petals => (t,v) => {
+    const r = .22+.78*(v+PI)/(2*PI);
+    const wave = cos(petals*t+1.7*r);
+    return polar(r*(2.3+.68*wave),t,1.6*r*r+.68*r*wave);
+  };
+  const pieces = {
+    "Silk orbit":knot(2,3), "Fivefold":knot(2,5), "Spindle":knot(3,4),
+    "Solar flare":knot(3,7), "Tidal bloom":knot(1,6),
+    "Anemone":flower(5), "Lotus":flower(8), "Dahlia":flower(13),
+    "Möbius":(t,v)=>polar(2+.45*v*cos(t/2),t,.45*v*sin(t/2)),
+    "Ripple":(t,v)=>polar(2+.85*cos(v),t,.75*sin(v)+.75*cos(6*t)),
+    "Helix":(t,v)=>[1.2*cos(3*t)+.42*cos(v),t-PI,1.2*sin(3*t)+.42*sin(v)],
+    "Infinity":(t,v)=>[2.7*cos(t),1.46*sin(2*t)+.52*cos(v),sin(t)+.52*sin(v)],
+    "Lantern":(t,v)=>polar((2.2+.3*cos(12*t))*cos(v/2),t,2.6*sin(v/2)),
+    "Nautilus":(t,v)=>polar((.48+.72*cos(v))*(t+.3),2.4*t,.68*(t+.3)*sin(v)),
+    "Pulse":(t,v)=>[16*sin(t)**3,-13*cos(t)+5*cos(2*t)+2*cos(3*t)+cos(4*t),2*v*cos(t/2)],
+    "Saddle":(t,v)=>[t-PI,v,1.1*sin(t*2)+1.2*sin(v*2)],
+    "Fountain":(t,v)=>polar(.5+.23*v*v,t,v+.25*sin(7*t)),
+    "Pinwheel":(t,v)=>polar(2+.85*cos(4*t+v),t+v*.34,1.5*sin(v)),
+    "Supernova":(t,v)=>polar((2.2+.7*sin(8*t)*cos(3*v))*cos(v/2),t,2*sin(v/2)),
+    "Vortex":(t,v)=>polar(1.9+.92*sin(3*t+v),t,1.3*cos(3*t+v)+.45*sin(5*t)),
+    "Saturn":(t,v)=>Math.abs(v)<2 ? polar(1.55*cos(v*.8),t,1.55*sin(v*.8)) : polar(Math.abs(v),t,.4*sin(t)),
+    "Crown":(t,v)=>polar(2+.15*v,t,.42*v*(1+.55*cos(6*t))+.5*cos(6*t)),
+    "Echo":(t,v)=>polar(2+.44*cos(v),3*t,1.5*cos(t)+.38*sin(v)),
+    "Hourglass":(t,v)=>polar(.32+.74*Math.abs(v),t+.2*v,v)
+  };
+  function shuffledPicker(choices,previous) {
+    let bag = [];
+    return () => {
+      if (!bag.length) bag = [...choices];
+      const candidates = bag.filter(choice => choice !== previous);
+      previous = candidates[Math.floor(Math.random()*candidates.length)];
+      bag.splice(bag.indexOf(previous),1);
+      return previous;
+    };
+  }
+  const nextPiece = shuffledPicker(Object.keys(pieces),selection?.name);
+  const nextFinish = shuffledPicker(finishes.map(f=>f.name),selection?.finish);
+  const nextPattern = shuffledPicker(patterns,selection?.pattern);
+  function sampleSurface(surface) {
+    const points = heroRings.map(({t,strands}) => ({
+      t, strands:strands.map(({v}) => ({v,point:surface(t,v-PI)}))
+    }));
+    // Fit the full rotation envelope inside the canvas, even for asymmetric shapes.
+    let radius = 0;
+    for (const ring of points) {
+      for (const {point} of ring.strands) radius = Math.max(radius,Math.hypot(...point));
+    }
+    for (const ring of points) {
+      for (const {point} of ring.strands) {
+        for (let i=0;i<3;i++) point[i] *= 3.55/radius;
+      }
+    }
+    return points;
+  }
+  function currentPose() {
+    return {yaw,pitch,time,target,mix,paused:paused && !reduced.matches};
+  }
+  function saveSelection(value) {
+    try {
+      if (value) {
+        localStorage.setItem(storageKey,JSON.stringify(value));
+      } else {
+        localStorage.removeItem(storageKey);
+      }
+    } catch (error) {
+      console.warn("Could not save the gallery selection.",error);
+      gallery.querySelector("#gallery-hint").textContent = "Browser storage unavailable. Changes only last until refresh.";
+    }
+  }
+  function displaySelection(choice,surface,from,pose=choice) {
+    applyFinish(surface,choice);
+    const palette = getComputedStyle(surface);
+    ink = palette.getPropertyValue("--cp-accent");
+    light = palette.getPropertyValue("--cp-text");
+    glint = choice ? getComputedStyle(canvas.parentElement).color : light;
+    rings = choice ? sampleSurface(pieces[choice.name]) : heroRings;
+    yaw = pose?.yaw ?? 0;
+    pitch = pose?.pitch ?? 0;
+    time = pose?.time ?? 0;
+    morph = from && !paused && !reduced.matches ? {
+      ...from, start:performance.now(), duration:surface === gallery ? 1050 : 1350
+    } : null;
+    if (surface === gallery) {
+      gallery.querySelector("#finish-name").textContent = `${choice.finish} / ${choice.pattern}`;
+      gallery.querySelector("#piece-name").textContent = choice.name;
+    }
+    spinYaw = spinPitch = 0;
+    drag = hoverPoint = null;
+    sizeSculpture();
+    sync();
+  }
+  const validShape = selection?.name === undefined || (root.dataset.finish && Object.hasOwn(pieces,selection.name));
+  const savedPose = validShape && selection && [selection.yaw,selection.pitch,selection.time].every(Number.isFinite)
+    ? selection : null;
+  selection = savedPose?.name ? savedPose : null;
+  if (savedPose) {
+    setMode(savedPose.target === 1 ? 1 : 0);
+    mix = Number.isFinite(savedPose.mix) ? Math.max(0,Math.min(1,savedPose.mix)) : target;
+    paused = reduced.matches || savedPose.paused === true;
+  }
+  displaySelection(selection,root,null,savedPose);
   if (root.classList.contains("intro-pending")) {
-    typeIntro(0,true);
+    typeIntro(target,true);
     root.classList.remove("intro-pending");
   }
-  sync();
+  function rememberPose() {
+    // The gallery temporarily borrows the canvas. Never commit a preview on refresh.
+    if (canvas.parentElement === homeStage) saveSelection({...selection,...currentPose()});
+  }
+  window.addEventListener("pagehide",rememberPose);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) rememberPose();
+  });
+  let preview, homePose, themeTransition, fallbackTimer;
+  function blendTheme(update) {
+    themeTransition?.skipTransition();
+    if (reduced.matches) update();
+    else if (document.startViewTransition) themeTransition = document.startViewTransition(update);
+    else {
+      clearTimeout(fallbackTimer);
+      root.classList.add("theme-fade");
+      update();
+      fallbackTimer = setTimeout(()=>root.classList.remove("theme-fade"),1300);
+    }
+  }
+  function randomSelection() {
+    return {
+      finish:nextFinish(), pattern:nextPattern(), name:nextPiece(),
+      yaw:(Math.random()-.5)*.9, pitch:(Math.random()-.5)*1.15, time:Math.random()*6
+    };
+  }
+  surprise.hidden = false;
+  surprise.onclick = () => {
+    if (canvas.parentElement !== homeStage) return;
+    rememberPose();
+    hideHint();
+    themeTransition?.skipTransition();
+    // Leave the original sculpture in the background until the preview is accepted.
+    homePose = capturePose();
+    placeholder.width = canvas.width;
+    placeholder.height = canvas.height;
+    placeholder.getContext("2d").drawImage(canvas,0,0);
+    canvas.replaceWith(placeholder);
+    stage.append(canvas);
+    preview = randomSelection();
+    canvas.autofocus = true;
+    gallery.showModal();
+    canvas.autofocus = false;
+    displaySelection(preview,gallery,homePose);
+    syncClip();
+  };
+  gallery.querySelector(".remix").onclick = () => {
+    blendTheme(() => {
+      if (!gallery.open) return;
+      preview = randomSelection();
+      displaySelection(preview,gallery,capturePose());
+    });
+  };
+  gallery.querySelector(".dismiss").onclick = () => gallery.close();
+  gallery.querySelector(".reset-theme").onclick = () => {
+    preview = null;
+    gallery.close();
+  };
+  if (!("closedBy" in gallery)) {
+    let outside = false;
+    function onBackdrop(e) {
+      const bounds = gallery.getBoundingClientRect();
+      return e.target === gallery && (e.clientX < bounds.left || e.clientX > bounds.right ||
+        e.clientY < bounds.top || e.clientY > bounds.bottom);
+    }
+    gallery.addEventListener("pointerdown",e => { outside = onBackdrop(e); });
+    gallery.addEventListener("click",e => {
+      if (outside && onBackdrop(e)) gallery.close();
+      outside = false;
+    });
+  }
+  gallery.addEventListener("close", () => {
+    stopKeys();
+    selection = preview ? {...preview,...currentPose()} : null;
+    saveSelection(selection);
+    blendTheme(() => {
+      placeholder.replaceWith(canvas);
+      displaySelection(selection,root,homePose);
+      homePose = null;
+      syncClip();
+    });
+    if (themeTransition && !reduced.matches) themeTransition.finished.then(showHint);
+    else showHint();
+  });
 
   const piano = document.querySelector("#piano");
   const notes = [261.63,293.66,329.63,349.23,392,440,493.88];
