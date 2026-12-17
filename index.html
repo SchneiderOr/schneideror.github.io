@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Or Schneider | Microsoft · AI, Infrastructure &amp; Full-Stack Engineering</title>
-<meta name="description" content="Or Schneider is an engineer on Microsoft’s Edge AI team. His work spans AI agents, video intelligence, cloud infrastructure and full-stack development.">
+<title>Or Schneider | Engineer at Microsoft · Edge AI &amp; Full Stack</title>
+<meta name="description" content="Or Schneider is an engineer on Microsoft’s Edge AI team. His work spans AI agents, video intelligence, infrastructure, full-stack development and product UX.">
 <meta name="author" content="Or Schneider">
 <meta name="keywords" content="Or Schneider, AI engineer, infrastructure engineer, Microsoft Edge AI, full-stack software engineer, Azure AI Video Indexer, Microsoft Foundry, agentic systems, RAG, Kubernetes, developer tools, product UX">
 <link rel="canonical" href="https://schneideror.github.io/">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://schneideror.github.io/">
-<meta property="og:title" content="Or Schneider | Microsoft · AI, Infrastructure &amp; Full-Stack Engineering">
+<meta property="og:title" content="Or Schneider | Engineer at Microsoft · Edge AI &amp; Full Stack">
 <meta property="og:description" content="From Kubernetes to product UX: my work on agents, video intelligence and developer tools.">
 <meta property="profile:first_name" content="Or">
 <meta property="profile:last_name" content="Schneider">
@@ -138,6 +138,9 @@ nav a:hover, .contact-links a:hover { color: var(--cp-accent); }
 .kicker::before { content: ""; display: inline-block; width: 20px; height: 2px; margin-right: 12px; background: var(--cp-accent); vertical-align: middle; }
 .role { font-size:clamp(1.12rem,1.85vw,1.55rem); line-height:1.25; font-weight:600; letter-spacing:-.025em; }
 .role strong { color:var(--cp-accent); }
+.specialties { display:flex; gap:clamp(12px,1.55vw,24px); margin:0 0 16px; padding:0; list-style:none; }
+.specialties li { display:flex; align-items:center; gap:6px; white-space:nowrap; font-size:clamp(.9rem,1.2vw,1.1rem); font-weight:600; }
+.specialties svg { width:1.15em; height:1.15em; color:var(--cp-accent); fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .mission { max-width:43ch; margin-bottom:24px; font-size:clamp(1.06rem,1.5vw,1.28rem); line-height:1.45; letter-spacing:-.015em; }
 h1 { margin: 28px 0; font-size: min(8.35vw,7.2rem); line-height: .87; letter-spacing: -.07em; font-weight: 800; }
 h1 span { display: block; color: var(--cp-accent); }
@@ -352,6 +355,9 @@ details p { padding-top:8px; max-width:60ch; }
   .fullscreen { padding:0; }
   .fullscreen span, .fullscreen kbd { display:none; }
 }
+@media (max-width: 500px), (min-width: 861px) and (max-width: 1120px) {
+  .specialties { display:grid; grid-template-columns:max-content max-content; gap:6px 24px; margin-bottom:12px; }
+}
 @media (max-width: 860px) {
   .after-link { display:none; }
   .wrap { width: calc(100% - 40px); }
@@ -448,7 +454,13 @@ details p { padding-top:8px; max-width:60ch; }
       <div class="intro">
         <p class="role">Engineer at <strong>Microsoft</strong></p>
         <h1 id="name">Or <span>Schneider</span></h1>
-        <p class="mission">On the <strong>Edge AI team</strong>, I work on AI agents and real-time video analysis. My work spans the <strong>full stack</strong>, from Kubernetes infrastructure and backend APIs to the interfaces people use.</p>
+        <ul class="specialties" aria-label="Areas of expertise">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q11 11 19 12Q11 13 10 21Q9 13 1 12Q9 11 10 3ZM19 2v6m-3-3h6"/></svg>AI</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h1m-1 11h1"/></svg>Infrastructure</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Full Stack</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v12H11l-5 5v-5H3zM7 8h10M7 11h6"/></svg>Product &amp; UX</li>
+        </ul>
+        <p class="mission">On the <strong>Edge AI team</strong>, I help organizations run AI agents and analyze live video on their own infrastructure.</p>
         <div class="intro-copy" aria-live="polite" aria-atomic="true">
           <p class="lead">How it <span class="word"><span>works.</span><span aria-hidden="true">feels.</span></span></p>
           <div class="bio">
