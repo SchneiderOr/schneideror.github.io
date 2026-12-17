@@ -175,8 +175,15 @@ header { border-bottom: 1px solid var(--cp-border); }
 }
 .topbar, .work-head, footer .wrap { justify-content: space-between; gap: 16px; }
 .topbar { min-height:60px; }
-.brand { gap: 12px; white-space: nowrap; }
-.mark { width: 44px; color: var(--cp-accent); }
+.brand {
+  gap:12px; white-space:nowrap; min-height:44px; min-width:44px; justify-content:center;
+  padding-inline:6px; margin-inline:-6px; border-radius:.625rem; cursor:pointer;
+  transition:background-color .2s, color .2s;
+}
+.mark { width:44px; color:var(--cp-accent); transition:transform .2s; }
+.brand:is(:hover,:focus-visible) { color:var(--cp-accent); background:var(--cp-accent-soft); }
+.brand:is(:hover,:focus-visible) .mark { transform:scale(1.07); }
+.brand:active .mark { transform:scale(.95); }
 nav, .contact-links { gap: 24px; }
 nav a { font-size: .9rem; color: var(--cp-text-soft); }
 nav a:hover, .contact-links a:hover { color: var(--cp-accent); }
@@ -227,13 +234,33 @@ canvas { width:100%; aspect-ratio:1.15; display:block; touch-action:pinch-zoom; 
 canvas:active { cursor:grabbing; }
 /* Mark keyboard focus with the rotation hint rather than boxing in the artwork. */
 canvas:focus-visible { outline:none; }
-.board:has(canvas:focus-visible) .drag-hint,
+.board:has(canvas:focus-visible:not([data-rotating])) .drag-hint,
 #gallery:has(canvas:focus-visible) .gallery-hint {
   color:var(--cp-text); text-decoration:underline; text-underline-offset:4px;
 }
-.drag-hint { display:flex; justify-content:center; gap:8px; align-items:center; color:var(--cp-text-soft); margin:4px 0 12px; font: .75rem var(--mono); }
-.drag-hint .key-hint, .board:has([data-rotating]) .pointer-hint { display:none; }
-.board:has([data-rotating]) .key-hint { display:inline; }
+.drag-hint { display:flex; justify-content:center; gap:8px; align-items:center; min-height:20px; color:var(--cp-text-soft); margin:4px 0 12px; font: .75rem var(--mono); }
+.drag-hint :is(.key-hint,.enter-hint), .board:has([data-rotating],canvas:focus-visible) .pointer-hint { display:none; }
+.board:has(canvas:focus-visible:not([data-rotating])) .enter-hint { display:inline; }
+.board:has([data-rotating]) .key-hint { display:inline; color:var(--cp-text); }
+.board:has([data-rotating]) .drag-hint svg, .key-hint kbd { color:var(--cp-accent); }
+.press-hint { display:none; }
+@keyframes invite-rotation {
+  0%, 34%, 100% { opacity:0; }
+  7%, 26% { opacity:1; }
+}
+@media (hover:hover) and (pointer:fine) {
+  .board:has(#art:not([data-rotating])) .press-hint {
+    display:flex; align-items:flex-start; gap:4px; position:absolute; top:5%; right:4%;
+    color:var(--cp-accent); font:600 .75rem/1.4 var(--mono); pointer-events:none;
+    animation:invite-rotation 14s ease-in-out 2.5s infinite both;
+  }
+  .press-hint svg { margin-top:8px; }
+  @container (width > 0px) {
+    .board:has(#art:not([data-rotating])) .press-hint {
+      right:max(24px,50% - 54cqh); font-size:.68rem;
+    }
+  }
+}
 .modes { display:flex; justify-content:center; gap:12px; }
 .modes button { background:none; border:none; font: 600 .78rem/1.4 var(--mono); color:var(--cp-text-soft); }
 .modes button:hover { background:var(--cp-sheen); }
@@ -417,9 +444,9 @@ details p { padding-top:8px; max-width:60ch; }
 }
 .surprise { gap:8px; font:inherit; text-transform:inherit; letter-spacing:inherit; }
 .surprise[hidden] { display:none; }
-.surprise kbd, .remix kbd, .home-hint kbd, .dismiss kbd { padding:1px 5px; border:1px solid currentColor; border-radius:4px; font:.7rem/1.4 var(--mono); opacity:.8; }
+.surprise kbd, .remix kbd, .home-hint kbd, .dismiss kbd, .board kbd { padding:1px 5px; border:1px solid currentColor; border-radius:4px; font:.7rem/1.4 var(--mono); opacity:.8; }
 @media (max-width:860px), (pointer:coarse), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
-  kbd, .keyboard-hint { display:none; }
+  kbd:not(.board kbd), .keyboard-hint { display:none; }
 }
 .surprise svg { color:var(--cp-accent); transition:transform .4s; }
 .surprise:hover svg { transform:rotate(30deg) scale(1.1); }
@@ -513,7 +540,7 @@ html[data-finish] :is(body,header,footer), #gallery[data-finish] {
   background-size:var(--pattern-size);
 }
 html[data-finish] .hero-band { background-color:transparent; }
-html[data-finish] .hero-band, #gallery[data-finish] .gallery-stage {
+html[data-finish] .hero-band {
   background-image:radial-gradient(ellipse at center,color-mix(in srgb,var(--cp-glint) 18%,transparent),transparent 68%);
 }
 html[data-finish] :is(.project,.print,.button:not(.primary),.pager .side,.transport) {
@@ -530,21 +557,26 @@ html[data-finish] .artwork {
 html:has(#gallery[open]) { overflow:hidden; }
 #gallery {
   width:min(92vw,640px); max-width:none; max-height:94dvh; padding:0;
-  color:var(--cp-text); background:var(--cp-surface);
+  color:var(--cp-text); background:var(--cp-accent-fg);
   border:1px solid var(--cp-border-strong); border-radius:16px; box-shadow:var(--cp-shadow);
   overscroll-behavior:contain;
 }
 @keyframes gallery-in { from { opacity:0; } to { opacity:1; } }
-#gallery[open] { animation:gallery-in .55s ease-in-out both; view-transition-name:art-preview; }
+#gallery[open] { animation:gallery-in .55s ease-in-out both; }
 #gallery[open]::backdrop { animation:gallery-in .45s ease-out both; }
 #gallery::backdrop { background:var(--cp-backdrop); backdrop-filter:blur(6px); }
-/* Shuffle only the preview. On close, blend the new page over a solid old frame. */
-html:has(#gallery[open]) { view-transition-name:none; }
-::view-transition-old(root), ::view-transition-old(art-preview) { animation:none; mix-blend-mode:normal; }
-::view-transition-new(root), ::view-transition-new(art-preview) {
+#gallery .previous-finish {
+  position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+}
+#gallery.blending, #gallery.blending :is(.gallery-head .mono,.gallery-actions,.gallery-hint,button),
+#gallery.blending .gallery-stage::before {
+  transition:color 1.05s ease-in-out, background-color 1.05s ease-in-out, border-color 1.05s ease-in-out;
+}
+/* Only page changes need snapshots. The dialog never replaces its live canvas. */
+::view-transition-old(root) { animation:none; mix-blend-mode:normal; }
+::view-transition-new(root) {
   animation:gallery-in 1.25s ease-in-out both; mix-blend-mode:normal;
 }
-::view-transition-new(art-preview) { animation-duration:.95s; }
 /* Keep a single live canvas above the crossfading theme snapshots. */
 #art, html:not(:has(#gallery[open])) .art-stage canvas { view-transition-name:sculpture; }
 ::view-transition-group(sculpture) { animation:none; }
@@ -561,10 +593,13 @@ html:has(#gallery[open]) { view-transition-name:none; }
 .gallery-head .mono { color:var(--cp-accent); }
 .gallery-head h2 { font-size:clamp(1.4rem,4vw,2rem); margin-top:4px; }
 .dismiss { border:1px solid var(--cp-border); gap:8px; padding-inline:10px; }
-.gallery-stage {
-  display:grid; place-items:center; position:relative;
-  background:radial-gradient(ellipse at center,var(--cp-accent-soft),transparent 68%);
+.gallery-stage { display:grid; place-items:center; position:relative; isolation:isolate; }
+.gallery-stage::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  color:var(--cp-accent-soft);
+  background:radial-gradient(ellipse at center,currentColor,transparent 68%);
 }
+#gallery[data-finish] .gallery-stage::before { color:color-mix(in srgb,var(--cp-glint) 18%,transparent); }
 .gallery-stage canvas { width:min(100%, max(120px, (94dvh - 216px)*1.15)); }
 .gallery-hint { text-align:center; margin:0; padding-inline:12px; text-wrap:balance; color:var(--cp-text-soft); font-size:.8rem; }
 .gallery-actions { margin-top:16px; border-top:1px solid var(--cp-border); }
@@ -711,10 +746,6 @@ html:has(#gallery[open]) { view-transition-name:none; }
 }
 @media (max-width:860px) and (max-height:740px) {
   .hero .drag-hint { display:none; }
-  .art-stage:has(canvas:focus-visible)::after {
-    content:"↑ ↓ Rotate"; position:absolute; bottom:4px; left:0; padding:2px 6px;
-    font:.72rem var(--mono); background:var(--cp-surface); color:var(--cp-text);
-  }
   .hero .modes { grid-row:3; }
   .hero .specialties li { gap:2px; }
   .hero .specialties svg { width:15px; height:15px; }
@@ -783,7 +814,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
     grid-area:1/2/6; width:100%; align-self:stretch; display:grid;
     grid-template-rows:minmax(94px,1fr) auto; justify-items:center;
   }
-  .deck .art-stage { display:grid; place-items:center; container-type:size; width:100%; }
+  .deck .art-stage { display:grid; place-items:center; position:relative; container-type:size; width:100%; }
   .deck .art-stage canvas { width:min(100%,115cqh); }
   .deck .hero .modes { grid-row:2; margin:0; width:100%; max-width:390px; gap:4px; }
   .deck .hero .modes button { padding:4px; font:600 clamp(.75rem,1.65vw,.9rem)/1.15 "Segoe UI", Aptos, Calibri, sans-serif; }
@@ -798,6 +829,13 @@ html:has(#gallery[open]) { view-transition-name:none; }
   .deck .hero .specialties { display:none; }
   .deck .hero .intro-copy { grid-row:3 / 5; }
 }
+@media (max-width:860px) and (max-height:740px), (orientation:landscape) and (max-height:540px) and (max-width:960px) {
+  .art-stage:has(canvas:focus-visible,canvas[data-rotating])::after {
+    content:"Enter to rotate"; position:absolute; bottom:4px; left:0; padding:2px 6px;
+    font:.72rem var(--mono); background:var(--cp-surface); color:var(--cp-text); pointer-events:none;
+  }
+  .art-stage:has(canvas[data-rotating])::after { content:"Arrows to rotate · Esc to leave"; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
@@ -807,7 +845,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
 <a href="#main" class="skip">Skip to content</a>
 <header>
   <div class="wrap topbar">
-    <a class="brand mono" href="#" aria-label="Or Schneider, home"><svg class="mark" viewBox="0 0 50 32" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><g id="monogram"><circle cx="15" cy="16" r="12"/><path d="M48 4H36a6 6 0 0 0 0 12h5a6 6 0 0 1 0 12H28"/></g></svg><span>Or Schneider</span></a>
+    <a class="brand mono" href="#" aria-label="Or Schneider, home" aria-keyshortcuts="H" title="Back to Intro (H)"><svg class="mark" viewBox="0 0 50 32" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><g id="monogram"><circle cx="15" cy="16" r="12"/><path d="M48 4H36a6 6 0 0 0 0 12h5a6 6 0 0 1 0 12H28"/></g></svg><span>Or Schneider</span></a>
     <nav aria-label="Primary">
       <a href="#work" aria-label="Now: current work">Now</a>
       <a href="#experience" aria-label="Before: past experience">Before</a>
@@ -869,12 +907,17 @@ html:has(#gallery[open]) { view-transition-name:none; }
       </div>
       <figure class="board" aria-label="Interactive particle sculpture">
         <div class="art-stage">
-          <canvas id="art" tabindex="0" aria-keyshortcuts="Enter P" aria-label="Particle sculpture. Press Enter for arrow-key rotation, Tab to leave, or P to toggle motion."></canvas>
+          <canvas id="art" tabindex="0" aria-keyshortcuts="I Enter Escape ArrowUp ArrowDown ArrowLeft ArrowRight P T" aria-label="Particle sculpture. Click or press I to rotate with all four arrow keys, Escape to leave, P to toggle motion, or T to shuffle in place."></canvas>
+          <span class="press-hint" aria-hidden="true">
+            <svg width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 2Q8 3 3 21m-1-8 1 8 8-3"/></svg>
+            Press me or <kbd>I</kbd>
+          </span>
         </div>
         <figcaption class="drag-hint">
-          <svg width="19" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 4 1 8l4 4m10-8 4 4-4 4M1 8h18"/></svg>
+          <svg width="19" height="19" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8 2 11l3 3m12-6 3 3-3 3M2 11h18M8 5l3-3 3 3m-6 12 3 3 3-3M11 2v18"/></svg>
           <span class="pointer-hint">Swipe or drag to rotate</span>
-          <span class="key-hint">Arrows to rotate · Tab to leave</span>
+          <span class="enter-hint">Press Enter to rotate</span>
+          <span class="key-hint">Arrows to rotate · <kbd>Esc</kbd> to leave</span>
         </figcaption>
         <div class="modes" role="group" aria-label="Explore my work from two perspectives">
           <button type="button" data-select="systems" aria-pressed="true">
@@ -1247,7 +1290,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
       </button>
     </div>
     <div class="contact-links mono">
-      <button class="surprise" type="button" aria-label="Surprise me" aria-keyshortcuts="S" title="Surprise me (S)" aria-haspopup="dialog" aria-controls="gallery" hidden>
+      <button class="surprise" type="button" aria-label="Surprise me" aria-keyshortcuts="S" title="Surprise me (S) · Shuffle in place (T)" aria-haspopup="dialog" aria-controls="gallery" hidden>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg>
         <span>Surprise me</span><kbd aria-hidden="true">S</kbd>
       </button>
@@ -1271,7 +1314,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
   <p id="gallery-hint" class="gallery-hint">Drag<span class="keyboard-hint"> or use the arrow keys</span> to rotate. Close to keep this look.</p>
   <div class="gallery-actions">
     <button class="reset-theme" type="button">Reset to default</button>
-    <button class="remix" type="button" aria-keyshortcuts="S" title="Shuffle (S)">
+    <button class="remix" type="button" aria-keyshortcuts="S T" title="Shuffle (S or T)">
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h2c5 0 7 10 12 10h2m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-5q2-2 4-2h2m-3-3 3 3-3 3"/></svg>
       Shuffle <kbd aria-hidden="true">S</kbd>
     </button>
@@ -1478,10 +1521,14 @@ html:has(#gallery[open]) { view-transition-name:none; }
   });
   document.addEventListener("keydown", e => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-    if (e.key.toLowerCase() === "s" && !e.target.isContentEditable &&
+    const shortcut = e.key.toLowerCase();
+    if ((shortcut === "s" || shortcut === "t") && !e.target.isContentEditable &&
         !e.target.matches('input:not([type="range"]),textarea,select')) {
       e.preventDefault();
-      if (!e.repeat) (gallery.open ? remix : surprise).click();
+      if (e.repeat) return;
+      if (gallery.open) remix.click();
+      else if (shortcut === "t") shuffleInPlace();
+      else surprise.click();
       return;
     }
     if (e.key === " ") {
@@ -1509,7 +1556,18 @@ html:has(#gallery[open]) { view-transition-name:none; }
       toggleFullscreen();
       return;
     }
-    if (e.target.matches("input,textarea,select,[contenteditable]")) return;
+    if (e.target.isContentEditable || e.target.matches("input,textarea,select,[contenteditable]")) return;
+    const onIntro = visible && pendingPage === null && (!inDeck() || pageIndex === 0);
+    if (shortcut === "i" && onIntro) {
+      e.preventDefault();
+      if (!e.repeat) focusSculpture();
+      return;
+    }
+    if ((e.key === "ArrowUp" || e.key === "ArrowDown") && onIntro && inDeck() &&
+        sections[0].scrollHeight <= sections[0].clientHeight) {
+      startTurn(e);
+      return;
+    }
     if (e.key.toLowerCase() === "f" && !e.repeat) {
       e.preventDefault();
       toggleFullscreen();
@@ -1747,29 +1805,45 @@ html:has(#gallery[open]) { view-transition-name:none; }
   let paused = reduced.matches, visible = true, frame = 0, time = 0, last = 0;
   let target = 0, mix = 0, pitch = 0, yaw = 0, drag = null;
   let hoverPoint = null;
-  let spinYaw = 0, spinPitch = 0;
+  let spinYaw = 0, spinPitch = 0, coastSeconds = .4;
+  let drift = null;
+  function driftWhileIdle(dt) {
+    if (!drift || drift.elapsed >= drift.duration) {
+      const angle = Math.random()*2*PI;
+      const speed = .05 + Math.random()*.08;
+      drift = {
+        elapsed:0, duration:2.5 + Math.random()*2.5,
+        yaw:cos(angle)*speed, pitch:sin(angle)*speed
+      };
+    }
+    // Let each small impulse build and coast to rest before the next one.
+    drift.elapsed += dt;
+    const step = dt*sin(PI*Math.min(1,drift.elapsed/drift.duration))**2;
+    yaw += drift.yaw*step;
+    pitch += drift.pitch*step;
+  }
   const rotationKeys = new Set();
   const directions = {
     ArrowLeft:[1,0], ArrowRight:[-1,0], ArrowUp:[0,1], ArrowDown:[0,-1]
   };
-  let keyYaw = 0, keyPitch = 0;
+  let keyYaw = 0, keyPitch = 0, turnStarted = 0;
   function stopKeys() {
     rotationKeys.clear();
     keyYaw = keyPitch = 0;
   }
-  function turnWithKeys(dt) {
+  function turnWithKeys(dt,now) {
     let x = 0, y = 0;
     for (const key of rotationKeys) {
       x += directions[key][0];
       y += directions[key][1];
     }
-    const speed = 2.6/Math.max(1,Math.hypot(x,y));
-    const ease = 1-Math.exp(-dt*(rotationKeys.size ? 10 : 14));
+    const acceleration = Math.min(1,Math.max(0,(now-turnStarted-300)/900));
+    const speed = (2.6+2*acceleration)/Math.max(1,Math.hypot(x,y));
+    const ease = 1-Math.exp(-dt*10);
     keyYaw += (x*speed-keyYaw)*ease;
     keyPitch += (y*speed-keyPitch)*ease;
     yaw += keyYaw*dt;
     pitch += keyPitch*dt;
-    if (!rotationKeys.size && Math.hypot(keyYaw,keyPitch)<.01) stopKeys();
   }
 
   // The knot unfolds into two interleaved ribbons on the same particle grid.
@@ -1788,31 +1862,35 @@ html:has(#gallery[open]) { view-transition-name:none; }
     return {strands, t, x:sin(t)+2*sin(2*t), y:cos(t)-2*cos(2*t), z:-sin(3*t), nx:-sin(angle), ny:cos(angle)};
   });
   let rings = heroRings;
-  let glint = light;
+  let glint = ink;
   // Every surface uses the same particle order. Capture the displayed pose, even mid-morph.
   const coordinates = new Float32Array(heroRings.length * heroRings[0].strands.length * 3);
   let morph = null;
   function capturePose() {
-    return {points:coordinates.slice(),ink,light,glint};
+    return {points:coordinates.slice(),...(morph?.colors ?? {ink,light,glint})};
   }
 
   function draw() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const s = canvas.width / 620;
     const blend = mix*mix*(3-2*mix);
-    const a = time*.13 + yaw + .27, b = pitch + .26*sin(time*.42) + .15*blend;
+    const a = yaw + .27, b = pitch + .15*blend;
     const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
     const roll = -.21*blend, cr = cos(roll), sr = sin(roll);
-    const progress = morph ? Math.min(1,(performance.now()-morph.start)/morph.duration) : 1;
+    const progress = !morph ? 1 : morph.start === null ? 0 : Math.min(1,(performance.now()-morph.start)/morph.duration);
     if (progress >= 1 || reduced.matches || paused) morph = null;
     let index = 0;
     let tone = ink, highlight = light, tint = glint;
     if (morph) {
       const eased = progress*progress*(3-2*progress);
-      const mixColor = (from,to) => `color-mix(in srgb, ${from}, ${to} ${eased*100}%)`;
+      const mixColor = (from,to) => {
+        ctx.fillStyle = `color-mix(in srgb, ${from}, ${to} ${eased*100}%)`;
+        return ctx.fillStyle;
+      };
       tone = mixColor(morph.ink,ink);
       highlight = mixColor(morph.light,light);
       tint = mixColor(morph.glint,glint);
+      morph.colors = {ink:tone,light:highlight,glint:tint};
     }
     for (const {strands,t,x,y,z,nx,ny} of rings) {
       const w = .56+.11*sin(t*5-time*1.7);
@@ -1862,21 +1940,24 @@ html:has(#gallery[open]) { view-transition-name:none; }
   function tick(now) {
     if (!last) last = now;
     const spinning = spinYaw !== 0 || spinPitch !== 0;
-    const turning = rotationKeys.size || keyYaw || keyPitch;
+    const turning = rotationKeys.size > 0;
     if (morph || spinning || turning || now-last >= 30) {
       const dt = Math.max(0,Math.min(.06,(now-last)/1000));
       last = now;
       if (!drag) {
-        time += dt;
-        if (turning) turnWithKeys(dt);
+        if (morph?.start !== null) time += dt*.45;
+        if (!turning && !spinning && !morph && mix === target) driftWhileIdle(dt);
+        else drift = null;
+        if (turning) turnWithKeys(dt,now);
         if (spinning) {
           // Integrate the same exponential slowdown on both 60 Hz and 120 Hz screens.
-          const decay = Math.exp(-2.5*dt);
-          yaw += spinYaw*(1-decay)/2.5;
-          pitch += spinPitch*(1-decay)/2.5;
+          const decay = Math.exp(-dt/coastSeconds);
+          const travel = (1-decay)*coastSeconds;
+          yaw += spinYaw*travel;
+          pitch += spinPitch*travel;
           spinYaw *= decay;
           spinPitch *= decay;
-          if (Math.hypot(spinYaw,spinPitch) < .04) spinYaw = spinPitch = 0;
+          if (Math.hypot(spinYaw,spinPitch) < .02) spinYaw = spinPitch = 0;
         }
       }
       mix += Math.sign(target-mix)*Math.min(Math.abs(target-mix),dt*1.4);
@@ -1886,6 +1967,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }
   function sync() {
     cancelAnimationFrame(frame);
+    drift = null;
     if (!visible || paused) {
       stopKeys();
       spinYaw = spinPitch = 0;
@@ -1898,8 +1980,11 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }
   function sizeSculpture() {
     const scale = Math.min(2,devicePixelRatio);
-    canvas.width = Math.round(canvas.clientWidth*scale);
-    canvas.height = Math.round(canvas.clientHeight*scale);
+    const width = Math.round(canvas.clientWidth*scale);
+    const height = Math.round(canvas.clientHeight*scale);
+    if (canvas.width === width && canvas.height === height) return;
+    canvas.width = width;
+    canvas.height = height;
     draw();
   }
   new ResizeObserver(sizeSculpture).observe(canvas);
@@ -1909,33 +1994,43 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }).observe(canvas);
   canvas.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0) return;
+    drift = null;
     stopKeys();
     spinYaw = spinPitch = 0;
     hoverPoint = null;
     canvas.setPointerCapture(e.pointerId);
-    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, vx:0, vy:0};
+    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, vx:0, vy:0, distance:0};
   });
+  function trackPointer(point,e) {
+    const dx = (point.x-e.clientX)/canvas.clientWidth;
+    const dy = (point.y-e.clientY)/canvas.clientHeight;
+    const dt = Math.max(1,e.timeStamp-point.time)/1000;
+    const weight = 1-Math.exp(-dt/.032);
+    point.vx += (dx*2*PI/dt-point.vx)*weight;
+    point.vy += (dy*2*PI/dt-point.vy)*weight;
+    point.x = e.clientX;
+    point.y = e.clientY;
+    point.time = e.timeStamp;
+    return {dx,dy};
+  }
+  function moveDrag(e) {
+    drag.distance += Math.hypot(drag.x-e.clientX,drag.y-e.clientY);
+    const {dx,dy} = trackPointer(drag,e);
+    yaw += dx*2*PI;
+    pitch += dy*2*PI;
+  }
   canvas.addEventListener("pointermove", e => {
-    if (drag) {
-      if (drag.id !== e.pointerId) return;
-      const dx = (drag.x-e.clientX)*2*PI/canvas.clientWidth;
-      const dy = (drag.y-e.clientY)*2*PI/canvas.clientHeight;
-      const dt = Math.max(1,e.timeStamp-drag.time)/1000;
-      const weight = 1-Math.exp(-dt/.045);
-      drag.vx += (dx/dt-drag.vx)*weight;
-      drag.vy += (dy/dt-drag.vy)*weight;
-      drag.x = e.clientX;
-      drag.y = e.clientY;
-      drag.time = e.timeStamp;
-      yaw += dx;
-      pitch += dy;
-      draw();
-    }
+    if (drag?.id !== e.pointerId) return;
+    const samples = e.getCoalescedEvents?.();
+    if (samples?.length) samples.forEach(moveDrag);
+    else moveDrag(e);
+    draw();
   });
-  function setSpin(vx,vy,limit) {
+  function setSpin(vx,vy,limit,seconds) {
     const scale = limit/Math.max(limit,Math.hypot(vx,vy));
     spinYaw = vx*scale;
     spinPitch = vy*scale;
+    coastSeconds = seconds;
   }
   const hero = document.querySelector(".hero-band");
   hero.addEventListener("focusin", e => {
@@ -1950,11 +2045,17 @@ html:has(#gallery[open]) { view-transition-name:none; }
     }
     // Keep momentum across the canvas boundary, but never count travel outside the hero.
     if (hoverPoint) {
-      const dx = (hoverPoint.x-e.clientX)/canvas.clientWidth;
-      const dy = (hoverPoint.y-e.clientY)/canvas.clientHeight;
-      setSpin(spinYaw+dx*5,spinPitch+dy*4,5);
+      const {dx,dy} = trackPointer(hoverPoint,e);
+      const velocity = Math.hypot(hoverPoint.vx,hoverPoint.vy);
+      const gain = 1+Math.min(1,velocity/24)**2;
+      const vx = spinYaw+dx*5*gain, vy = spinPitch+dy*4*gain;
+      // Small mouse movements after release should steer a flick, not brake it.
+      const speed = Math.hypot(spinYaw,spinPitch);
+      const coast = .4+.7*Math.min(1,Math.hypot(vx,vy)/6)**2;
+      setSpin(vx,vy,Math.max(7,speed),speed ? Math.max(coast,coastSeconds) : coast);
+    } else {
+      hoverPoint = {x:e.clientX,y:e.clientY,time:e.timeStamp,vx:0,vy:0};
     }
-    hoverPoint = {x:e.clientX,y:e.clientY};
   }
   for (const surface of [hero, gallery]) {
     surface.addEventListener("pointermove",followPointer);
@@ -1962,9 +2063,16 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }
   function release(e) {
     if (drag?.id !== e.pointerId) return;
-    if (e.type === "pointerup" && !paused && visible && e.timeStamp-drag.time < 90 &&
-        Math.hypot(drag.vx,drag.vy) > .45) {
-      setSpin(drag.vx,drag.vy,9);
+    if (e.type === "pointerup" && (e.clientX !== drag.x || e.clientY !== drag.y)) {
+      moveDrag(e);
+      draw();
+    }
+    const speed = Math.hypot(drag.vx,drag.vy);
+    if (e.type === "pointerup" && drag.distance < 5 && !gallery.open && e.pointerType !== "touch") {
+      focusSculpture();
+    } else if (e.type === "pointerup" && !paused && visible && e.timeStamp-drag.time < 90 && speed > .45) {
+      // Use uncapped release velocity for duration so even very fast flicks feel distinct.
+      setSpin(drag.vx,drag.vy,14,.5+1.25*speed/(speed+9));
       last = performance.now();
     }
     drag = null;
@@ -1985,6 +2093,11 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }
   function rotateWithKeys(e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape" && !gallery.open && canvas.hasAttribute("data-rotating")) {
+      e.preventDefault();
+      canvas.blur();
+      return;
+    }
     if (e.key === "Enter" && !gallery.open) {
       e.preventDefault();
       focusSculpture();
@@ -1995,7 +2108,10 @@ html:has(#gallery[open]) { view-transition-name:none; }
       if (!e.repeat) { paused = !paused; sync(); }
       return;
     }
-    if (!Object.hasOwn(directions,e.key)) return;
+    if (!Object.hasOwn(directions,e.key) || (!gallery.open && !canvas.hasAttribute("data-rotating"))) return;
+    startTurn(e);
+  }
+  function startTurn(e) {
     e.preventDefault();
     if (drag) return;
     if (gallery.open && document.activeElement !== canvas) focusSculpture();
@@ -2007,6 +2123,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
       return;
     }
     if (e.repeat || rotationKeys.has(e.key)) return;
+    if (!rotationKeys.size) turnStarted = e.timeStamp;
     spinYaw = spinPitch = 0;
     hoverPoint = null;
     // A quick tap can start and finish between frames. Give it a small initial velocity.
@@ -2016,7 +2133,15 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }
   canvas.addEventListener("keydown",rotateWithKeys);
   gallery.addEventListener("keydown",rotateWithKeys);
-  window.addEventListener("keyup",e => rotationKeys.delete(e.key));
+  window.addEventListener("keyup",e => {
+    if (!rotationKeys.delete(e.key) || rotationKeys.size) return;
+    // Keep taps precise, but let a sustained turn coast like a pointer flick.
+    const hold = Math.min(1,Math.max(0,(e.timeStamp-turnStarted-90)/310));
+    const speed = Math.hypot(keyYaw,keyPitch);
+    setSpin(keyYaw,keyPitch,4.6,.07+hold*(.62+.16*speed));
+    stopKeys();
+    last = performance.now();
+  });
   canvas.addEventListener("blur", () => {
     delete canvas.dataset.rotating;
     stopKeys();
@@ -2100,7 +2225,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
     return points;
   }
   function currentPose() {
-    return {yaw,pitch,time,target,mix,paused:paused && !reduced.matches};
+    return {yaw,pitch,time,target,mix,paused:paused && !reduced.matches,poseVersion:2};
   }
   function saveSelection(value) {
     try {
@@ -2114,18 +2239,37 @@ html:has(#gallery[open]) { view-transition-name:none; }
       gallery.querySelector("#gallery-hint").textContent = "Browser storage unavailable. Changes only last until refresh.";
     }
   }
-  function displaySelection(choice,surface,from,pose=choice) {
+  let preview, homePose, openingAnimation, themeTransition, fallbackTimer;
+  function setPalette(surface,choice) {
+    if (surface === gallery && !openingAnimation && !reduced.matches) {
+      // Fade only the outgoing paint. Earlier layers stay on top during rapid shuffles.
+      const layer = document.createElement("div");
+      layer.className = "previous-finish";
+      layer.style.background = getComputedStyle(gallery).background;
+      gallery.prepend(layer);
+      gallery.classList.add("blending");
+      const fade = layer.animate([{opacity:1},{opacity:0}],{duration:1050,easing:"ease-in-out"});
+      fade.onfinish = () => {
+        layer.remove();
+        if (!gallery.querySelector(".previous-finish")) gallery.classList.remove("blending");
+      };
+    }
     applyFinish(surface,choice);
     const palette = getComputedStyle(surface);
     ink = palette.getPropertyValue("--cp-accent");
     light = palette.getPropertyValue("--cp-text");
-    glint = choice ? getComputedStyle(canvas.parentElement).color : light;
+    glint = choice ? getComputedStyle(canvas.parentElement).color : ink;
+  }
+  function displaySelection(choice,surface,from,pose=choice) {
+    const opening = surface === gallery && openingAnimation;
+    setPalette(surface,opening ? selection : choice);
     rings = choice ? sampleSurface(pieces[choice.name]) : heroRings;
     yaw = pose?.yaw ?? 0;
     pitch = pose?.pitch ?? 0;
     time = pose?.time ?? 0;
     morph = from && !paused && !reduced.matches ? {
-      ...from, start:performance.now(), duration:surface === gallery ? 1050 : 1350
+      ...from, start:opening ? null : performance.now(),
+      duration:surface === gallery ? 1050 : 1350
     } : null;
     if (surface === gallery) {
       gallery.querySelector("#finish-name").textContent = `${choice.finish} / ${choice.pattern}`;
@@ -2141,6 +2285,11 @@ html:has(#gallery[open]) { view-transition-name:none; }
     ? selection : null;
   selection = savedPose?.name ? savedPose : null;
   if (savedPose) {
+    // Older saves included a time-based turn in addition to the stored angles.
+    if (!savedPose.poseVersion) {
+      savedPose.yaw += savedPose.time*.13;
+      savedPose.pitch += .26*sin(savedPose.time*.42);
+    }
     setMode(savedPose.target === 1 ? 1 : 0);
     mix = Number.isFinite(savedPose.mix) ? Math.max(0,Math.min(1,savedPose.mix)) : target;
     paused = reduced.matches || savedPose.paused === true;
@@ -2152,7 +2301,6 @@ html:has(#gallery[open]) { view-transition-name:none; }
   } else {
     showCopy(target);
   }
-  let preview, homePose, openingAnimation, themeTransition, fallbackTimer;
   function rememberPose() {
     // The gallery temporarily borrows the canvas. Never commit a preview on refresh.
     if (canvas.parentElement === homeStage) saveSelection({...selection,...currentPose()});
@@ -2194,7 +2342,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
     } else if (document.startViewTransition) {
       const transition = document.startViewTransition(update);
       themeTransition = transition;
-      // Closing or shuffling before the browser takes its snapshot cancels ready.
+      // Starting another change before the browser takes its snapshot cancels ready.
       transition.ready.catch(error => {
         if (error.name !== "AbortError") console.warn("Theme transition unavailable.",error);
       });
@@ -2213,8 +2361,31 @@ html:has(#gallery[open]) { view-transition-name:none; }
   function randomSelection() {
     return {
       finish:nextFinish(), pattern:nextPattern(), name:nextPiece(),
-      yaw:(Math.random()-.5)*.9, pitch:(Math.random()-.5)*1.15, time:Math.random()*6
+      yaw:(Math.random()-.5)*.9, pitch:(Math.random()-.5)*1.15, time
     };
+  }
+  function applyToPage(choice,from) {
+    selection = choice;
+    target = mix = 0;
+    if (from.pose.target !== 0) {
+      setMode(0);
+      finishIntro();
+    }
+    displaySelection(selection,root,from);
+    saveSelection(selection ? {...selection,...currentPose()} : null);
+  }
+  function finishThemeChange() {
+    resumeBackground();
+    showHint();
+  }
+  function shuffleInPlace() {
+    if (canvas.parentElement !== homeStage) return;
+    hideHint();
+    pauseBackground();
+    blendTheme(() => {
+      if (canvas.parentElement !== homeStage) return;
+      applyToPage(randomSelection(),{...capturePose(),pose:currentPose()});
+    },finishThemeChange);
   }
   surprise.hidden = false;
   surprise.onclick = () => {
@@ -2232,6 +2403,8 @@ html:has(#gallery[open]) { view-transition-name:none; }
     placeholder.getContext("2d").drawImage(canvas,0,0);
     canvas.replaceWith(placeholder);
     stage.append(canvas);
+    // Preview the untwisted form without changing the home controls until accepted.
+    target = mix = 0;
     preview = randomSelection();
     canvas.autofocus = true;
     gallery.showModal();
@@ -2239,7 +2412,12 @@ html:has(#gallery[open]) { view-transition-name:none; }
     openingAnimation = gallery.getAnimations().find(a => a.animationName === "gallery-in" && !a.effect.pseudoElement);
     if (openingAnimation) {
       openingAnimation.finished.then(animation => {
-        if (gallery.open && animation === openingAnimation) openingAnimation = null;
+        if (!gallery.open || animation !== openingAnimation) return;
+        openingAnimation = null;
+        // Blend the dialog's old surface and start moving the particles in the same frame.
+        setPalette(gallery,preview);
+        if (morph) morph.start = performance.now();
+        draw();
       },error => {
         if (error.name !== "AbortError") console.warn("Gallery opening animation failed.",error);
       });
@@ -2248,11 +2426,8 @@ html:has(#gallery[open]) { view-transition-name:none; }
   };
   remix.onclick = e => {
     if (e.detail === 0) focusSculpture();
-    blendTheme(() => {
-      if (!gallery.open) return;
-      preview = randomSelection();
-      displaySelection(preview,gallery,capturePose());
-    });
+    preview = randomSelection();
+    displaySelection(preview,gallery,openingAnimation ? homePose : capturePose());
   };
   gallery.querySelector(".dismiss").onclick = () => gallery.close();
   gallery.querySelector(".reset-theme").onclick = () => {
@@ -2274,27 +2449,27 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }
   gallery.addEventListener("close", () => {
     stopKeys();
+    gallery.classList.remove("blending");
+    gallery.querySelectorAll(".previous-finish").forEach(layer => layer.remove());
     if (openingAnimation && preview && !reduced.matches) {
       openingAnimation = null;
       themeTransition?.skipTransition();
       placeholder.replaceWith(canvas);
       paused = homePose.paused;
+      target = homePose.pose.target;
       mix = homePose.pose.mix;
       displaySelection(selection,root,null,homePose.pose);
       homePose = null;
       resumeBackground();
       return;
     }
-    selection = preview ? {...preview,...currentPose()} : null;
-    saveSelection(selection);
+    openingAnimation = null;
+    const choice = preview ? {...preview,...currentPose()} : null;
     blendTheme(() => {
       placeholder.replaceWith(canvas);
-      displaySelection(selection,root,homePose);
+      applyToPage(choice,homePose);
       homePose = null;
-    },() => {
-      resumeBackground();
-      showHint();
-    });
+    },finishThemeChange);
   });
 
   const piano = document.querySelector("#piano");
