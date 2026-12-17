@@ -123,7 +123,7 @@ header { border-bottom: 1px solid var(--cp-border); }
   display: flex; align-items: center;
 }
 .topbar, .work-head, footer .wrap { justify-content: space-between; gap: 16px; }
-.topbar { min-height: 76px; }
+.topbar { min-height:60px; }
 .brand { gap: 12px; white-space: nowrap; }
 .mark { width: 44px; color: var(--cp-accent); }
 nav, .contact-links { gap: 24px; }
@@ -133,11 +133,12 @@ nav a:hover, .contact-links a:hover { color: var(--cp-accent); }
   background-image: radial-gradient(ellipse at 76% 46%,var(--cp-accent-soft),transparent 39%);
   border-bottom: 1px solid var(--cp-border);
 }
-.hero { display: grid; grid-template-columns: minmax(0, .98fr) minmax(0, 1fr); align-items: center; gap: 24px; padding-block: clamp(40px, 5vw, 80px); }
+.hero { display: grid; grid-template-columns: minmax(0, .98fr) minmax(0, 1fr); align-items: center; gap: 24px; padding-block:20px; }
 .kicker, .card-index { color: var(--cp-accent); }
 .kicker::before { content: ""; display: inline-block; width: 20px; height: 2px; margin-right: 12px; background: var(--cp-accent); vertical-align: middle; }
 .role { font-size:clamp(1.12rem,1.85vw,1.55rem); line-height:1.25; font-weight:600; letter-spacing:-.025em; }
 .role strong { color:var(--cp-accent); }
+.mobile-copy { display:none; }
 .specialties { display:flex; gap:clamp(12px,1.55vw,24px); margin:0 0 16px; padding:0; list-style:none; }
 .specialties li { display:flex; align-items:center; gap:6px; white-space:nowrap; font-size:clamp(.9rem,1.2vw,1.1rem); font-weight:600; }
 .specialties svg { width:1.15em; height:1.15em; color:var(--cp-accent); fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
@@ -167,6 +168,7 @@ h1 span { display: block; color: var(--cp-accent); }
 .primary { background: var(--cp-accent); border-color: var(--cp-accent); color: var(--cp-accent-fg); }
 .primary:hover { background: var(--cp-accent-hover); }
 .board { margin:0; min-width:0; position:relative; }
+.art-stage { display:contents; }
 canvas { width:100%; aspect-ratio:1.15; display:block; touch-action:pinch-zoom; cursor:grab; user-select:none; }
 canvas:active { cursor:grabbing; }
 canvas:focus-visible { outline:2px solid var(--cp-accent); border-radius:16px; }
@@ -179,7 +181,7 @@ canvas:focus-visible { outline:2px solid var(--cp-accent); border-radius:16px; }
 .work { padding-block: 64px 72px; }
 .work-head { margin-bottom: 24px; align-items: baseline; flex-wrap: wrap; }
 .work-head .mono { color: var(--cp-text-soft); }
-h2 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.032em; line-height: 1; }
+h2 { font-size:clamp(2rem,4.5vh,2.8rem); letter-spacing: -.032em; line-height: 1; }
 .projects { display:grid; grid-template-columns:minmax(0,1fr); gap:24px 16px; }
 .project { padding: clamp(20px, 3vw, 32px); background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; transition: border-color .25s; }
 @media (min-width:920px) {
@@ -297,11 +299,8 @@ details p { padding-top:8px; max-width:60ch; }
 .fullscreen kbd { color:var(--cp-text-soft); font: .74rem var(--mono); }
 .pager, .deck .contact-links a[href="#"] { display:none; }
 .deck { view-transition-name:none; }
-.deck body { --rail:56px; height:100dvh; overflow:hidden; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
-.deck .topbar { min-height:60px; }
-/* Keep the arrows outside the scrolling area, including overlay scrollbars. */
+.deck body { --rail:64px; height:100dvh; overflow:hidden; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
 .deck main {
-  margin-inline:var(--rail);
   display:flex; min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain;
   scroll-snap-type:x mandatory; scrollbar-width:none; view-transition-name:section-view;
 }
@@ -309,13 +308,13 @@ details p { padding-top:8px; max-width:60ch; }
 ::view-transition-group(section-view) { animation-duration:180ms; animation-timing-function:ease-out; }
 .deck main > section {
   flex:0 0 100%; min-width:0; overflow-y:auto; scroll-snap-align:start; scroll-snap-stop:always;
-  border:0; overscroll-behavior-y:contain; scrollbar-color:var(--cp-border-strong) transparent;
+  border:0; overscroll-behavior-y:contain; scrollbar-width:thin; scrollbar-color:var(--cp-border-strong) transparent;
 }
-.deck main > .wrap { display:grid; align-content:safe center; padding:16px max(8px, (100% - 1200px)/2); }
-.deck .hero { min-height:100%; width:min(1200px, 100% - 16px); padding-block:20px; }
+/* Reserve the arrow rails inside the content, not outside the scrollport. */
+.deck main > .wrap { display:grid; align-content:safe center; padding:16px max(var(--rail), (100% - 1200px)/2); }
+.deck .hero { min-height:100%; width:min(1200px, 100% - 2*var(--rail)); }
 .deck .board { justify-self:center; width:min(100%,max(250px, (100dvh - 248px)*1.15)); }
 .deck canvas { touch-action:pan-y pinch-zoom; }
-.deck h2 { font-size:clamp(2rem,4.5vh,2.8rem); }
 .deck .work-head { margin-bottom:16px; }
 .deck .project { padding:clamp(16px,2.2vh,24px); }
 .deck .project p, .deck .profile p { line-height:1.45; }
@@ -338,7 +337,7 @@ details p { padding-top:8px; max-width:60ch; }
   transition:background .2s, border-color .2s;
 }
 .pager button:first-child { left:10px; }
-.pager button:last-child { right:10px; }
+.pager button:last-child { right:12px; }
 .pager .side:disabled { visibility:hidden; }
 .pager button:enabled:hover { background:var(--cp-accent-soft); }
 .pager button:enabled:active { color:var(--cp-accent-fg); background:var(--cp-accent); }
@@ -358,35 +357,73 @@ details p { padding-top:8px; max-width:60ch; }
   .deck .project a { min-height:48px; }
   .project p { max-width:none; }
   .project h3 { margin-block:12px 16px; font-size:clamp(1.45rem,4.4vw,2rem); }
-  .deck .work-head h2, .project h3 { text-wrap:balance; }
-  .deck .work-head h2 { font-size:clamp(1.85rem,6vw,2.5rem); line-height:1.1; }
+  .work-head h2, .project h3 { text-wrap:balance; }
+  .work-head h2 { font-size:clamp(1.85rem,6vw,2.5rem); line-height:1.1; }
 }
 @media (max-width: 960px) {
-  .deck body { --rail:48px; }
+  .deck body { --rail:56px; }
   .pager .side { width:40px; }
-  .pager button:first-child { left:4px; }
-  .pager button:last-child { right:4px; }
+  .pager button:first-child { left:8px; }
   .fullscreen { padding:0; }
   .fullscreen span, .fullscreen kbd { display:none; }
 }
-@media (max-width: 500px), (min-width: 861px) and (max-width: 1120px) {
+@media (max-width:860px), (pointer:coarse) and (max-width:960px) {
+  .deck body { --rail:clamp(16px,5vw,32px); }
+  .pager .side { display:none; }
+}
+@media (min-width:861px) and (max-height:800px) {
+  .hero { padding-block:12px; }
+  h1 { font-size:min(8.35vw,13dvh,7.2rem); margin-block:20px; }
+  .mission { margin-bottom:16px; }
+  .actions { margin-top:16px; }
+}
+@media (min-width:861px) and (max-width:1120px) {
   .specialties { display:grid; grid-template-columns:max-content max-content; gap:6px 24px; margin-bottom:12px; }
 }
 @media (max-width: 860px) {
   .after-link { display:none; }
   .wrap { width: calc(100% - 40px); }
-  .hero, .profile { grid-template-columns: 1fr; }
-  h1 { font-size:min(18vw,6.4rem); }
+  .profile { grid-template-columns:1fr; }
+  .hero-band { background-image:radial-gradient(ellipse at 50% 44%,var(--cp-accent-soft),transparent 58%); }
+  .hero, .deck .hero {
+    width:min(100% - 36px, 480px); min-height:calc(100dvh - 130px); padding-block:clamp(12px,2.5dvh,28px);
+    grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto minmax(min-content,1fr) auto auto;
+    text-align:center; gap:0;
+  }
+  .deck .hero { min-height:100%; }
+  .intro { display:contents; }
+  .hero .mission, .bio .desktop-copy { display:none; }
+  .mobile-copy { display:inline; }
+  h1 { grid-row:1; font-size:min(13.9vw,4.75rem); line-height:1; letter-spacing:-.055em; margin:0; word-spacing:.08em; }
   h1 span { display:inline; }
-  .board { max-width: 500px; width: 100%; justify-self:center; }
-  .deck .hero { padding-block:12px; gap:8px; }
-  .deck h1 { font-size:min(13.5vw,5.5rem); word-spacing:.09em; line-height:1; margin-block:16px; }
-  .deck .mission { font-size:1rem; margin-bottom:12px; }
-  .deck .bio { font-size:1rem; line-height:1.5; }
-  .deck .actions { margin-top:16px; }
-  .deck .board { width:100%; }
-  .deck canvas { max-width:max(208px,100dvh - 510px); margin-inline:auto; }
-  .deck .drag-hint { margin:0 0 4px; }
+  .role { grid-row:2; margin-top:8px; font-size:clamp(1rem,4.5vw,1.25rem); }
+  .role strong { color:var(--cp-text); }
+  .role .mobile-copy { color:var(--cp-accent); }
+  .hero .specialties {
+    grid-row:3; display:flex; justify-content:space-evenly; gap:8px;
+    width:min(100%,420px); margin:clamp(12px,2.4dvh,24px) auto 0;
+  }
+  .hero .specialties li { flex-direction:column; gap:4px; font-size:clamp(.7rem,3.1vw,.9rem); font-weight:500; color:var(--cp-text-soft); }
+  .hero .specialties svg { width:18px; height:18px; }
+  .hero .board {
+    grid-row:4; display:grid; align-self:stretch; width:100%; grid-template-rows:minmax(118px,1fr) auto auto;
+    justify-items:center;
+  }
+  .art-stage { display:grid; place-items:center; container-type:size; width:100%; }
+  .art-stage canvas { width:min(100% - 40px,115cqh); height:auto; }
+  .hero .drag-hint { margin:0 0 12px; font-size:.68rem; }
+  .hero .modes {
+    width:min(100%,390px); display:grid; grid-template-columns:1.2fr 1fr; padding:3px; gap:4px;
+    border:1px solid var(--cp-border); background:var(--cp-surface); border-radius:14px;
+  }
+  .hero .modes button { font-family:inherit; font-size:clamp(.78rem,3.35vw,.92rem); line-height:1.2; gap:6px; padding:6px 4px; }
+  .hero .modes svg { flex:none; width:15px; height:15px; }
+  .intro-copy { grid-row:5; margin:clamp(12px,2dvh,24px) auto 0; width:min(100%, 390px); }
+  .lead { line-height:1.15; font-size:clamp(1.18rem,5vw,1.5rem); margin:auto; }
+  .bio { font-size:clamp(.94rem,3.95vw,1.05rem); line-height:1.42; margin:6px auto 0; text-wrap:balance; }
+  .hero .actions { grid-row:6; width:min(100%,390px); display:grid; gap:10px; grid-template-columns:1.2fr 1fr; margin:clamp(12px,2.4dvh,24px) auto 0; }
+  .hero .button { gap:6px; padding-inline:6px; font-size:clamp(.85rem,3.6vw,1rem); }
+  .deck .hero .primary span { transform:rotate(-90deg); }
 }
 @media (max-width: 620px), (min-width: 861px) and (max-width: 1050px) {
   summary small { display:block; margin:4px 0 0; }
@@ -395,33 +432,22 @@ details p { padding-top:8px; max-width:60ch; }
   .brand > span:last-child { display:none; }
   nav { gap:clamp(12px,3vw,20px); }
   nav a, .brand { display:flex; align-items:center; min-height:44px; }
-  .deck .topbar { min-height:64px; }
+  .topbar { min-height:64px; }
 }
 @media (max-width: 620px) {
-  .deck body { --rail:38px; }
-  .deck canvas { max-width:max(200px,100dvh - 594px); }
-  .pager .side { width:36px; min-width:36px; padding:0; }
-  .pager button:first-child { left:0; border-radius:0 .625rem .625rem 0; }
-  .pager button:last-child { right:0; border-radius:.625rem 0 0 .625rem; }
   .pager button:focus-visible { outline-offset:-3px; }
   .pager .restart:not(.side) { padding-inline:6px; gap:3px; }
   .pager .restart:not(.side)::after { content:"Intro"; font-size:.75rem; }
-  .pager .side.restart::after { font-size:.51rem; }
   nav a span, .deck .contact-links a, .deck .layout span { display:none; }
   .deck .layout { padding:0; }
   .deck footer .wrap { grid-template-columns:40px minmax(0,1fr); gap:4px; }
   .deck .pager { gap:4px; justify-content:center; }
   .pager > span { min-width:0; letter-spacing:.045em; }
-  .topbar { min-height: 64px; }
   nav, .contact-links { gap: 12px; }
   nav a { font-size:.83rem; }
   .topbar { gap:8px; }
   .mark { width:34px; }
-  .actions { gap:8px; }
-  .button { font-size:.88rem; padding:8px 10px; gap:6px; }
-  .hero-band { background-image: radial-gradient(ellipse at 50% 76%,var(--cp-accent-soft),transparent 36%); }
   .work, .profile { padding-block:40px; }
-  .modes button { padding:8px; gap:6px; }
   .mono { font-size:.68rem; }
   .tag { white-space:normal; }
 }
@@ -438,20 +464,28 @@ details p { padding-top:8px; max-width:60ch; }
   .deck .project a .tag { white-space:nowrap; }
 }
 @media (max-width: 380px) {
-  .deck body { --rail:34px; }
-  .specialties { gap:4px 12px; }
-  .specialties li { font-size:.82rem; }
-  .pager .side { width:32px; min-width:32px; }
   .transport span { display:none; }
   nav { gap:6px; }
   nav a { font-size:.74rem; }
   .topbar { gap:4px; width:calc(100% - 24px); }
   .deck footer .wrap { width:calc(100% - 20px); }
   .pager > .mono { font-size:.62rem; letter-spacing:0; white-space:nowrap; }
-  .button { padding-inline:8px; font-size:.82rem; }
-  .modes { gap:4px; }
-  .modes button { font-size:.69rem; }
   .modes svg { display:none; }
+}
+@media (max-width:860px) and (max-height:740px) {
+  .hero .drag-hint { display:none; }
+  .hero .modes { grid-row:3; }
+  .hero .specialties li { gap:2px; }
+  .hero .specialties svg { width:15px; height:15px; }
+  .hero .specialties { margin-top:8px; }
+  .hero, .deck .hero { padding-block:12px; }
+  .role { margin-top:4px; }
+  .hero .actions, .intro-copy { margin-top:10px; }
+}
+@media (max-width:860px) and (max-height:620px) {
+  .hero .specialties { gap:4px; }
+  .hero .bio { font-size:.9rem; margin-top:4px; }
+  .hero .actions, .intro-copy { margin-top:8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -483,7 +517,7 @@ details p { padding-top:8px; max-width:60ch; }
   <section class="hero-band" aria-labelledby="name" data-section="Intro">
     <div class="wrap hero">
       <div class="intro">
-        <p class="role">Engineer at <strong>Microsoft</strong></p>
+        <p class="role">Engineer at <strong>Microsoft</strong><span class="mobile-copy"> · Edge AI</span></p>
         <h1 id="name">Or <span>Schneider</span></h1>
         <ul class="specialties" aria-label="Areas of expertise">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q11 11 19 12Q11 13 10 21Q9 13 1 12Q9 11 10 3ZM19 2v6m-3-3h6"/></svg>AI</li>
@@ -505,8 +539,8 @@ details p { padding-top:8px; max-width:60ch; }
         <div class="intro-copy" aria-live="polite" aria-atomic="true">
           <p class="lead">How it <span class="word"><span>works.</span><span aria-hidden="true">feels.</span></span></p>
           <div class="bio">
-            <p>I design and run <strong>production AI systems at scale</strong>, including retrieval pipelines and local inference that keep agents working without a cloud connection.</p>
-            <p aria-hidden="true">I started as a full-stack engineer focused on <strong>frontend and UI</strong>. Today I bring that perspective to <strong>production AI at scale</strong>, designing how people verify an agent’s sources or pinpoint a scene in hours of video.</p>
+            <p><span class="desktop-copy">I design and run <strong>production AI systems at scale</strong>, including retrieval pipelines and local inference that keep agents working without a cloud connection.</span><span class="mobile-copy">I run <strong>AI agents and video analysis</strong> at scale on Kubernetes, even offline.</span></p>
+            <p aria-hidden="true"><span class="desktop-copy">I started as a full-stack engineer focused on <strong>frontend and UI</strong>. Today I bring that perspective to <strong>production AI at scale</strong>, designing how people verify an agent’s sources or pinpoint a scene in hours of video.</span><span class="mobile-copy">I design how people <strong>check an agent’s sources</strong> or find a scene in hours of video.</span></p>
           </div>
         </div>
         <div class="actions">
@@ -515,7 +549,9 @@ details p { padding-top:8px; max-width:60ch; }
         </div>
       </div>
       <figure class="board" aria-label="Interactive particle sculpture">
-        <canvas id="art" tabindex="0" aria-label="Particle sculpture. Drag or use Up and Down to rotate. Press Space to toggle motion."></canvas>
+        <div class="art-stage">
+          <canvas id="art" tabindex="0" aria-label="Particle sculpture. Drag or use Up and Down to rotate. Press Space to toggle motion."></canvas>
+        </div>
         <figcaption class="drag-hint">
           <svg width="19" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 4 1 8l4 4m10-8 4 4-4 4M1 8h18"/></svg>
           Drag sideways to rotate
@@ -1181,7 +1217,7 @@ details p { padding-top:8px; max-width:60ch; }
       const walker = document.createTreeWalker(part,NodeFilter.SHOW_TEXT);
       const headline = part !== bios[index];
       for (let node=walker.nextNode(); node; node=walker.nextNode()) {
-        if (node.parentElement.closest('[aria-hidden="true"]')) continue;
+        if (node.parentElement.closest('[aria-hidden="true"]') || !node.parentElement.getClientRects().length) continue;
         for (let i=0;i<node.length;i++) {
           letters.push({node,i,at:delay});
           delay += headline ? 48 : initial ? 9 : 6;
@@ -1219,7 +1255,7 @@ details p { padding-top:8px; max-width:60ch; }
   reduced.addEventListener("change",finishTyping);
   let paused = reduced.matches, visible = true, frame = 0, time = 0, last = 0;
   let target = 0, mix = 0, pitch = 0, yaw = 0, drag = null;
-  let hoverX = 0, hoverY = 0, aimX = 0, aimY = 0;
+  let hoverPoint = null, aimYaw = 0, aimPitch = 0;
 
   // Map the knot and the fluted shell onto the same grid, then rotate the blended points.
   const rings = Array.from({length: 252}, (_,i) => {
@@ -1239,7 +1275,7 @@ details p { padding-top:8px; max-width:60ch; }
   function draw() {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const s = canvas.width / 620;
-    const a = time*.13 + yaw + hoverX + .27, b = pitch + hoverY + .26*sin(time*.42);
+    const a = time*.13 + yaw + .27, b = pitch + .26*sin(time*.42);
     const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
     const blend = mix*mix*(3-2*mix);
     for (const {strands,t,x,y,z,nx,ny} of rings) {
@@ -1271,8 +1307,8 @@ details p { padding-top:8px; max-width:60ch; }
       last = now;
       if (!drag) {
         time += dt;
-        hoverX += (aimX-hoverX)*.2;
-        hoverY += (aimY-hoverY)*.2;
+        yaw += (aimYaw-yaw)*.2;
+        pitch += (aimPitch-pitch)*.2;
       }
       mix += Math.sign(target-mix)*Math.min(Math.abs(target-mix),dt*1.4);
       draw();
@@ -1298,33 +1334,42 @@ details p { padding-top:8px; max-width:60ch; }
   }).observe(canvas);
   canvas.addEventListener("pointerdown", e => {
     if (!e.isPrimary || e.button !== 0) return;
+    hoverPoint = null;
     canvas.setPointerCapture(e.pointerId);
     drag = {id:e.pointerId, x:e.clientX, y:e.clientY, yaw, pitch};
   });
   canvas.addEventListener("pointermove", e => {
     if (drag) {
       if (drag.id !== e.pointerId) return;
-      yaw = drag.yaw - (e.clientX-drag.x)*2*PI/canvas.clientWidth;
-      pitch = drag.pitch - (e.clientY-drag.y)*2*PI/canvas.clientHeight;
+      yaw = aimYaw = drag.yaw - (e.clientX-drag.x)*2*PI/canvas.clientWidth;
+      pitch = aimPitch = drag.pitch - (e.clientY-drag.y)*2*PI/canvas.clientHeight;
       draw();
     } else if (e.pointerType !== "touch" && !paused) {
-      aimX = (.5-e.offsetX/canvas.clientWidth)*2;
-      aimY = (.5-e.offsetY/canvas.clientHeight)*1.6;
+      // Rotate from the last point inside the canvas, never from an absolute cursor position.
+      if (hoverPoint) {
+        aimYaw -= (e.clientX-hoverPoint.x)*2/canvas.clientWidth;
+        aimPitch -= (e.clientY-hoverPoint.y)*1.6/canvas.clientHeight;
+      }
+      hoverPoint = {x:e.clientX,y:e.clientY};
     }
   });
-  canvas.addEventListener("pointerleave", () => { aimX = aimY = 0; });
+  function endHover() {
+    hoverPoint = null;
+    aimYaw = yaw;
+    aimPitch = pitch;
+  }
+  canvas.addEventListener("pointerleave",endHover);
   function release(e) {
     if (drag?.id !== e.pointerId) return;
     drag = null;
-    aimX = hoverX;
-    aimY = hoverY;
+    endHover();
   }
   for (const event of ["pointerup","pointercancel","lostpointercapture"]) {
     canvas.addEventListener(event,release);
   }
   window.addEventListener("blur", () => {
     drag = null;
-    aimX = aimY = 0;
+    endHover();
   });
   canvas.addEventListener("keydown", e => {
     if (e.defaultPrevented) return;
@@ -1337,6 +1382,7 @@ details p { padding-top:8px; max-width:60ch; }
       default: return;
     }
     e.preventDefault();
+    endHover();
     draw();
   });
   reduced.onchange = () => { paused = reduced.matches; sync(); };
