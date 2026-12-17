@@ -47,7 +47,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   // Reserve the first slide and its text before the browser paints a partial document.
   document.documentElement.classList.add("deck");
-  if (!reduced.matches && (mobileView.matches || (CSS.highlights && window.Highlight))) {
+  if (!reduced.matches && !mobileView.matches && CSS.highlights && window.Highlight) {
     document.documentElement.classList.add("intro-pending");
   }
   const originalTheme = document.documentElement.dataset.theme;
@@ -197,7 +197,8 @@ nav a:hover, .contact-links a:hover { color: var(--cp-accent); }
 .mission { max-width:43ch; margin-bottom:24px; font-size:clamp(1.06rem,1.5vw,1.28rem); line-height:1.45; letter-spacing:-.015em; }
 h1 { margin: 28px 0; font-size: min(8.35vw,7.2rem); line-height: .87; letter-spacing: -.07em; font-weight: 800; }
 h1 span { display: block; color: var(--cp-accent); }
-.lead { width:fit-content; font-size: clamp(1.16rem, 2vw, 1.55rem); font-weight: 650; letter-spacing: -.025em; }
+.lead { width:fit-content; font-size: clamp(1.16rem, 2vw, 1.55rem); font-weight:650; letter-spacing: -.025em; }
+.lead:has(.word span:last-child[aria-hidden="false"]) { font-weight:400; }
 .intro-copy { position:relative; }
 .intro-pending .intro-copy { opacity:0; }
 ::highlight(untyped) { color:transparent; }
@@ -345,9 +346,8 @@ details p { padding-top:8px; max-width:60ch; }
 .transport input { flex:1; min-width:0; height:44px; margin:0; accent-color:var(--cp-accent); cursor:pointer; touch-action:pan-y pinch-zoom; }
 .transport span { font: .75rem var(--mono); color:var(--cp-text-soft); }
 .clip.playing .play-icon, .clip:not(.playing) .pause-icon { display:none; }
-.intro, .board { animation: enter .55s both; }
-.board { animation-delay: .12s; }
-@keyframes enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.hero { animation:enter 1.25s cubic-bezier(.33,.22,.32,1) backwards; }
+@keyframes enter { from { opacity:0; } to { opacity:1; } }
 .fullscreen, .layout, .pager button {
   display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
   min-height:40px; min-width:40px; background:none; border:1px solid var(--cp-border); border-radius:.625rem;
@@ -417,9 +417,9 @@ details p { padding-top:8px; max-width:60ch; }
 }
 .surprise { gap:8px; font:inherit; text-transform:inherit; letter-spacing:inherit; }
 .surprise[hidden] { display:none; }
-.surprise kbd, .remix kbd { padding:1px 5px; border:1px solid currentColor; border-radius:4px; font:.7rem/1.4 var(--mono); opacity:.8; }
-@media (max-width:720px), (pointer:coarse) {
-  .surprise kbd, .remix kbd { display:none; }
+.surprise kbd, .remix kbd, .home-hint kbd, .dismiss kbd { padding:1px 5px; border:1px solid currentColor; border-radius:4px; font:.7rem/1.4 var(--mono); opacity:.8; }
+@media (max-width:860px), (pointer:coarse), (max-width:960px) and (max-height:540px) and (orientation:landscape) {
+  kbd, .keyboard-hint { display:none; }
 }
 .surprise svg { color:var(--cp-accent); transition:transform .4s; }
 .surprise:hover svg { transform:rotate(30deg) scale(1.1); }
@@ -432,7 +432,7 @@ details p { padding-top:8px; max-width:60ch; }
   border-radius:.625rem; box-shadow:var(--cp-shadow); font:600 .9rem/1.4 "Segoe UI", Aptos, Calibri, sans-serif;
   text-transform:none; letter-spacing:normal; animation:enter .35s both;
 }
-.home-hint::after { content:" ↗"; color:var(--cp-accent); }
+.home-hint kbd { margin-left:8px; color:var(--cp-accent); }
 .home-hint[hidden] { display:none; }
 .home-hint:hover, .home-hint:focus-visible { border-color:var(--cp-accent); }
 html[data-finish], #gallery[data-finish] {
@@ -560,7 +560,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
 .gallery-head, .gallery-actions { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; gap:8px; }
 .gallery-head .mono { color:var(--cp-accent); }
 .gallery-head h2 { font-size:clamp(1.4rem,4vw,2rem); margin-top:4px; }
-.dismiss { border:1px solid var(--cp-border); }
+.dismiss { border:1px solid var(--cp-border); gap:8px; padding-inline:10px; }
 .gallery-stage {
   display:grid; place-items:center; position:relative;
   background:radial-gradient(ellipse at center,var(--cp-accent-soft),transparent 68%);
@@ -854,12 +854,12 @@ html:has(#gallery[open]) { view-transition-name:none; }
             </svg>Product &amp; UX
           </li>
         </ul>
-        <p class="mission">On the <strong>Edge AI team</strong>, I help organizations run AI agents and analyze live video on their own infrastructure.</p>
+        <p class="mission">On the Edge AI team, I help organizations run AI agents and analyze live video on their own infrastructure.</p>
         <div class="intro-copy" aria-live="polite" aria-atomic="true">
           <p class="lead">How it <span class="word"><span>works.</span><span aria-hidden="true">feels.</span></span></p>
           <div class="bio">
-            <p><span class="desktop-copy">I design and run <strong>production AI systems at scale</strong>, including retrieval pipelines and local inference that keep agents working without a cloud connection.</span><span class="mobile-copy">I run <strong>AI agents and video analysis</strong> at scale on Kubernetes, even offline.</span></p>
-            <p aria-hidden="true"><span class="desktop-copy">I started as a full-stack engineer focused on <strong>frontend and UI</strong>. Today I bring that perspective to <strong>production AI at scale</strong>, designing how people verify an agent’s sources or pinpoint a scene in hours of video.</span><span class="mobile-copy">I design how people <strong>check an agent’s sources</strong> or find a scene in hours of video.</span></p>
+            <p><span class="desktop-copy">I operate and run production AI systems at scale, even without a cloud connection.</span><span class="mobile-copy">I run <strong>AI agents and video analysis</strong> at scale on Kubernetes, even offline.</span></p>
+            <p aria-hidden="true"><span class="desktop-copy">I’ve led web and mobile platforms. These days, I help shape how people work with AI, from the interactions we design with product teams to the APIs that power them.</span><span class="mobile-copy">I design how people check an agent’s sources or find a scene in hours of video.</span></p>
           </div>
         </div>
         <div class="actions">
@@ -1251,7 +1251,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg>
         <span>Surprise me</span><kbd aria-hidden="true">S</kbd>
       </button>
-      <a href="#name" class="home-hint" hidden>Try your new sculpture on Intro</a>
+      <a href="#name" class="home-hint" aria-keyshortcuts="H" hidden><span>Try your new sculpture on Intro</span><kbd aria-hidden="true">H</kbd></a>
       <a href="#">Back to top &#8593;</a>
     </div>
   </div>
@@ -1262,12 +1262,13 @@ html:has(#gallery[open]) { view-transition-name:none; }
       <span class="mono" id="finish-name"></span>
       <h2 id="piece-name"></h2>
     </div>
-    <button class="dismiss" type="button" aria-label="Close" title="Close (Esc)">
+    <button class="dismiss" type="button" aria-label="Close" aria-keyshortcuts="Escape" title="Close (Esc)">
+      <kbd aria-hidden="true">Esc</kbd>
       <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M4 16 16 4"/></svg>
     </button>
   </div>
   <div class="gallery-stage"></div>
-  <p id="gallery-hint" class="gallery-hint">Drag or use the arrow keys to rotate. Close to keep this look.</p>
+  <p id="gallery-hint" class="gallery-hint">Drag<span class="keyboard-hint"> or use the arrow keys</span> to rotate. Close to keep this look.</p>
   <div class="gallery-actions">
     <button class="reset-theme" type="button">Reset to default</button>
     <button class="remix" type="button" aria-keyshortcuts="S" title="Shuffle (S)">
@@ -1296,7 +1297,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }
   function showHint() {
     if (gallery.open || !selection || (inDeck() ? pageIndex === 0 : sections[0].getBoundingClientRect().bottom > 0)) return;
-    homeHint.textContent = `Try ${selection.name} on the home page`;
+    homeHint.querySelector("span").textContent = `Try ${selection.name} on the home page`;
     homeHint.hidden = false;
     scheduleHintDismissal();
   }
@@ -1304,7 +1305,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
   homeHint.onblur = homeHint.onmouseleave = () => {
     if (!homeHint.matches(":focus, :hover")) scheduleHintDismissal();
   };
-  homeHint.onclick = () => {
+  function goHome() {
     hideHint();
     if (inDeck()) {
       sections[0].scrollTop = 0;
@@ -1312,8 +1313,11 @@ html:has(#gallery[open]) { view-transition-name:none; }
     } else {
       window.scrollTo({top:0,behavior:reduced.matches ? "instant" : "smooth"});
     }
-    return false;
-  };
+  }
+  homeHint.addEventListener("click", e => {
+    e.preventDefault();
+    goHome();
+  });
   const pageCount = document.querySelector(".pager .page-count");
   const pageName = document.querySelector(".pager .page-name");
   const pageButtons = document.querySelectorAll(".pager button");
@@ -1488,6 +1492,12 @@ html:has(#gallery[open]) { view-transition-name:none; }
       return;
     }
     if (gallery.open) return;
+    if (e.key.toLowerCase() === "h" && !e.target.isContentEditable &&
+        !e.target.matches('input:not([type="range"]),textarea,select')) {
+      e.preventDefault();
+      if (!e.repeat) goHome();
+      return;
+    }
     if (e.target === canvas && canvas.hasAttribute("data-rotating") && Object.hasOwn(directions,e.key)) return;
     if (inDeck() && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       e.preventDefault();
@@ -1645,44 +1655,61 @@ html:has(#gallery[open]) { view-transition-name:none; }
   const intro = document.querySelector(".intro-copy");
   const words = intro.querySelectorAll(".word span");
   const bios = document.querySelectorAll(".bio p");
-  let typingFrame = 0, resumeTyping = null;
+  let typingFrame = 0, resumeTyping = null, introFade = null;
+  function showCopy(index) {
+    words.forEach((word,i) => {
+      word.setAttribute("aria-hidden",String(i !== index));
+      bios[i].setAttribute("aria-hidden",String(i !== index));
+    });
+  }
   function finishIntro() {
     cancelAnimationFrame(typingFrame);
     resumeTyping = null;
+    introFade?.cancel();
+    introFade = null;
     CSS.highlights?.delete("untyped");
     intro.classList.remove("typing");
-    for (const animation of intro.getAnimations({subtree:true})) animation.cancel();
+    showCopy(target);
   }
   function revealIntro(index,initial=false) {
-    finishIntro();
-    if (reduced.matches) return;
-    if (mobileView.matches) {
-      const parts = initial ? [intro] : [words[index],bios[index]];
-      for (const part of parts) {
-        part.animate([{opacity:0},{opacity:1}],{
-          duration:initial ? 700 : 450, easing:"ease-out", fill:"backwards"
-        });
-      }
+    if (reduced.matches) return finishIntro();
+    if (!initial || mobileView.matches || !CSS.highlights || !window.Highlight) {
+      if (initial) return finishIntro();
+      const fadeIn = () => {
+        finishIntro();
+        introFade = intro.animate([{opacity:0},{opacity:1}],{duration:520,easing:"ease-in-out"});
+      };
+      // Keep any partial typing masked until the old text has disappeared.
+      cancelAnimationFrame(typingFrame);
+      resumeTyping = null;
+      const opacity = getComputedStyle(intro).opacity;
+      introFade?.cancel();
+      const outgoing = intro.animate([{opacity},{opacity:0}],{duration:340,easing:"ease-in-out",fill:"forwards"});
+      introFade = outgoing;
+      outgoing.onfinish = () => {
+        if (introFade === outgoing) fadeIn();
+      };
       return;
     }
-    if (!CSS.highlights || !window.Highlight) return;
-    // Leave the actual text and its line wrapping intact, including inline emphasis.
+    finishIntro();
+    // Leave the actual text and its line wrapping intact.
     const letters = [];
-    let delay = 0;
-    for (const part of [initial ? intro.querySelector(".lead") : words[index], bios[index]]) {
+    let delay = 420;
+    for (const part of [intro.querySelector(".lead"), bios[index]]) {
       const walker = document.createTreeWalker(part,NodeFilter.SHOW_TEXT);
       const headline = part !== bios[index];
       for (let node=walker.nextNode(); node; node=walker.nextNode()) {
         if (node.parentElement.closest('[aria-hidden="true"]') || !node.parentElement.getClientRects().length) continue;
         for (let i=0;i<node.length;i++) {
           letters.push({node,i,at:delay});
-          delay += headline ? 76 : initial ? 21 : 18;
+          delay += headline ? 76 : 21;
           if (node.data[i] === ".") delay += 130;
           if (node.data[i] === ",") delay += 65;
         }
       }
     }
     const pending = new Range(), glyph = new Range();
+    pending.setStartBefore(intro.querySelector(".lead"));
     pending.setEndAfter(bios[index]);
     CSS.highlights.set("untyped",new Highlight(pending));
     let start = performance.now();
@@ -1745,17 +1772,18 @@ html:has(#gallery[open]) { view-transition-name:none; }
     if (!rotationKeys.size && Math.hypot(keyYaw,keyPitch)<.01) stopKeys();
   }
 
-  // Map the knot and the fluted shell onto the same grid, then rotate the blended points.
+  // The knot unfolds into two interleaved ribbons on the same particle grid.
   const heroRings = Array.from({length: 252}, (_,i) => {
     const t = i / 252 * 2 * PI;
     const angle = Math.atan2(-sin(t)+4*sin(2*t),cos(t)+4*cos(2*t));
     const strands = Array.from({length:38}, (_,j) => {
-      const lat = ((j+.5)/38-.5)*PI;
-      const lon = t + .6*sin(2*lat);
-      const bend = lat + .16*cos(lat)*sin(3*t+5*lat);
-      const radius = 2.66+.53*cos(lat)*cos(5*t-3*lat)+.24*sin(4*lat);
-      return {v:j*2*PI/38, sx:radius*cos(bend)*cos(lon),
-              sy:radius*sin(bend), sz:radius*cos(bend)*sin(lon)};
+      const layer = j < 19 ? 0 : 1;
+      const across = (j%19)/9-1;
+      const fold = 4*t + layer*PI;
+      const radius = 2.04 + .58*cos(fold) + .58*across;
+      const angle = t + .24*across + .11*sin(fold);
+      return {v:j*2*PI/38, sx:radius*cos(angle), sy:radius*sin(angle),
+              sz:(1+.36*across)*sin(fold)+.48*cos(2*t+layer*PI)};
     });
     return {strands, t, x:sin(t)+2*sin(2*t), y:cos(t)-2*cos(2*t), z:-sin(3*t), nx:-sin(angle), ny:cos(angle)};
   });
@@ -1797,10 +1825,12 @@ html:has(#gallery[open]) { view-transition-name:none; }
         const phase = v+2*t+time*.36;
         let dx,dy,dz;
         if (point) {
-          const twist = blend*point[1]*.48;
-          dx = breath*(point[0]*cos(twist)-point[2]*sin(twist));
-          dy = breath*point[1];
-          dz = breath*(point[2]*cos(twist)+point[0]*sin(twist));
+          const twist = blend*(point[1]*.53+.24*sin(3*t+v));
+          const flute = blend*.08*(1-cos(4*t-v));
+          const scale = breath*(1-flute);
+          dx = scale*(point[0]*cos(twist)-point[2]*sin(twist));
+          dy = scale*point[1] + flute*sin(3*t+v);
+          dz = scale*(point[2]*cos(twist)+point[0]*sin(twist));
         } else {
           const offset = w*cos(phase);
           dx = (x+offset*nx)*(1-blend) + sx*swell;
@@ -1908,6 +1938,11 @@ html:has(#gallery[open]) { view-transition-name:none; }
     spinPitch = vy*scale;
   }
   const hero = document.querySelector(".hero-band");
+  hero.addEventListener("focusin", e => {
+    for (const animation of hero.getAnimations({subtree:true})) {
+      if (animation.animationName === "enter" && animation.effect.target.contains(e.target)) animation.finish();
+    }
+  });
   function followPointer(e) {
     if (e.pointerType !== "mouse" || drag || rotationKeys.size || paused || !visible || e.buttons) {
       hoverPoint = null;
@@ -1989,11 +2024,7 @@ html:has(#gallery[open]) { view-transition-name:none; }
   reduced.onchange = () => { paused = reduced.matches; sync(); };
   function setMode(index) {
     target = index;
-    modes.forEach((option,i) => {
-      option.setAttribute("aria-pressed",String(i === target));
-      words[i].setAttribute("aria-hidden",String(i !== target));
-      bios[i].setAttribute("aria-hidden",String(i !== target));
-    });
+    modes.forEach((option,i) => option.setAttribute("aria-pressed",String(i === target)));
   }
   modes.forEach((button,index) => button.addEventListener("click", e => {
     if (e.detail === 0) focusSculpture();
@@ -2118,16 +2149,19 @@ html:has(#gallery[open]) { view-transition-name:none; }
   if (root.classList.contains("intro-pending")) {
     revealIntro(target,true);
     root.classList.remove("intro-pending");
+  } else {
+    showCopy(target);
   }
+  let preview, homePose, openingAnimation, themeTransition, fallbackTimer;
   function rememberPose() {
     // The gallery temporarily borrows the canvas. Never commit a preview on refresh.
     if (canvas.parentElement === homeStage) saveSelection({...selection,...currentPose()});
+    else if (gallery.open) saveSelection({...selection,...homePose.pose});
   }
   window.addEventListener("pagehide",rememberPose);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) rememberPose();
   });
-  let preview, homePose, themeTransition, fallbackTimer;
   const pausedAnimations = new Set();
   function pauseBackground() {
     backgroundPaused = true;
@@ -2149,7 +2183,6 @@ html:has(#gallery[open]) { view-transition-name:none; }
     resumeTyping?.();
     resumeTyping = null;
     syncClip();
-    showHint();
   }
   function blendTheme(update,done) {
     themeTransition?.skipTransition();
@@ -2161,6 +2194,10 @@ html:has(#gallery[open]) { view-transition-name:none; }
     } else if (document.startViewTransition) {
       const transition = document.startViewTransition(update);
       themeTransition = transition;
+      // Closing or shuffling before the browser takes its snapshot cancels ready.
+      transition.ready.catch(error => {
+        if (error.name !== "AbortError") console.warn("Theme transition unavailable.",error);
+      });
       transition.finished.then(() => {
         if (themeTransition === transition) done?.();
       });
@@ -2182,12 +2219,14 @@ html:has(#gallery[open]) { view-transition-name:none; }
   surprise.hidden = false;
   surprise.onclick = () => {
     if (canvas.parentElement !== homeStage) return;
-    rememberPose();
     hideHint();
     themeTransition?.skipTransition();
+    themeTransition = null;
+    clearTimeout(fallbackTimer);
+    root.classList.remove("theme-fade");
     pauseBackground();
     // Leave the original sculpture in the background until the preview is accepted.
-    homePose = capturePose();
+    homePose = {...capturePose(),pose:currentPose(),paused};
     placeholder.width = canvas.width;
     placeholder.height = canvas.height;
     placeholder.getContext("2d").drawImage(canvas,0,0);
@@ -2197,6 +2236,14 @@ html:has(#gallery[open]) { view-transition-name:none; }
     canvas.autofocus = true;
     gallery.showModal();
     canvas.autofocus = false;
+    openingAnimation = gallery.getAnimations().find(a => a.animationName === "gallery-in" && !a.effect.pseudoElement);
+    if (openingAnimation) {
+      openingAnimation.finished.then(animation => {
+        if (gallery.open && animation === openingAnimation) openingAnimation = null;
+      },error => {
+        if (error.name !== "AbortError") console.warn("Gallery opening animation failed.",error);
+      });
+    }
     displaySelection(preview,gallery,homePose);
   };
   remix.onclick = e => {
@@ -2227,13 +2274,27 @@ html:has(#gallery[open]) { view-transition-name:none; }
   }
   gallery.addEventListener("close", () => {
     stopKeys();
+    if (openingAnimation && preview && !reduced.matches) {
+      openingAnimation = null;
+      themeTransition?.skipTransition();
+      placeholder.replaceWith(canvas);
+      paused = homePose.paused;
+      mix = homePose.pose.mix;
+      displaySelection(selection,root,null,homePose.pose);
+      homePose = null;
+      resumeBackground();
+      return;
+    }
     selection = preview ? {...preview,...currentPose()} : null;
     saveSelection(selection);
     blendTheme(() => {
       placeholder.replaceWith(canvas);
       displaySelection(selection,root,homePose);
       homePose = null;
-    },resumeBackground);
+    },() => {
+      resumeBackground();
+      showHint();
+    });
   });
 
   const piano = document.querySelector("#piano");
