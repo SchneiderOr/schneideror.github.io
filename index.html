@@ -907,7 +907,7 @@ html:has(#gallery[open]) { overflow:hidden; }
       </div>
       <figure class="board" aria-label="Interactive particle sculpture">
         <div class="art-stage">
-          <canvas id="art" tabindex="0" aria-keyshortcuts="I Enter Escape ArrowUp ArrowDown ArrowLeft ArrowRight P T" aria-label="Particle sculpture. Click or press I to rotate with all four arrow keys, Escape to leave, P to toggle motion, or T to shuffle in place."></canvas>
+          <canvas id="art" tabindex="0" aria-keyshortcuts="I Enter Escape ArrowUp ArrowDown ArrowLeft ArrowRight T" aria-label="Particle sculpture. Click or press I to rotate with all four arrow keys, Escape to leave, or T to shuffle in place."></canvas>
           <span class="press-hint" aria-hidden="true">
             <svg width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 2Q8 3 3 21m-1-8 1 8 8-3"/></svg>
             Press me or <kbd>I</kbd>
@@ -1802,7 +1802,7 @@ html:has(#gallery[open]) { overflow:hidden; }
   intro.addEventListener("pointerdown",finishIntro);
   reduced.addEventListener("change",finishIntro);
   mobileView.addEventListener("change",finishIntro);
-  let paused = reduced.matches, visible = true, frame = 0, time = 0, last = 0;
+  let visible = true, frame = 0, time = 0, last = 0;
   let target = 0, mix = 0, pitch = 0, yaw = 0, drag = null;
   let hoverPoint = null;
   let spinYaw = 0, spinPitch = 0, coastSeconds = .4;
@@ -1826,7 +1826,7 @@ html:has(#gallery[open]) { overflow:hidden; }
   const directions = {
     ArrowLeft:[1,0], ArrowRight:[-1,0], ArrowUp:[0,1], ArrowDown:[0,-1]
   };
-  let keyYaw = 0, keyPitch = 0, turnStarted = 0;
+  let keyYaw = 0, keyPitch = 0, turnStarted = 0, turnSpeed = 0, carriedCoast = 0;
   function stopKeys() {
     rotationKeys.clear();
     keyYaw = keyPitch = 0;
@@ -1837,9 +1837,9 @@ html:has(#gallery[open]) { overflow:hidden; }
       x += directions[key][0];
       y += directions[key][1];
     }
-    const acceleration = Math.min(1,Math.max(0,(now-turnStarted-300)/900));
-    const speed = (2.6+2*acceleration)/Math.max(1,Math.hypot(x,y));
-    const ease = 1-Math.exp(-dt*10);
+    const acceleration = Math.min(1,Math.max(0,(now-turnStarted)/500));
+    const speed = (turnSpeed+(4.6-turnSpeed)*acceleration)/Math.max(1,Math.hypot(x,y));
+    const ease = 1-Math.exp(-dt*32);
     keyYaw += (x*speed-keyYaw)*ease;
     keyPitch += (y*speed-keyPitch)*ease;
     yaw += keyYaw*dt;
@@ -1878,7 +1878,7 @@ html:has(#gallery[open]) { overflow:hidden; }
     const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
     const roll = -.21*blend, cr = cos(roll), sr = sin(roll);
     const progress = !morph ? 1 : morph.start === null ? 0 : Math.min(1,(performance.now()-morph.start)/morph.duration);
-    if (progress >= 1 || reduced.matches || paused) morph = null;
+    if (progress >= 1 || reduced.matches) morph = null;
     let index = 0;
     let tone = ink, highlight = light, tint = glint;
     if (morph) {
@@ -1968,15 +1968,15 @@ html:has(#gallery[open]) { overflow:hidden; }
   function sync() {
     cancelAnimationFrame(frame);
     drift = null;
-    if (!visible || paused) {
+    if (!visible || reduced.matches) {
       stopKeys();
       spinYaw = spinPitch = 0;
       hoverPoint = null;
     }
     last = 0;
-    if (paused) mix = target;
+    if (reduced.matches) mix = target;
     draw();
-    if (visible && !paused) frame = requestAnimationFrame(tick);
+    if (visible && !reduced.matches) frame = requestAnimationFrame(tick);
   }
   function sizeSculpture() {
     const scale = Math.min(2,devicePixelRatio);
@@ -2039,7 +2039,7 @@ html:has(#gallery[open]) { overflow:hidden; }
     }
   });
   function followPointer(e) {
-    if (e.pointerType !== "mouse" || drag || rotationKeys.size || paused || !visible || e.buttons) {
+    if (e.pointerType !== "mouse" || drag || rotationKeys.size || reduced.matches || !visible || e.buttons) {
       hoverPoint = null;
       return;
     }
@@ -2070,7 +2070,7 @@ html:has(#gallery[open]) { overflow:hidden; }
     const speed = Math.hypot(drag.vx,drag.vy);
     if (e.type === "pointerup" && drag.distance < 5 && !gallery.open && e.pointerType !== "touch") {
       focusSculpture();
-    } else if (e.type === "pointerup" && !paused && visible && e.timeStamp-drag.time < 90 && speed > .45) {
+    } else if (e.type === "pointerup" && !reduced.matches && visible && e.timeStamp-drag.time < 90 && speed > .45) {
       // Use uncapped release velocity for duration so even very fast flicks feel distinct.
       setSpin(drag.vx,drag.vy,14,.5+1.25*speed/(speed+9));
       last = performance.now();
@@ -2103,11 +2103,6 @@ html:has(#gallery[open]) { overflow:hidden; }
       focusSculpture();
       return;
     }
-    if (e.key.toLowerCase() === "p" && e.target === canvas) {
-      e.preventDefault();
-      if (!e.repeat) { paused = !paused; sync(); }
-      return;
-    }
     if (!Object.hasOwn(directions,e.key) || (!gallery.open && !canvas.hasAttribute("data-rotating"))) return;
     startTurn(e);
   }
@@ -2116,19 +2111,27 @@ html:has(#gallery[open]) { overflow:hidden; }
     if (drag) return;
     if (gallery.open && document.activeElement !== canvas) focusSculpture();
     const [x,y] = directions[e.key];
-    if (paused || reduced.matches) {
+    if (reduced.matches) {
       yaw += x*.12;
       pitch += y*.12;
       draw();
       return;
     }
     if (e.repeat || rotationKeys.has(e.key)) return;
-    if (!rotationKeys.size) turnStarted = e.timeStamp;
+    if (!rotationKeys.size) {
+      // Pick up a turn already coasting in this direction instead of braking it.
+      const carry = x*spinYaw+y*spinPitch;
+      turnStarted = e.timeStamp;
+      turnSpeed = Math.min(4.6,Math.max(2.6,carry));
+      carriedCoast = carry > 1.2 ? coastSeconds : 0;
+      keyYaw = x*turnSpeed;
+      keyPitch = y*turnSpeed;
+    } else {
+      if (x*keyYaw < 0) keyYaw = 0;
+      if (y*keyPitch < 0) keyPitch = 0;
+    }
     spinYaw = spinPitch = 0;
     hoverPoint = null;
-    // A quick tap can start and finish between frames. Give it a small initial velocity.
-    if (x && Math.abs(keyYaw)<.1) keyYaw = x*1.2;
-    if (y && Math.abs(keyPitch)<.1) keyPitch = y*1.2;
     rotationKeys.add(e.key);
   }
   canvas.addEventListener("keydown",rotateWithKeys);
@@ -2138,7 +2141,7 @@ html:has(#gallery[open]) { overflow:hidden; }
     // Keep taps precise, but let a sustained turn coast like a pointer flick.
     const hold = Math.min(1,Math.max(0,(e.timeStamp-turnStarted-90)/310));
     const speed = Math.hypot(keyYaw,keyPitch);
-    setSpin(keyYaw,keyPitch,4.6,.07+hold*(.62+.16*speed));
+    setSpin(keyYaw,keyPitch,4.6,Math.max(carriedCoast,.032+hold*(.66+.16*speed)));
     stopKeys();
     last = performance.now();
   });
@@ -2146,7 +2149,7 @@ html:has(#gallery[open]) { overflow:hidden; }
     delete canvas.dataset.rotating;
     stopKeys();
   });
-  reduced.onchange = () => { paused = reduced.matches; sync(); };
+  reduced.addEventListener("change",sync);
   function setMode(index) {
     target = index;
     modes.forEach((option,i) => option.setAttribute("aria-pressed",String(i === target)));
@@ -2225,7 +2228,7 @@ html:has(#gallery[open]) { overflow:hidden; }
     return points;
   }
   function currentPose() {
-    return {yaw,pitch,time,target,mix,paused:paused && !reduced.matches,poseVersion:2};
+    return {yaw,pitch,time,target,mix,poseVersion:2};
   }
   function saveSelection(value) {
     try {
@@ -2267,7 +2270,7 @@ html:has(#gallery[open]) { overflow:hidden; }
     yaw = pose?.yaw ?? 0;
     pitch = pose?.pitch ?? 0;
     time = pose?.time ?? 0;
-    morph = from && !paused && !reduced.matches ? {
+    morph = from && !reduced.matches ? {
       ...from, start:opening ? null : performance.now(),
       duration:surface === gallery ? 1050 : 1350
     } : null;
@@ -2285,6 +2288,10 @@ html:has(#gallery[open]) { overflow:hidden; }
     ? selection : null;
   selection = savedPose?.name ? savedPose : null;
   if (savedPose) {
+    if (Object.hasOwn(savedPose,"paused")) {
+      delete savedPose.paused;
+      saveSelection(savedPose);
+    }
     // Older saves included a time-based turn in addition to the stored angles.
     if (!savedPose.poseVersion) {
       savedPose.yaw += savedPose.time*.13;
@@ -2292,7 +2299,6 @@ html:has(#gallery[open]) { overflow:hidden; }
     }
     setMode(savedPose.target === 1 ? 1 : 0);
     mix = Number.isFinite(savedPose.mix) ? Math.max(0,Math.min(1,savedPose.mix)) : target;
-    paused = reduced.matches || savedPose.paused === true;
   }
   displaySelection(selection,root,null,savedPose);
   if (root.classList.contains("intro-pending")) {
@@ -2397,7 +2403,7 @@ html:has(#gallery[open]) { overflow:hidden; }
     root.classList.remove("theme-fade");
     pauseBackground();
     // Leave the original sculpture in the background until the preview is accepted.
-    homePose = {...capturePose(),pose:currentPose(),paused};
+    homePose = {...capturePose(),pose:currentPose()};
     placeholder.width = canvas.width;
     placeholder.height = canvas.height;
     placeholder.getContext("2d").drawImage(canvas,0,0);
@@ -2455,7 +2461,6 @@ html:has(#gallery[open]) { overflow:hidden; }
       openingAnimation = null;
       themeTransition?.skipTransition();
       placeholder.replaceWith(canvas);
-      paused = homePose.paused;
       target = homePose.pose.target;
       mix = homePose.pose.mix;
       displaySelection(selection,root,null,homePose.pose);
