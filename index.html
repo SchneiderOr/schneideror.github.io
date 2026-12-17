@@ -180,9 +180,10 @@ canvas:focus-visible { outline:2px solid var(--cp-accent); border-radius:16px; }
 .work-head { margin-bottom: 24px; align-items: baseline; flex-wrap: wrap; }
 .work-head .mono { color: var(--cp-text-soft); }
 h2 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.032em; line-height: 1; }
-.projects { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:16px; }
+.projects { display:grid; grid-template-columns:minmax(0,1fr); gap:24px 16px; }
 .project { padding: clamp(20px, 3vw, 32px); background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; transition: border-color .25s; }
-@media (min-width:621px) {
+@media (min-width:920px) {
+  .projects { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:0; }
   .project { display:grid; grid-row:span 3; grid-template-rows:subgrid; }
 }
 .project:hover { border-color:var(--cp-accent); }
@@ -276,7 +277,7 @@ details p { padding-top:8px; max-width:60ch; }
 .transport button:hover { color:var(--cp-text); }
 .transport button[aria-pressed="false"] { color:var(--cp-text-soft); }
 .transport button[aria-pressed="false"] .focus-point { display:none; }
-.transport input { flex:1; min-width:0; height:32px; margin:0; accent-color:var(--cp-accent); cursor:pointer; }
+.transport input { flex:1; min-width:0; height:44px; margin:0; accent-color:var(--cp-accent); cursor:pointer; touch-action:pan-y pinch-zoom; }
 .transport span { font: .75rem var(--mono); color:var(--cp-text-soft); }
 .clip.playing .play-icon, .clip:not(.playing) .pause-icon { display:none; }
 .intro, .board { animation: enter .55s both; }
@@ -296,9 +297,11 @@ details p { padding-top:8px; max-width:60ch; }
 .fullscreen kbd { color:var(--cp-text-soft); font: .74rem var(--mono); }
 .pager, .deck .contact-links a[href="#"] { display:none; }
 .deck { view-transition-name:none; }
-.deck body { --gutter:64px; height:100dvh; overflow:hidden; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+.deck body { --rail:56px; height:100dvh; overflow:hidden; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
 .deck .topbar { min-height:60px; }
+/* Keep the arrows outside the scrolling area, including overlay scrollbars. */
 .deck main {
+  margin-inline:var(--rail);
   display:flex; min-width:0; overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain;
   scroll-snap-type:x mandatory; scrollbar-width:none; view-transition-name:section-view;
 }
@@ -306,12 +309,12 @@ details p { padding-top:8px; max-width:60ch; }
 ::view-transition-group(section-view) { animation-duration:180ms; animation-timing-function:ease-out; }
 .deck main > section {
   flex:0 0 100%; min-width:0; overflow-y:auto; scroll-snap-align:start; scroll-snap-stop:always;
-  border:0; overscroll-behavior-y:contain;
+  border:0; overscroll-behavior-y:contain; scrollbar-color:var(--cp-border-strong) transparent;
 }
-.deck main > .wrap { display:grid; align-content:safe center; padding:16px max(var(--gutter), (100% - 1200px)/2); }
-.deck .hero { min-height:100%; width:min(1200px, 100% - 2*var(--gutter)); padding-block:20px; }
+.deck main > .wrap { display:grid; align-content:safe center; padding:16px max(8px, (100% - 1200px)/2); }
+.deck .hero { min-height:100%; width:min(1200px, 100% - 16px); padding-block:20px; }
 .deck .board { justify-self:center; width:min(100%,max(250px, (100dvh - 248px)*1.15)); }
-.deck canvas { touch-action:manipulation; }
+.deck canvas { touch-action:pan-y pinch-zoom; }
 .deck h2 { font-size:clamp(2rem,4.5vh,2.8rem); }
 .deck .work-head { margin-bottom:16px; }
 .deck .project { padding:clamp(16px,2.2vh,24px); }
@@ -347,8 +350,19 @@ details p { padding-top:8px; max-width:60ch; }
 .pager .restart::after { content:"Back to intro"; font-size:.84rem; }
 .pager .side.restart { flex-direction:column; gap:3px; padding:0; }
 .pager .side.restart::after { content:"Intro"; font: .62rem var(--mono); }
+@media (max-width:919px) {
+  .deck main > .work { padding-block:28px; }
+  .deck .work-head { gap:12px; margin-bottom:24px; }
+  .deck .project { padding:clamp(16px,4vw,28px); }
+  .deck .project p { line-height:1.6; }
+  .deck .project a { min-height:48px; }
+  .project p { max-width:none; }
+  .project h3 { margin-block:12px 16px; font-size:clamp(1.45rem,4.4vw,2rem); }
+  .deck .work-head h2, .project h3 { text-wrap:balance; }
+  .deck .work-head h2 { font-size:clamp(1.85rem,6vw,2.5rem); line-height:1.1; }
+}
 @media (max-width: 960px) {
-  .deck body { --gutter:48px; }
+  .deck body { --rail:48px; }
   .pager .side { width:40px; }
   .pager button:first-child { left:4px; }
   .pager button:last-child { right:4px; }
@@ -377,10 +391,16 @@ details p { padding-top:8px; max-width:60ch; }
 @media (max-width: 620px), (min-width: 861px) and (max-width: 1050px) {
   summary small { display:block; margin:4px 0 0; }
 }
+@media (max-width:720px) {
+  .brand > span:last-child { display:none; }
+  nav { gap:clamp(12px,3vw,20px); }
+  nav a, .brand { display:flex; align-items:center; min-height:44px; }
+  .deck .topbar { min-height:64px; }
+}
 @media (max-width: 620px) {
-  .deck body { --gutter:32px; }
+  .deck body { --rail:38px; }
   .deck canvas { max-width:max(200px,100dvh - 594px); }
-  .pager .side { width:28px; min-width:28px; padding:0; }
+  .pager .side { width:36px; min-width:36px; padding:0; }
   .pager button:first-child { left:0; border-radius:0 .625rem .625rem 0; }
   .pager button:last-child { right:0; border-radius:.625rem 0 0 .625rem; }
   .pager button:focus-visible { outline-offset:-3px; }
@@ -392,35 +412,46 @@ details p { padding-top:8px; max-width:60ch; }
   .deck footer .wrap { grid-template-columns:40px minmax(0,1fr); gap:4px; }
   .deck .pager { gap:4px; justify-content:center; }
   .pager > span { min-width:0; letter-spacing:.045em; }
-  .projects { grid-template-columns: 1fr; }
   .topbar { min-height: 64px; }
   nav, .contact-links { gap: 12px; }
-  .brand > span:last-child { display: none; }
   nav a { font-size:.83rem; }
   .topbar { gap:8px; }
   .mark { width:34px; }
   .actions { gap:8px; }
   .button { font-size:.88rem; padding:8px 10px; gap:6px; }
   .hero-band { background-image: radial-gradient(ellipse at 50% 76%,var(--cp-accent-soft),transparent 36%); }
-  .projects { gap:24px; }
   .work, .profile { padding-block:40px; }
   .modes button { padding:8px; gap:6px; }
   .mono { font-size:.68rem; }
   .tag { white-space:normal; }
 }
+@media (pointer:coarse) {
+  .layout, .fullscreen, .pager button:not(.side), .transport button { min-width:44px; min-height:44px; }
+  .deck .project a { min-height:48px; }
+}
+@media (pointer:coarse) and (max-width:620px) {
+  .deck footer .wrap { grid-template-columns:44px minmax(0,1fr); }
+}
+@media (max-width: 440px) {
+  .transport { gap:4px; padding-inline:0; }
+  .deck .project a { flex-wrap:wrap; gap:4px 12px; padding-block:12px; }
+  .deck .project a .tag { white-space:nowrap; }
+}
 @media (max-width: 380px) {
+  .deck body { --rail:34px; }
+  .specialties { gap:4px 12px; }
+  .specialties li { font-size:.82rem; }
+  .pager .side { width:32px; min-width:32px; }
+  .transport span { display:none; }
   nav { gap:6px; }
   nav a { font-size:.74rem; }
-  .topbar { gap:4px; }
+  .topbar { gap:4px; width:calc(100% - 24px); }
   .deck footer .wrap { width:calc(100% - 20px); }
   .pager > .mono { font-size:.62rem; letter-spacing:0; white-space:nowrap; }
   .button { padding-inline:8px; font-size:.82rem; }
   .modes { gap:4px; }
   .modes button { font-size:.69rem; }
   .modes svg { display:none; }
-}
-@media (max-width: 380px), (min-width:621px) and (max-width:760px) {
-  .transport { gap:4px; padding-inline:0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -484,10 +515,10 @@ details p { padding-top:8px; max-width:60ch; }
         </div>
       </div>
       <figure class="board" aria-label="Interactive particle sculpture">
-        <canvas id="art" tabindex="0" aria-label="Particle sculpture. Move the pointer, drag or use the arrow keys to rotate. Press Space to toggle motion."></canvas>
+        <canvas id="art" tabindex="0" aria-label="Particle sculpture. Drag or use Up and Down to rotate. Press Space to toggle motion."></canvas>
         <figcaption class="drag-hint">
           <svg width="19" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M5 4 1 8l4 4m10-8 4 4-4 4M1 8h18"/></svg>
-          Drag to rotate
+          Drag sideways to rotate
         </figcaption>
         <div class="modes" role="group" aria-label="Explore my work from two perspectives">
           <button type="button" data-select="systems" aria-pressed="true">
@@ -690,7 +721,7 @@ details p { padding-top:8px; max-width:60ch; }
                 <path class="play-icon" d="M4 2l13 8-13 8Z"/><path class="pause-icon" d="M4 3h4v14H4zm8 0h4v14h-4z"/>
               </svg>
             </button>
-            <input type="range" min="0" max="14" step=".1" value="0" aria-label="Scrub through tracking example" />
+            <input type="range" min="0" max="14" step=".1" value="0" aria-label="Scrub through tracking example" aria-description="Use Up and Down to seek." />
             <span>00:00 / 00:14</span>
             <button type="button" aria-label="Detection overlays" aria-pressed="true" title="Hide detection overlays">
               <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -983,6 +1014,11 @@ details p { padding-top:8px; max-width:60ch; }
   });
   document.addEventListener("keydown", e => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (inDeck() && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      e.preventDefault();
+      navigate(pageIndex+(e.key === "ArrowRight" ? 1 : -1));
+      return;
+    }
     if (e.key === "Escape" && document.fullscreenElement === root) {
       e.preventDefault();
       toggleFullscreen();
@@ -1001,12 +1037,12 @@ details p { padding-top:8px; max-width:60ch; }
       if (!e.repeat) navigate(pageIndex+(e.shiftKey ? -1 : 1));
       return;
     }
-    const destinations = {ArrowLeft:pageIndex-1,ArrowRight:pageIndex+1,Home:0,End:sections.length-1};
+    const destinations = {Home:0,End:sections.length-1};
     if (Object.hasOwn(destinations,e.key)) {
       e.preventDefault();
       navigate(destinations[e.key]);
     }
-  });
+  }, {capture:true});
 
   const clip = document.querySelector(".clip");
   const play = clip.querySelector("button");
@@ -1291,6 +1327,7 @@ details p { padding-top:8px; max-width:60ch; }
     aimX = aimY = 0;
   });
   canvas.addEventListener("keydown", e => {
+    if (e.defaultPrevented) return;
     switch (e.key) {
       case "ArrowLeft": yaw += .18; break;
       case "ArrowRight": yaw -= .18; break;
