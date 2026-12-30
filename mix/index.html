@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MIX &amp; MATCH</title>
-<meta name="claude:search" content="MIX &amp; MATCH is a one-page cocktail builder. Start from ten classics or pour your own from a shelf of spirits, liqueurs, juices and finishes, and see which classic you are close to. The drink is a spinning glass of coloured particles on a themed background. Also: drink mixer, cocktail recipes, bartender toy.">
+<meta name="claude:search" content="MIX &amp; MATCH is a one-page cocktail builder. Browse ten classics, or customize one with a shelf of spirits, liqueurs, juices and finishes, and see which classic you are close to. The drink is a realistic 3D glass on a coloured studio backdrop, with numbered steps for making it. Also: drink mixer, cocktail recipes, bartender toy.">
 <meta name="description" content="Pour a classic cocktail, change it, and see what you've made.">
 <link rel="canonical" href="https://schneideror.com/mix/">
 <meta property="og:type" content="website">
@@ -24,114 +24,125 @@ body {
   font:1rem/1.45 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;
   -webkit-tap-highlight-color:transparent;
 }
-h1, p, ul { margin:0; padding:0; }
+h1, h2, p, ul, ol { margin:0; padding:0; list-style:none; }
 a { color:inherit; text-decoration:none; }
-button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
-:focus-visible { outline:2px solid var(--glint); outline-offset:2px; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 [hidden] { display:none !important; }
 #art { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pinch-zoom; }
 #art:active { cursor:grabbing; }
 #art:focus-visible { outline:none; }
+[data-theme] { --glow:color-mix(in srgb,var(--glint) 55%,var(--ground)); }
+:root { --wash:color-mix(in srgb,var(--ink) 9%,transparent); --hair:color-mix(in srgb,var(--ink) 18%,transparent); }
 
 /* The canvas lies underneath, so only real controls catch the pointer. */
 main {
   position:relative; height:100%; height:100dvh; pointer-events:none;
-  display:grid; grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);
+  display:grid; grid-template:auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-main :is(a,button,.row,.recipe) { pointer-events:auto; }
-header { grid-area:1/1/2/4; display:flex; align-items:center; justify-content:space-between; padding:12px clamp(16px,3vw,40px); }
+main :is(a,button), .shelf, .card { pointer-events:auto; }
+header { grid-area:1/1/2/4; display:flex; align-items:center; justify-content:space-between; padding:12px clamp(16px,3.4vw,48px); }
 .brand { font-weight:750; font-size:1.1rem; letter-spacing:-.01em; white-space:nowrap; }
-.links { display:flex; align-items:center; gap:4px; }
+.links { display:flex; align-items:center; gap:4px; margin-right:-12px; }
 .links > * { display:flex; align-items:center; justify-content:center; gap:8px; min-width:44px; min-height:44px; padding-inline:12px; border-radius:10px; font-size:.9rem; color:var(--soft); }
-.links > :hover { color:var(--ink); background:color-mix(in srgb,var(--glint) 14%,transparent); }
-.stage { grid-area:1/2/3/3; }
-.title { grid-area:2/1/3/3; align-self:end; justify-self:start; padding:0 0 22px clamp(16px,3vw,40px); }
-h1 { max-width:32vw; font-size:clamp(2.8rem,6.4vw,5.8rem); line-height:.9; letter-spacing:-.055em; font-weight:800; }
-#how { max-width:min(36ch,25vw); margin-top:14px; color:var(--soft); font-size:.95rem; }
-.make { grid-area:2/3; align-self:end; padding:0 clamp(16px,3vw,40px) 22px 0; display:grid; gap:14px; justify-items:end; }
-.recipe { width:min(100%,290px); max-height:46vh; overflow-y:auto; list-style:none; scrollbar-width:thin; }
-.recipe li { display:grid; grid-template-columns:12px minmax(0,1fr) auto; align-items:center; gap:10px; min-height:44px; border-bottom:1px solid color-mix(in srgb,var(--glint) 22%,transparent); }
-.dot { width:12px; height:12px; border-radius:50%; background:var(--dot); box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 35%,transparent); flex:none; }
-.recipe b { font-weight:600; font-size:.95rem; line-height:1.2; }
-.step small { font-size:inherit; }
-#unit b { color:var(--ink); }
-#unit { gap:5px; }
-.step { display:flex; align-items:center; font-size:.9rem; color:var(--soft); }
-.step span { min-width:4.6em; text-align:center; font-variant-numeric:tabular-nums; }
-.step button { width:32px; height:44px; border-radius:8px; font-size:1.2rem; color:var(--ink); }
-.step button:hover, .unit:hover { background:color-mix(in srgb,var(--glint) 16%,transparent); }
-.actions { display:flex; gap:8px; }
-.actions { align-items:center; }
-#shuffle { display:flex; align-items:center; gap:10px; min-height:48px; padding-inline:18px; border-radius:12px; font-weight:650; background:var(--ink); color:var(--ground); }
-#shuffle:hover { background:color-mix(in srgb,var(--ink) 88%,var(--glint)); }
-kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px solid currentColor; border-radius:4px; opacity:.75; }
+.links > :hover { color:var(--ink); background:var(--wash); }
+#unit { gap:5px; } #unit b { color:var(--ink); }
+.stage { grid-area:1/2/3/3; margin-top:44px; }
 
-.dock { grid-area:3/1/4/4; padding-bottom:12px; background:linear-gradient(transparent,color-mix(in srgb,var(--ground) 82%,transparent) 24%); }
-.row { display:flex; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; padding:4px clamp(12px,2.6vw,34px); mask:linear-gradient(90deg,transparent,#000 28px calc(100% - 28px),transparent); -webkit-mask:linear-gradient(90deg,transparent,#000 28px calc(100% - 28px),transparent); }
-.row::-webkit-scrollbar { display:none; }
-.row button:focus-visible { outline-offset:-3px; }
-.classics { gap:2px; }
-.classics button { flex:1 0 76px; max-width:112px; padding:4px 4px 6px; border-radius:14px; font-size:.8125rem; line-height:1.15; color:var(--soft); display:flex; flex-direction:column; align-items:center; gap:2px; }
-.classics img { width:50px; height:50px; opacity:.8; }
-.classics button:hover, .classics button[aria-pressed="true"] { color:var(--ink); background:color-mix(in srgb,var(--glint) 20%,transparent); }
-.classics :is(button:hover,[aria-pressed="true"]) img { opacity:1; }
-.shelf { gap:6px; align-items:center; margin-top:4px; }
-.shelf button { flex:none; display:flex; align-items:center; gap:8px; min-height:44px; padding-inline:13px; border-radius:22px; border:1px solid color-mix(in srgb,var(--glint) 26%,transparent); background:color-mix(in srgb,var(--ground) 80%,transparent); font-size:.9rem; white-space:nowrap; }
-.shelf button:hover { border-color:var(--glint); }
-.shelf button[aria-pressed="true"] { background:color-mix(in srgb,var(--glint) 26%,var(--ground)); border-color:var(--glint); }
-.shelf > span { flex:none; margin:0 4px 0 12px; font-weight:650; font-size:.9rem; color:var(--soft); }
-.shelf > span:first-child { margin-left:0; }
-.glasses { display:flex; }
-.glasses button { width:40px; height:44px; display:grid; place-items:center; border-radius:10px; color:var(--soft); }
-.glasses svg { width:28px; height:28px; stroke-width:.13; }
-.glasses button:hover { color:var(--ink); }
-.glasses button[aria-pressed="true"] { color:var(--ink); background:color-mix(in srgb,var(--glint) 24%,transparent); }
+.menu { grid-area:2/1; align-self:center; padding:0 0 28px clamp(16px,3.4vw,48px); display:grid; justify-items:start; }
+.menu button { padding:.26em 0; font-size:clamp(1.05rem,2.7vh,1.45rem); line-height:1.12; font-weight:600; letter-spacing:-.025em; color:var(--soft); opacity:.85; transition:font-size .35s cubic-bezier(.2,.8,.2,1),opacity .2s; }
+.menu button:hover { opacity:1; }
+.menu button[aria-pressed="true"] { font-size:clamp(2.5rem,min(4.7vw,8.4vh),4.6rem); line-height:.95; letter-spacing:-.055em; font-weight:800; color:var(--ink); opacity:1; padding-block:.14em .18em; }
 
+.card { grid-area:2/3; align-self:center; max-height:100%; overflow-y:auto; scrollbar-width:thin; padding:4px clamp(16px,3.4vw,48px) 28px 4px; justify-self:end; width:min(100%,410px); }
+h1 { font-size:clamp(2.2rem,3.6vw,3.4rem); line-height:.95; letter-spacing:-.05em; font-weight:800; margin-bottom:10px; }
+#how { font-size:1.05rem; line-height:1.35; }
+h2 { margin:20px 0 4px; font-size:.95rem; font-weight:700; }
+.recipe li { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; border-bottom:1px solid var(--hair); font-size:.95rem; }
+.recipe b { font-weight:500; line-height:1.2; }
+.recipe .amount { color:var(--soft); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.recipe small { font-size:inherit; }
+.recipe button { display:none; width:34px; height:44px; border-radius:8px; font-size:1.25rem; text-align:center; }
+.recipe button:hover { background:var(--wash); }
+.step { display:flex; align-items:center; }
+.steps { counter-reset:step; display:grid; gap:9px; margin-top:8px; }
+.steps li { counter-increment:step; display:grid; grid-template-columns:24px minmax(0,1fr); gap:10px; font-size:.95rem; line-height:1.4; }
+.steps li::before { content:counter(step); display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--ground); font-size:.8125rem; font-weight:700; }
+.actions { display:flex; gap:8px; margin-top:22px; }
+.actions button { display:flex; align-items:center; gap:10px; min-height:48px; padding-inline:18px; border-radius:12px; font-weight:650; background:color-mix(in srgb,var(--ink) 12%,transparent); }
+.actions button:hover { background:color-mix(in srgb,var(--ink) 20%,transparent); }
+.actions #customize { background:var(--ink); color:var(--ground); }
+.actions #customize:hover { background:color-mix(in srgb,var(--ink) 86%,var(--glint)); }
+.glasses { display:flex; gap:2px; margin:2px 0 0 -6px; }
+.glasses button { width:48px; height:48px; display:grid; place-items:center; border-radius:12px; color:var(--soft); }
+.glasses svg { width:32px; height:32px; stroke-width:.13; }
+.glasses button:hover { color:var(--ink); background:var(--wash); }
+.glasses button[aria-pressed="true"] { color:var(--ground); background:var(--ink); }
+
+.shelf { grid-area:2/1; align-self:center; max-height:100%; overflow-y:auto; scrollbar-width:thin; padding:4px 8px 28px clamp(16px,3.4vw,48px); }
+.shelf section:first-child h2 { margin-top:0; }
+.shelf h2 { margin:13px 0 6px; }
+.shelf div { display:flex; flex-wrap:wrap; gap:6px; }
+.shelf button { display:flex; align-items:center; gap:8px; min-height:36px; padding-inline:12px; border-radius:18px; background:color-mix(in srgb,var(--ink) 9%,transparent); font-size:.9rem; white-space:nowrap; }
+.shelf button:hover { background:color-mix(in srgb,var(--ink) 18%,transparent); }
+.shelf button[aria-pressed="true"] { background:var(--ink); color:var(--ground); }
+.dot { width:12px; height:12px; border-radius:50%; background:var(--dot); box-shadow:0 0 0 1px color-mix(in srgb,currentColor 40%,transparent); flex:none; }
+
+/* The menu by default, and the tools only once they are asked for. */
+body:not(.custom) :is(.shelf,.glassy,#mix), body.custom .menu { display:none; }
+.custom .recipe button { display:block; }
+.custom .recipe .amount { min-width:4.9em; text-align:center; }
+.custom .recipe li { min-height:44px; }
+.fade { animation:fade .45s ease-out; }
+@keyframes fade { from { opacity:0; translate:0 8px; } }
+
+@media (min-width:861px) {
+  /* The chosen name is already the biggest line on the menu. */
+  body.listed:not(.custom) h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+@media (max-width:860px), (max-height:520px) { body.custom .method { display:none; } }
 @media (max-width:860px) {
-  main { grid-template:auto minmax(0,1fr) auto auto auto / minmax(0,1fr); }
-  header { grid-area:1/1; padding-block:6px; }
-  .stage { grid-area:2/1; }
-  .title { grid-area:3/1; padding:0 16px 8px; }
-  h1 { max-width:none; font-size:clamp(1.9rem,8.6vw,3.6rem); line-height:.95; }
-  #how { max-width:60ch; margin-top:6px; font-size:.875rem; line-height:1.35; min-height:2.7em; }
-  .make { grid-area:4/1; padding:0 16px 6px; gap:8px; justify-items:stretch; }
-  .recipe { width:100%; max-height:138px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:14px; }
-  .recipe li { grid-template-columns:10px minmax(0,1fr) auto; gap:7px; }
-  .recipe .dot { width:10px; height:10px; }
-  .recipe b { font-size:.8125rem; }
-  .step { font-size:.8125rem; }
-  .step span { min-width:0; max-width:3.6em; line-height:1.1; }
-  .step button { width:28px; }
-  .actions { justify-content:space-between; }
-  #shuffle { min-height:44px; }
-  .step small { display:none; }
+  main { grid-template:auto minmax(0,1fr) auto auto / minmax(0,1fr); }
+  header { grid-area:1/1; padding-block:4px; }
+  .stage { grid-area:2/1; margin:0; }
+  .card { grid-area:3/1; width:100%; padding:0 16px 8px; max-height:58dvh; }
+  h1 { font-size:clamp(2rem,9vw,3.2rem); margin-bottom:4px; }
+  #how { font-size:.95rem; }
+  h2 { margin:10px 0 0; font-size:.875rem; }
+  .recipe { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:18px; }
+  .recipe li { min-height:30px; font-size:.875rem; gap:6px; }
+  .custom .recipe .amount { min-width:0; }
+  .custom .recipe small.word { display:none; }
+  .recipe button { width:30px; }
+  .steps { gap:5px; margin-top:6px; }
+  .steps li { font-size:.875rem; line-height:1.35; grid-template-columns:20px minmax(0,1fr); gap:8px; }
+  .steps li::before { width:20px; height:20px; font-size:.75rem; }
+  .actions { margin-top:12px; } .actions button { min-height:44px; }
   .links span { display:none; } .links .said span { display:inline; }
-  .dock { grid-area:5/1; padding-bottom:8px; }
-  .classics img { width:42px; height:42px; }
+  .menu, .shelf { grid-area:4/1; display:flex; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; padding:4px 16px 10px; gap:6px; pointer-events:auto; max-height:none; }
+  .menu::-webkit-scrollbar, .shelf::-webkit-scrollbar { display:none; }
+  .menu button, .menu button[aria-pressed="true"] { flex:none; min-height:44px; padding:0 14px; border-radius:22px; font-size:.95rem; font-weight:600; letter-spacing:-.01em; opacity:1; color:var(--ink); background:color-mix(in srgb,var(--ink) 10%,transparent); }
+  .menu button[aria-pressed="true"] { background:var(--ink); color:var(--ground); }
+  .shelf section { display:flex; align-items:center; gap:8px; flex:none; margin-right:8px; }
+  .shelf h2 { margin:0; } .shelf div { flex-wrap:nowrap; } .shelf button { min-height:44px; border-radius:22px; }
 }
-@media (max-width:350px) { .links { gap:0; } .links > * { padding-inline:7px; min-width:36px; } .glasses button { width:34px; } #shuffle { padding-inline:13px; } }
-@media (max-height:640px) and (max-width:600px) { .classics img { display:none; } .classics button { min-height:40px; justify-content:center; } #how { min-height:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .recipe { max-height:92px; } }
+@media (max-width:350px) { .links > * { padding-inline:7px; min-width:36px; } .glasses button { width:44px; } }
+@media (max-width:860px) and (max-height:700px) { .card { max-height:59dvh; } }
 @media (max-height:520px) and (orientation:landscape) {
-  main { grid-template:auto auto minmax(0,1fr) auto / minmax(0,.7fr) minmax(0,1.3fr); }
-  header { grid-area:1/1/2/3; padding-block:2px; }
-  .stage { grid-area:1/1/5/2; }
-  .title { grid-area:2/2; padding:0 16px 4px 0; }
-  h1 { font-size:1.7rem; } #how { min-height:0; margin-top:2px; }
-  .make { grid-area:3/2; align-self:stretch; align-content:end; grid-template-rows:minmax(0,1fr) auto; padding:0 16px 2px 0; gap:4px; }
-  .recipe { max-height:100%; width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:14px; align-content:start; }
-  .actions { justify-content:space-between; }
-  .dock { grid-area:4/2; background:none; padding-bottom:4px; }
-  .classics img { display:none; } .classics button { min-height:40px; justify-content:center; max-width:none; }
+  main { grid-template:auto minmax(0,1fr) auto / minmax(0,.8fr) minmax(0,1.2fr); }
+  header { grid-area:1/1/2/3; }
+  .stage { grid-area:1/1/4/2; margin:30px 0 0; }
+  .card { grid-area:2/2; align-self:start; justify-self:stretch; width:auto; max-width:none; max-height:100%; padding:0 16px 4px 0; }
+  .menu, .shelf { grid-area:3/2; padding-left:0; }
+  h1 { font-size:1.8rem; } .card h2 { display:none; } .recipe, .steps { margin-top:8px; }
 }
-@media (hover:none) { kbd { display:none; } }
-@media (prefers-reduced-motion:reduce) { html.ready, .texture i { transition:none; } }
+@media (prefers-reduced-motion:reduce) { html.ready, .menu button { transition:none; } .fade { animation:none; } }
 </style>
 </head>
 <body>
-<div class="texture" aria-hidden="true"></div>
-<canvas id="art" tabindex="0" role="img" aria-label="The cocktail in its glass. Drag, or use the arrow keys, to turn it."></canvas>
+<canvas id="art" tabindex="0" role="img" aria-label="The cocktail in its glass. Drag to turn it."></canvas>
 <main>
   <header>
     <span class="brand">MIX &amp; MATCH</span>
@@ -142,612 +153,360 @@ kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px
     </div>
   </header>
   <div class="stage"></div>
-  <div class="title" aria-live="polite"><h1></h1><p id="how"></p></div>
-  <div class="make">
-    <ul class="recipe" aria-label="In the glass"></ul>
+  <nav class="menu" aria-label="Cocktails"></nav>
+  <div class="shelf" role="group" aria-label="Ingredients"></div>
+  <div class="card">
+    <div aria-live="polite"><h1></h1><p id="how"></p></div>
+    <div class="glassy"><h2>Glass</h2><div class="glasses" role="group" aria-label="Glass"></div></div>
+    <h2>Ingredients</h2>
+    <ul class="recipe"></ul>
+    <div class="method"><h2>Method</h2><ol class="steps"></ol></div>
     <div class="actions">
-      <div class="glasses" role="group" aria-label="Glass"></div>
-      <button id="shuffle" type="button" title="Mix something new (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3m-3-3 3 3-3 3M3 17h3c2 0 3.500-1.500 5-3.500M14 9c1-1.200 2.300-2 4-2h3m-3-3 3 3-3 3"/></svg>Mix<kbd aria-hidden="true">S</kbd></button>
+      <button id="customize" type="button">Customize</button>
+      <button id="mix" type="button" title="Mix something new (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3m-3-3 3 3-3 3M3 17h3c2 0 3.500-1.500 5-3.500M14 9c1-1.200 2.300-2 4-2h3m-3-3 3 3-3 3"/></svg>Surprise me</button>
     </div>
-  </div>
-  <div class="dock">
-    <div class="row classics" role="group" aria-label="Classics"></div>
-    <div class="row shelf" role="group" aria-label="Ingredients"></div>
   </div>
 </main>
 <script src="../shapes/shapes.js"></script>
 <script src="recipes.js"></script>
-<script>
-{
-  const $ = s => document.querySelector(s);
-  const {PI,sin,cos,hypot,min,max,abs,random,sqrt,floor} = Math;
-  const TAU = 2*PI, clamp = (v,a,b) => min(b,max(a,v));
-  const root = document.documentElement, canvas = $("#art"), ctx = canvas.getContext("2d");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const storageKey = "mix-and-match.v1";
-  const {shelf,ingredients,glasses,classics} = Bar;
-  const MOST = 8;
+<script type="module">
+import {createBar,outline} from "./glass.js";
 
-  // ---- The drink being built ----
-  let items = {}, glass = "coupe", unit = "ml", verdict = {};
-  const volume = (id,n) => ingredients[id].unit === "ml" ? n : ingredients[id].volume*n;
-  const total = mix => Object.entries(mix).reduce((sum,[id,n]) => sum+volume(id,n),0);
+const $ = s => document.querySelector(s);
+const {min,max,abs,random,floor,PI} = Math;
+const root = document.documentElement, canvas = $("#art");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const storageKey = "mix-and-match.v1";
+const {shelf,ingredients,glasses,classics,method} = Bar;
+const MOST = 8;
 
-  // Compare a mix with every classic: the same bottles first, then the same proportions.
-  function judge() {
-    const ids = Object.keys(items);
-    if (!ids.length) return {kind:"empty"};
-    let best = null;
-    for (const classic of classics) {
-      const wanted = Object.keys(classic.mix);
-      const missing = wanted.filter(id => !items[id]), extra = ids.filter(id => !classic.mix[id]);
-      const score = (wanted.length-missing.length)/(wanted.length+extra.length);
-      if (!best || score > best.score) best = {classic,missing,extra,score};
-    }
-    if (best.score === 1) {
-      const {mix} = best.classic, scale = total(items)/total(mix);
-      // Bitters, leaves and slices are to taste; spirits and juices set the balance.
-      best.off = Object.keys(mix).filter(id => ingredients[id].unit === "ml")
-        .map(id => ({id,ratio:items[id]/(mix[id]*scale)})).filter(({id,ratio}) => abs(ratio-1) > .3 && abs(items[id]-mix[id]*scale) > 4)
-        .sort((a,b) => abs(Math.log(b.ratio))-abs(Math.log(a.ratio)))[0];
-      return {...best,kind:best.off ? "twist" : "classic"};
-    }
-    return {...best,kind:best.score >= .5 ? "near" : "house"};
-  }
-  const list = ids => ids.map(id => ingredients[id].name.toLowerCase().replace("angostura","Angostura")).join(" and ");
-  function describe() {
-    const {kind,classic,missing,extra,off} = verdict;
-    if (kind === "empty") return ["Empty glass","Pick a classic, or pour something from the shelf."];
-    if (kind === "classic") return [classic.name,classic.how];
-    if (kind === "twist") return [`${classic.name}, your way`,`Everything is there, with ${off.ratio > 1 ? "more" : "less"} ${list([off.id])} than usual.`];
-    if (kind === "near") {
-      const fixes = [missing.length && `add ${list(missing)}`,extra.length && `leave out ${list(extra)}`].filter(Boolean).join(" and ");
-      return [`Almost ${/^[AEIOU]/.test(classic.name) ? "an" : "a"} ${classic.name}`,`${fixes[0].toUpperCase()}${fixes.slice(1)} to get there.`];
-    }
-    const has = id => items[id], fizzy = has("soda") || has("prosecco");
-    const shake = ["lime","lemon","passion","egg","espresso"].some(has);
-    const steps = has("crushed") ? "Blend it with the ice until smooth" : shake ? "Shake with ice, then strain" : "Stir over ice until cold";
-    return ["House mix",`${steps}${fizzy ? ", and top with the bubbles" : ""}. Not a classic yet.`];
-  }
+// Without WebGL the menu and recipes still work.
+let bar = null;
+try { bar = createBar(canvas); } catch (error) { console.warn("3D is not available.",error); canvas.hidden = true; }
 
-  // ---- Looks ----
-  const {patterns} = Shapes;
-  let look = null;
-  function wear([finish,pattern]) {
-    if (look?.join() === `${finish},${pattern}`) return;
-    look = [finish,pattern];
-    const theme = Shapes.themes.find(t => t.name === finish);
-    root.dataset.theme = theme.theme;
-    root.style.setProperty("--tint",Shapes.tint(theme));
-    root.style.setProperty("--weight",`${theme.weight}%`);
-    document.querySelectorAll(".texture i").forEach(i => i.classList.toggle("on",i.dataset.weave === pattern));
-    fadingUntil = performance.now()+(reduced.matches ? 0 : 1150);
-  }
+// ---- The drink being built ----
+let items = {}, glass = "coupe", unit = "ml", verdict = {};
+const volume = (id,n) => ingredients[id].unit === "ml" ? n : ingredients[id].volume*n;
+const total = mix => Object.entries(mix).reduce((sum,[id,n]) => sum+volume(id,n),0);
 
-  // ---- Glass geometry ----
-  const along = (profile,y) => {
-    for (let i=1;i<profile.length;i++) {
-      const [y0,r0] = profile[i-1], [y1,r1] = profile[i];
-      if (y <= y1) return r0+(r1-r0)*clamp((y-y0)/(y1-y0),0,1);
-    }
-    return profile.at(-1)[1];
-  };
-  // Running volume of each bowl, so a pour raises a narrow glass faster than a wide one.
-  const STEPS = 80;
-  for (const g of Object.values(glasses)) {
-    g.low = g.bowl[0][0]; g.high = g.bowl.at(-1)[0];
-    g.fill = [0];
-    for (let i=1;i<=STEPS;i++) g.fill[i] = g.fill[i-1]+along(g.bowl,g.low+(g.high-g.low)*(i-.5)/STEPS)**2;
-    g.fill = g.fill.map(v => v/g.fill[STEPS]);
-    g.heightAt = share => {
-      let a = 0, b = STEPS;
-      while (b-a > 1) { const m = (a+b) >> 1; if (g.fill[m] < share) a = m; else b = m; }
-      return g.low+(g.high-g.low)*(a+clamp((share-g.fill[a])/(g.fill[b]-g.fill[a]),0,1))/STEPS;
-    };
-    // Rows for the outline, spaced evenly along the glass.
-    const path = [...g.foot,...g.bowl], lengths = [0];
-    for (let i=1;i<path.length;i++) lengths[i] = lengths[i-1]+hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
-    g.rows = Array.from({length:32},(_,k) => {
-      const at = k/31*lengths.at(-1); let i = 1;
-      while (i < path.length-1 && lengths[i] < at) i++;
-      const u = (at-lengths[i-1])/(lengths[i]-lengths[i-1]);
-      return [path[i-1][0]+(path[i][0]-path[i-1][0])*u,path[i-1][1]+(path[i][1]-path[i-1][1])*u];
-    });
-  }
-  const shareOf = (mix,g) => {
-    const ml = total(mix);
-    return ml ? min(.93,(ml+(iced(mix,g) ? glasses[g].ice : 0))/glasses[g].holds) : 0;
-  };
-  const iced = (mix,g) => glasses[g].ice && !mix.crushed && Object.keys(mix).length > 0;
-  function garnishOf(mix,classic) {
-    if (classic) return classic.garnish ?? null;
-    for (const [id,name] of [["mint","mint"],["jalapeno","jalapeno"],["espresso","beans"],["passion","passion"],["lime","lime"],["lemon","lemon"],["campari","orange"],["bitters","cherry"]]) if (mix[id]) return name;
-    return null;
-  }
-
-  // ---- Particles: a fixed cast that takes new positions when the drink changes ----
-  const GLASS = 32*54, RIM = 150;
-  const drops = [];
-  for (const [rho,rows,cols] of [[.965,46,64],[.66,34,42],[.34,26,24]]) {
-    for (let i=0;i<rows;i++) for (let j=0;j<cols;j++) drops.push([(i+.5)/rows,rho,(j+(i%2)/2)/cols*TAU,false]);
-  }
-  for (let i=1;i<=11;i++) for (let j=0;j<56;j++) drops.push([1,i/11.4,j/56*TAU,true]);
-  const LIQUID = drops.length, ICE = 3*276, GARNISH = 640, SALT = 220, POUR = 220, BUBBLES = 70;
-  const COUNT = GLASS+RIM+LIQUID+ICE+GARNISH+SALT+POUR+BUBBLES;
-  const shown = new Float32Array(COUNT*3);
-
-  const cube = [];
-  for (let axis=0;axis<3;axis++) for (const side of [-1,1]) for (let a=0;a<6;a++) for (let b=0;b<6;b++) {
-    const p = []; p[axis] = side; p[(axis+1)%3] = a/2.5-1; p[(axis+2)%3] = b/2.5-1; cube.push(p);
-  }
-  for (let axis=0;axis<3;axis++) for (const a of [-1,1]) for (const b of [-1,1]) for (let k=0;k<5;k++) {
-    const p = []; p[axis] = k/2-1; p[(axis+1)%3] = a; p[(axis+2)%3] = b; cube.push(p);
-  }
-
-  // Garnishes return [x, y, z, second colour?]. Wheels sit on the rim, the rest on the drink.
-  const wheel = (size,spokes) => k => {
-    const ring = floor(k/40), a = k%40/40*TAU+ring*.05;
-    if (ring < 5) return [cos(a)*size*(1-ring*.035),sin(a)*size*(1-ring*.035),(ring%2-.5)*.05,false];
-    if (ring < 12) { const s = floor(k%40/40*spokes)/spokes*TAU, r = size*.8*((k%40)*spokes%40/40+ring*.02)%(size*.8); return [cos(s)*r,sin(s)*r,0,false]; }
-    const s = (floor(a/TAU*spokes)+.5)/spokes*TAU, r = size*(.2+.58*((ring-12)/4)), spread = ((a/TAU*spokes)%1-.5)*TAU/spokes*.72;
-    return [cos(s+spread)*r,sin(s+spread)*r,0,true];
-  };
-  const ball = (k,n,r) => { const y = 1-2*(k+.5)/n, a = k*2.39996, q = sqrt(1-y*y); return [cos(a)*q*r,y*r,sin(a)*q*r]; };
-  const garnishes = {
-    orange:{on:"rim",colors:["#f58a1f","#ffb85c"],at:wheel(.46,9)},
-    lemon:{on:"rim",colors:["#f2c419","#fbe878"],at:wheel(.42,8)},
-    lime:{on:"rim",colors:["#5fae35","#c3e57d"],at:wheel(.4,8)},
-    jalapeno:{on:"rim",colors:["#4c9a35","#bfe08a"],at:k => {
-      const w = k%2, p = wheel(.27,4)(k);
-      return [p[0]+(w ? .16 : -.12),p[1]+(w ? .16 : -.06),p[2]+(w ? .12 : -.1),p[3]];
-    }},
-    cherry:{on:"drink",colors:["#c3122f","#7b3a24"],at:k => {
-      if (k < 560) { const p = ball(k,560,.2); return [p[0]+.3,p[1]+.06,p[2],false]; }
-      const u = (k-560)/80; return [.3+u*u*.32,.24+u*.62,0,true];
-    }},
-    beans:{on:"drink",colors:["#4b2612","#a87448"],at:k => {
-      const b = k%3, a = b/3*TAU+.5, p = ball(floor(k/3),214,1), c = cos(a), s = sin(a);
-      return [c*.2+(p[0]*.17*c-p[2]*.1*s),.05+p[1]*.07,s*.2+(p[0]*.17*s+p[2]*.1*c),abs(p[2]) < .14 && p[1] > 0];
-    }},
-    passion:{on:"drink",colors:["#6d2a57","#f7b32b"],at:k => {
-      if (k < 330) { const a = k%55/55*TAU, r = .4*sqrt(max(0,1-(floor(k/55)/7)**2)); return [cos(a)*r,.14-floor(k/55)*.055,sin(a)*r,false]; }
-      const u = (k-330)/310, a = k*2.39996; return [cos(a)*.35*sqrt(u),.13+.03*sin(k),sin(a)*.35*sqrt(u),true];
-    }},
-    mint:{on:"drink",colors:["#3f9e50","#8fd68a"],at:k => {
-      const leaf = k%8, n = floor(k/8), a = leaf/8*TAU+(leaf%2)*.3, u = (floor(n/5)+.5)/16, side = (n%5-2)/2;
-      const lift = leaf%2 ? .75 : .4, w = .17*sin(PI*u**.8)*side, d = .08+u*.5;
-      return [cos(a)*d-sin(a)*w+.15,.05+lift*u-.35*u*u+abs(side)*.05,sin(a)*d+cos(a)*w,side === 0];
-    }}
-  };
-
-  // ---- Colour ----
-  let colors = {ink:"#dedede",glint:"#fd8ea1",ground:"#1a1a1a"}, fadingUntil = 0;
-  const rgb = hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
-  const blend = (a,b,u) => a.map((v,i) => v+(b[i]-v)*u);
-  const css = c => `rgb(${c.map(Math.round).join()})`;
-  // Pale drops would vanish on a pale page, so light themes get slightly deeper ones.
-  const grounded = c => root.dataset.theme === "light" ? blend(c,[60,40,30],.24) : c;
-  function blended(mix) {
-    let sum = [0,0,0], weight = 0;
-    for (const [id,n] of Object.entries(mix)) {
-      const w = max(volume(id,n),.5)*ingredients[id].tint;
-      sum = sum.map((v,i) => v+rgb(ingredients[id].color)[i]*w); weight += w;
-    }
-    return weight ? sum.map(v => v/weight) : [220,220,220];
-  }
-  // Each drop belongs to one ingredient, laid out as ribbons that wind through the glass.
-  const dye = new Array(LIQUID).fill("transparent"), nextDye = [...dye], dyeAt = new Float64Array(LIQUID);
-  function colorDrink() {
-    const entries = Object.entries(items).filter(([id,n]) => volume(id,n) > 0), whole = total(items), base = blended(items);
-    const foam = items.egg ? rgb("#fff2d6") : items.espresso ? rgb("#c8925a") : null;
-    const paint = entries.map(([id]) => css(grounded(blend(rgb(ingredients[id].color),base,.68))));
-    const now = performance.now();
-    drops.forEach(([q,rho,angle,top],i) => {
-      let at = (angle/TAU*2+q*1.4+rho*.5+.07*sin(i*7.3)+1)%1, pick = 0;
-      while (pick < entries.length-1 && (at -= volume(...entries[pick])/whole) > 0) pick++;
-      if (dye[i] !== nextDye[i] && dyeAt[i] <= now) dye[i] = nextDye[i];
-      nextDye[i] = foam && (top || q > .86) ? css(grounded(blend(foam,base,.12))) : paint[pick] ?? dye[i];
-      dyeAt[i] = reduced.matches ? 0 : now+150+650*(1-q)+random()*250;
-    });
-  }
-
-  // ---- Scene and drawing ----
-  let level = 0, levelTo = 0, iceA = 0, iceTo = 0, saltA = 0, saltTo = 0, fizz = 0, dome = 0;
-  let garnish = null, garnishA = 0;
-  let morph = null, pour = null;
-  let time = 0, yaw = .5, pitch = .3, slosh = 0, sloshV = 0;
-  const view = {x:0,y:0,s:1};
-  function readColors() {
-    const style = getComputedStyle(root);
-    for (const key in colors) colors[key] = style.getPropertyValue(`--${key}`);
-  }
-  function paint(ctx,cx,cy,s) {
-    const g = glasses[glass], now = performance.now();
-    const cy1 = cos(yaw), sy1 = sin(yaw), cp = cos(pitch), sp = sin(pitch);
-    const progress = morph ? min(1,(now-morph.start)/1100) : 1;
-    if (progress >= 1) morph = null;
-    const travel = progress*progress*(3-2*progress);
-    let n = 0, fill = "";
-    // Heights are measured from the middle of the glass, so any glass turns in place.
-    const middle = 1.62+(g.high < 2.6 ? -.3 : 0);
-    const put = (x,y,z,size,alpha,color) => {
-      const kx = x*cy1-z*sy1, kz = x*sy1+z*cy1, ky = y-middle;
-      let px = kx, py = -(ky*cp-kz*sp)-0, depth = (kz*cp+ky*sp)/2;
-      if (morph) {
-        px = morph.from[n]*(1-travel)+px*travel;
-        py = morph.from[n+1]*(1-travel)+py*travel;
-        depth = morph.from[n+2]*(1-travel)+depth*travel;
-      }
-      shown[n++] = px; shown[n++] = py; shown[n++] = depth;
-      if (alpha <= .01) return;
-      const d = max(.5,size+.75*depth)*s/100;
-      ctx.globalAlpha = clamp(alpha*(.78+.42*depth),.04,1);
-      if (color !== fill) ctx.fillStyle = fill = color;
-      ctx.fillRect(cx+px*s-d/2,cy+py*s-d/2,d,d);
-    };
-
-    // The drink. Inner shells turn faster, like a stirred glass.
-    const share = max(.0001,level), top = g.heightAt(share);
-    for (let i=0;i<LIQUID;i++) {
-      const [q,rho,angle,surface] = drops[i];
-      const y = surface ? top : g.heightAt(q*share);
-      const r = along(g.bowl,y)*rho*.97, a = angle+time*(.5+.5*(1-rho));
-      const x = r*cos(a), z = r*sin(a), across = x*cy1-z*sy1;
-      const wave = (surface ? .018*sin(9*rho-time*3.2)+.014*sin(3*a+time*2) : 0)+dome*(surface ? (1-rho*rho)*.42 : 0);
-      if (dyeAt[i] <= now) dye[i] = nextDye[i];
-      put(x,y+wave+slosh*across*q,z,surface ? 1.9 : 1.75,level < .004 ? 0 : surface ? .9 : rho > .9 ? .8 : .62,dye[i]);
-    }
-    // Ice bobs at the surface.
-    const chill = root.dataset.theme === "light" ? "#7fa3b5" : "#e6f5fc";
-    for (let c=0;c<3;c++) {
-      const tall = glass === "highball", size = tall ? .27 : .34, a = c/3*TAU+.6+time*.12;
-      const away = tall ? .3 : .55, y = max(g.low+size*1.3,top-.16-(tall ? c*.62 : c*.2)+.035*sin(time*1.6+c*2));
-      const t1 = c*1.3+time*.1, t2 = .35+.2*sin(time*.7+c), c1 = cos(t1), s1 = sin(t1), c2 = cos(t2), s2 = sin(t2);
-      for (const p of cube) {
-        const x1 = p[0]*c1-p[2]*s1, z1 = p[0]*s1+p[2]*c1, y2 = p[1]*c2-z1*s2, z2 = p[1]*s2+z1*c2;
-        const x = cos(a)*away+x1*size, z = sin(a)*away+z2*size;
-        put(x,y+y2*size+slosh*(x*cy1-z*sy1),z,1.5,iceA*.75,chill);
-      }
-    }
-    const [, rim] = g.bowl.at(-1);
-    const kind = garnishes[garnish] ?? garnishes.orange;
-    const main = css(grounded(rgb(kind.colors[0]))), second = css(grounded(rgb(kind.colors[1])));
-    for (let k=0;k<GARNISH;k++) {
-      const p = kind.at(k);
-      if (kind.on === "rim") put(rim*.72+p[0]*.72,g.high+.12+p[1],-rim*.66-p[0]*.66+p[2],1.9,garnishA,p[3] ? second : main);
-      else put(p[0],top+dome*.4+p[1]+.02*sin(time*1.4),p[2],1.8,garnishA,p[3] ? second : main);
-    }
-    for (let k=0;k<SALT;k++) {
-      const a = k*2.39996, j = (k*.618)%1;
-      put(cos(a)*(rim+.03*sin(k*3)),g.high-.13*j,sin(a)*(rim+.03*sin(k*3)),2.1,saltA*.95,root.dataset.theme === "light" ? "#8d8d8d" : "#ffffff");
-    }
-    // The glass goes on last, so its near side catches the light over the drink.
-    g.rows.forEach(([y,r],row) => {
-      for (let j=0;j<54;j++) {
-        const a = (j+(row%2)/2)/54*TAU, shine = max(0,cos(a-yaw*1-.9))**10;
-        put(r*cos(a),y,r*sin(a),1.25+.7*shine,.36+.4*shine,shine > .3 ? colors.ink : colors.glint);
-      }
-    });
-    for (let j=0;j<RIM;j++) put(rim*cos(j/RIM*TAU),g.high,rim*sin(j/RIM*TAU),1.8,.85,colors.ink);
-    for (let k=0;k<POUR;k++) {
-      const u = pour ? (now-pour.start)/900-k/POUR*.55 : -1, fall = u/.45;
-      const y = g.high+1.5-(g.high+1.5-top)*fall*fall, w = .035+.03*(1-fall);
-      put(sin(k*12.9)*w,fall > 0 && fall < 1 ? y : top,cos(k*7.7)*w,2.1,fall > 0 && fall < 1 ? 1 : 0,pour?.color ?? "#fff");
-    }
-    if (pour && now-pour.start > 950) pour = null;
-    for (let k=0;k<BUBBLES;k++) {
-      const u = (k*.618+time*(.25+.2*((k*.37)%1)))%1, y = g.low+(top-g.low)*u, r = along(g.bowl,y)*.85*sqrt((k*.754)%1);
-      put(r*cos(k*2.4)+.02*sin(time*6+k),y,r*sin(k*2.4),2.3,fizz*(level > .02 ? .9 : 0),colors.ink);
-    }
-    ctx.globalAlpha = 1;
-  }
-  function draw() {
-    if (fadingUntil) {
-      readColors();
-      if (performance.now() > fadingUntil) {
-        fadingUntil = 0;
-        $("meta[name=theme-color]").content = getComputedStyle(document.body).backgroundColor;
-      }
-    }
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    const r = view.s*3, glow = ctx.createRadialGradient(view.x,view.y,0,view.x,view.y,r);
-    for (const [stop,weight] of [[0,22],[.45,10],[1,0]]) glow.addColorStop(stop,`color-mix(in srgb,${colors.glint} ${weight}%,transparent)`);
-    ctx.fillStyle = glow;
-    ctx.fillRect(view.x-r,view.y-r,2*r,2*r);
-    paint(ctx,view.x,view.y,view.s);
-  }
-  function resize() {
-    const ratio = min(2,devicePixelRatio), stage = $(".stage").getBoundingClientRect();
-    canvas.width = Math.round(innerWidth*ratio);
-    canvas.height = Math.round(innerHeight*ratio);
-    view.x = (stage.left+stage.width/2)*ratio;
-    view.y = (stage.top+stage.height/2+(stage.top < 20 ? 22 : 0))*ratio;
-    view.s = max(30,min(stage.width/3.5,(stage.height-(stage.top < 20 ? 60 : 0))/4))*ratio;
-    draw();
-  }
-
-  // ---- Motion ----
-  let frame = 0, last = 0, drag = null, spin = 0;
-  const keys = new Set();
-  function settle() {
-    level = levelTo; iceA = iceTo; saltA = saltTo; garnishA = garnish ? 1 : 0;
-    fizz = items.soda || items.prosecco ? 1 : 0; dome = items.crushed ? 1 : 0;
-  }
-  function tick(now) {
-    frame = requestAnimationFrame(tick);
-    if (!last) last = now;
-    const busy = morph || pour || fadingUntil || drag || keys.size || abs(spin) > .3 || abs(level-levelTo) > .002;
-    if (!busy && now-last < 30) return;
-    const dt = clamp((now-last)/1000,0,.05);
-    last = now;
-    time += dt*.9;
-    const ease = 1-Math.exp(-dt*3.6);
-    level += (levelTo-level)*ease;
-    iceA += (iceTo-iceA)*ease;
-    saltA += (saltTo-saltA)*ease;
-    garnishA += ((garnish ? 1 : 0)-garnishA)*ease;
-    fizz += ((items.soda || items.prosecco ? 1 : 0)-fizz)*ease;
-    dome += ((items.crushed ? 1 : 0)-dome)*ease;
-    if (!drag) {
-      const turn = keys.has("ArrowLeft")-keys.has("ArrowRight"), tip = keys.has("ArrowDown")-keys.has("ArrowUp");
-      if (turn) spin += (turn*2.6-spin)*min(1,dt*10);
-      else spin += (.16-spin)*min(1,dt*1.5);
-      yaw += spin*dt;
-      pitch = clamp(pitch+tip*dt*1.2,-.1,1.25);
-    }
-    // The surface is a loose spring, pushed by every spin and pour.
-    sloshV += (-90*slosh-3.2*sloshV)*dt;
-    slosh = clamp(slosh+sloshV*dt,-.28,.28);
-    draw();
-  }
-  function sync() {
-    cancelAnimationFrame(frame);
-    last = 0;
-    if (reduced.matches) { settle(); morph = pour = null; slosh = sloshV = 0; draw(); }
-    else frame = requestAnimationFrame(tick);
-  }
-  canvas.addEventListener("pointerdown",e => {
-    if (!e.isPrimary || e.button !== 0) return;
-    canvas.setPointerCapture(e.pointerId);
-    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,v:0};
-  });
-  canvas.addEventListener("pointermove",e => {
-    if (drag?.id !== e.pointerId) return;
-    const dx = (e.clientX-drag.x)*.0085, dt = max(1,e.timeStamp-drag.time)/1000;
-    yaw -= dx;
-    pitch = clamp(pitch+(e.clientY-drag.y)*.006,-.1,1.25);
-    drag.v += (-dx/dt-drag.v)*(1-Math.exp(-dt/.04));
-    sloshV += dx*2.4;
-    Object.assign(drag,{x:e.clientX,y:e.clientY,time:e.timeStamp});
-    if (reduced.matches) { slosh = sloshV = 0; draw(); }
-  });
-  for (const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type,e => {
-    if (drag?.id !== e.pointerId) return;
-    if (e.timeStamp-drag.time < 90) spin = clamp(drag.v,-11,11);
-    drag = null;
-  });
-  addEventListener("keydown",e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key.toLowerCase() === "s" && !e.repeat) $("#shuffle").click();
-    else if (e.key.startsWith("Arrow")) {
-      e.preventDefault();
-      if (reduced.matches) {
-        yaw += ((e.key === "ArrowLeft")-(e.key === "ArrowRight"))*.15;
-        pitch = clamp(pitch+((e.key === "ArrowDown")-(e.key === "ArrowUp"))*.1,-.1,1.25);
-        draw();
-      } else keys.add(e.key);
-    }
-  });
-  addEventListener("keyup",e => keys.delete(e.key));
-  addEventListener("blur",() => { keys.clear(); drag = null; });
-  reduced.addEventListener("change",sync);
-
-  // ---- Keeping page, link and storage in step with the drink ----
-  const slug = Shapes.slug;
-  function toHash() {
-    if (verdict.kind === "classic" && glass === verdict.classic.glass
-      && Object.entries(verdict.classic.mix).every(([id,n]) => items[id] === n)) return `#${slug(verdict.classic.name)}`;
-    return `#mix-${[glass,...Object.entries(items).map(([id,n]) => id+n)].join("-")}`;
-  }
-  function clean(mix) {
-    const kept = {};
-    for (const [id,n] of Object.entries(mix ?? {})) {
-      if (Object.hasOwn(ingredients,id) && Number.isFinite(n) && n > 0 && Object.keys(kept).length < MOST) kept[id] = min(ingredients[id].max,Math.round(n));
-    }
-    return kept;
-  }
-  function fromHash() {
-    const hash = location.hash.slice(1), classic = classics.find(c => slug(c.name) === hash);
-    if (classic) return {items:{...classic.mix},glass:classic.glass};
-    const [word,g,...parts] = hash.split("-");
-    if (word !== "mix" || !Object.hasOwn(glasses,g)) return null;
-    return {glass:g,items:clean(Object.fromEntries(parts.map(p => p.match(/^([a-z]+)(\d{1,3})$/)).filter(Boolean).map(([,id,n]) => [id,+n])))};
-  }
-  const quarters = ["","¼","½","¾"];
-  function amount(id) {
-    const n = items[id], {unit:u} = ingredients[id];
-    if (u !== "ml") return `${n}<small> ${n === 1 ? {leaves:"leaf",dashes:"dash",slices:"slice",cups:"cup"}[u] : u}</small>`;
-    if (unit === "ml") return `${n} ml`;
-    const q = max(1,Math.round(n/30*4));
-    return `${floor(q/4) || ""}${quarters[q%4]} oz`;
-  }
-  function mark(group,test) {
-    for (const button of $(group).querySelectorAll("button")) button.setAttribute("aria-pressed",test(button.dataset.value));
-  }
-  function render() {
-    verdict = judge();
-    const exact = verdict.kind === "classic" ? verdict.classic : null, [name,how] = describe();
-    $("h1").textContent = name;
-    $("#how").textContent = how;
-    if (verdict.kind === "classic" || verdict.kind === "twist") wear(verdict.classic.look);
-
-    const focused = document.activeElement?.dataset?.act;
-    $(".recipe").replaceChildren(...Object.keys(items).map(id => {
-      const li = document.createElement("li"), {name,color} = ingredients[id];
-      li.innerHTML = `<i class="dot"></i><b></b><div class="step"><button type="button">−</button><span></span><button type="button">+</button></div>`;
-      li.style.setProperty("--dot",color);
-      li.querySelector("b").textContent = name;
-      li.querySelector("span").innerHTML = amount(id);
-      li.querySelectorAll("button").forEach((button,i) => {
-        button.dataset.act = `${id}${i ? "+" : "-"}`;
-        button.setAttribute("aria-label",`${i ? "More" : "Less"} ${name}`);
-        button.onclick = () => adjust(id,i ? 1 : -1);
-      });
-      return li;
-    }));
-    if (focused) ($(`[data-act="${focused}"]`) ?? canvas).focus({preventScroll:true});
-    mark(".classics",value => value === exact?.name);
-    const chosen = $('.classics [aria-pressed="true"]'), row = $(".classics");
-    if (chosen) row.scrollTo({left:chosen.offsetLeft-row.offsetLeft-(row.clientWidth-chosen.clientWidth)/2,behavior:reduced.matches ? "auto" : "smooth"});
-    mark(".shelf",value => !!items[value]);
-    mark(".glasses",value => value === glass);
-    $("#unit").innerHTML = unit === "ml" ? "<b>ml</b> / oz" : "ml / <b>oz</b>";
-    $("#unit").setAttribute("aria-label",`Units: ${unit}. Switch to ${unit === "ml" ? "oz" : "ml"}`);
-
-    const next = garnishOf(items,exact);
-    if (next !== garnish) { garnish = next; if (!morph) garnishA = 0; }
-    levelTo = shareOf(items,glass);
-    iceTo = iced(items,glass) ? 1 : 0;
-    saltTo = exact?.salt ? 1 : 0;
-    colorDrink();
-    try { history.replaceState(null,"",toHash()); } catch {}
-    try { localStorage.setItem(storageKey,JSON.stringify({items,glass,unit})); } catch {}
-    if (reduced.matches) { settle(); requestAnimationFrame(draw); }
-  }
-  function serve(next) {
-    if (!reduced.matches) morph = {from:shown.slice(),start:performance.now()};
-    items = {...next.items};
-    glass = next.glass;
-    sloshV += (random() < .5 ? -1 : 1)*1.4;
-    render();
-  }
-  function splash(id) {
-    if (reduced.matches) return;
-    pour = {start:performance.now(),color:css(grounded(rgb(ingredients[id].color)))};
-    sloshV += .9;
-  }
-  function adjust(id,direction) {
-    const {step,max:most} = ingredients[id], n = items[id]+direction*step;
-    if (n <= 0) delete items[id];
-    else items[id] = min(most,n);
-    if (direction > 0) splash(id);
-    render();
-  }
-  function toggle(id) {
-    if (items[id]) delete items[id];
-    else if (Object.keys(items).length >= MOST) {
-      $("#how").textContent = `That's ${MOST} ingredients. Take one out to make room.`;
-      return;
-    } else { items[id] = ingredients[id].pour; splash(id); }
-    render();
-  }
-  // Random, but built the way real drinks are, so most of them would be worth trying.
-  const pick = choices => choices[floor(random()*choices.length)];
-  const nextLook = Shapes.picker(Shapes.themes.map(t => t.name),() => look?.[0]);
-  function invent() {
-    const spirit = pick(["rye","bourbon","cognac","rum","tequila","gin","vodka","vanilla"]);
-    const sour = () => ({items:{[spirit]:50,[pick(["triplesec","amaretto","passoa","campari"])]:20,[pick(["lime","lemon"])]:25,[pick(["syrup","agave"])]:10,
-      ...pick([{},{egg:15},{jalapeno:2},{passion:20},{bitters:2}])},glass:pick(["coupe","rocks","martini"])});
-    const strong = () => ({items:{[spirit]:50,[pick(["vermouth","amaretto","coffee"])]:25,...pick([{campari:15},{bitters:2},{triplesec:10}])},glass:pick(["coupe","rocks","martini"])});
-    const long = () => ({items:{[spirit]:45,[pick(["lime","lemon"])]:20,syrup:15,...pick([{},{mint:6},{passion:25},{campari:15}]),[pick(["soda","prosecco"])]:60},glass:"highball"});
-    const frozen = () => ({items:{[spirit]:50,[pick(["lime","lemon","passion"])]:30,[pick(["triplesec","passoa"])]:20,syrup:15,crushed:1},glass:"margarita"});
-    return pick([sour,sour,strong,long,frozen])();
-  }
-
-  // ---- Controls ----
-  const shapeOf = g => {
-    const side = [...g.foot,...g.bowl], y = v => (3.45-v).toFixed(2);
-    return "M"+[...side.map(([h,r]) => `${(2-r).toFixed(2)} ${y(h)}`).reverse(),...side.map(([h,r]) => `${(2+r).toFixed(2)} ${y(h)}`)].join("L")+"Z";
-  };
-  function thumbnail(classic) {
-    const c = document.createElement("canvas"), g = c.getContext("2d"), shape = glasses[classic.glass];
-    c.width = c.height = 100;
-    const s = 26, share = shareOf(classic.mix,classic.glass), base = css(blend(blended(classic.mix),[128,110,100],.12));
-    const dot = (x,y,size,color,alpha) => { g.globalAlpha = alpha; g.fillStyle = color; g.fillRect(50+x*s-size/2,95-y*s-size/2,size,size); };
-    for (let i=0;i<22;i++) for (let j=0;j<26;j++) {
-      const y = shape.heightAt((i+.5)/22*share), a = (j+(i%2)/2)/26*TAU, r = along(shape.bowl,y);
-      dot(r*cos(a),y+r*sin(a)*.14,2.1,base,.9);
-    }
-    for (const [y,r] of shape.rows) for (let j=0;j<22;j++) dot(r*cos(j/22*TAU),y+r*sin(j/22*TAU)*.14,1.4,"#8c8480",.65);
-    return c.toDataURL();
-  }
-  for (const pattern of patterns) {
-    const layer = document.createElement("i");
-    layer.dataset.weave = pattern;
-    $(".texture").append(layer);
-  }
-  const button = (group,value,label) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.dataset.value = value;
-    b.setAttribute("aria-label",label);
-    $(group).append(b);
-    return b;
-  };
+// Compare a mix with every classic: the same bottles first, then the same proportions.
+function judge() {
+  const ids = Object.keys(items);
+  if (!ids.length) return {kind:"empty"};
+  let best = null;
   for (const classic of classics) {
-    const b = button(".classics",classic.name,classic.name), img = new Image();
-    img.src = thumbnail(classic); img.alt = "";
-    b.append(img,classic.name);
-    b.onclick = () => serve({items:classic.mix,glass:classic.glass});
+    const wanted = Object.keys(classic.mix);
+    const missing = wanted.filter(id => !items[id]), extra = ids.filter(id => !classic.mix[id]);
+    const score = (wanted.length-missing.length)/(wanted.length+extra.length);
+    if (!best || score > best.score) best = {classic,missing,extra,score};
   }
-  for (const [group,entries] of Object.entries(shelf)) {
-    const label = document.createElement("span");
-    label.textContent = group;
-    $(".shelf").append(label);
-    for (const [id,{name,color}] of Object.entries(entries)) {
-      const b = button(".shelf",id,name), dot = document.createElement("i");
-      dot.className = "dot";
-      dot.style.setProperty("--dot",color);
-      b.append(dot,name);
-      b.onclick = () => toggle(id);
-    }
+  if (best.score === 1) {
+    const {mix} = best.classic, scale = total(items)/total(mix);
+    // Bitters, leaves and slices are to taste; spirits and juices set the balance.
+    best.off = Object.keys(mix).filter(id => ingredients[id].unit === "ml")
+      .map(id => ({id,ratio:items[id]/(mix[id]*scale)})).filter(({id,ratio}) => abs(ratio-1) > .3 && abs(items[id]-mix[id]*scale) > 4)
+      .sort((a,b) => abs(Math.log(b.ratio))-abs(Math.log(a.ratio)))[0];
+    return {...best,kind:best.off ? "twist" : "classic"};
   }
-  for (const [id,g] of Object.entries(glasses)) {
-    const b = button(".glasses",id,g.name[0].toUpperCase()+g.name.slice(1));
-    b.title = b.getAttribute("aria-label");
-    b.innerHTML = `<svg viewBox="0 0 4 3.7" aria-hidden="true"><path d="${shapeOf(g)}"/></svg>`;
-    b.onclick = () => { if (id !== glass) serve({items,glass:id}); };
-  }
-  for (const row of document.querySelectorAll(".row")) row.addEventListener("wheel",e => {
-    if (abs(e.deltaY) > abs(e.deltaX)) { e.preventDefault(); row.scrollLeft += e.deltaY; }
-  },{passive:false});
-  $("#shuffle").onclick = () => {
-    wear([nextLook(),pick(patterns)]);
-    serve(invent());
-  };
-  $("#unit").onclick = () => { unit = unit === "ml" ? "oz" : "ml"; render(); };
-  // An embedded preview cannot see its real address.
-  $("#copy").hidden = self !== top;
-  $("#copy").onclick = async e => {
-    const b = e.currentTarget, label = b.querySelector("span");
-    try { await navigator.clipboard.writeText(location.href); label.textContent = "Copied"; }
-    catch { label.textContent = "Copy failed"; }
-    b.classList.add("said");
-    clearTimeout(b.timer);
-    b.timer = setTimeout(() => { label.textContent = "Copy link"; b.classList.remove("said"); },1600);
-  };
-
-  // ---- Start: a shared link wins, then the last drink, then a Manhattan ----
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
-  if (saved?.unit === "oz") unit = "oz";
-  const kept = saved && Object.hasOwn(glasses,saved.glass) ? {items:clean(saved.items),glass:saved.glass} : null;
-  // The first glass gathers from a loose cloud.
-  for (let i=0;i<shown.length;i+=3) {
-    const a = random()*TAU, r = 1+random()*3.5;
-    shown[i] = r*cos(a); shown[i+1] = r*sin(a); shown[i+2] = random()-1;
-  }
-  wear(classics[0].look);
-  serve(fromHash() ?? (kept && Object.keys(kept.items).length ? kept : {items:classics[0].mix,glass:classics[0].glass}));
-  addEventListener("hashchange",() => { const next = fromHash(); if (next) serve(next); });
-  readColors();
-  resize();
-  const sizer = new ResizeObserver(resize);
-  sizer.observe($(".stage"));
-  addEventListener("resize",resize);
-  requestAnimationFrame(() => root.classList.add("ready"));
-  sync();
+  return {...best,kind:best.score >= .5 ? "near" : "house"};
 }
+const list = ids => ids.map(id => ingredients[id].name.toLowerCase().replace("angostura","Angostura")).join(" and ");
+function describe() {
+  const {kind,classic,missing,extra,off} = verdict;
+  if (kind === "empty") return ["Empty glass","Pour something in to get started."];
+  if (kind === "classic") return [classic.name,classic.taste];
+  if (kind === "twist") return [`${classic.name}, your way`,`Everything is there, with ${off.ratio > 1 ? "more" : "less"} ${list([off.id])} than usual.`];
+  if (kind === "near") {
+    const fixes = [missing.length && `add ${list(missing)}`,extra.length && `leave out ${list(extra)}`].filter(Boolean).join(" and ");
+    return [`Almost ${/^[AEIOU]/.test(classic.name) ? "an" : "a"} ${classic.name}`,`${fixes[0].toUpperCase()}${fixes.slice(1)} to get there.`];
+  }
+  return ["House mix","Not a classic yet."];
+}
+
+// ---- Colour ----
+const rgb = hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+const css = c => `rgb(${c.map(Math.round).join()})`;
+function blended(mix) {
+  let sum = [0,0,0], weight = 0;
+  for (const [id,n] of Object.entries(mix)) {
+    const w = max(volume(id,n),.5)*ingredients[id].tint;
+    sum = sum.map((v,i) => v+rgb(ingredients[id].color)[i]*w); weight += w;
+  }
+  return css(weight ? sum.map(v => v/weight) : [230,230,230]);
+}
+let look = null, fading = 0;
+function wear(name) {
+  if (look === name) return;
+  look = name;
+  const theme = Shapes.themes.find(t => t.name === name);
+  root.dataset.theme = theme.theme;
+  root.style.setProperty("--tint",Shapes.tint(theme));
+  // Richer than SHAPES, so each drink fills the room with its colour.
+  root.style.setProperty("--weight",`${theme.weight*(theme.theme === "dark" ? 1.4 : 2.2)}%`);
+  const until = performance.now()+(reduced.matches ? 50 : 1150);
+  if (!fading) { fading = until; requestAnimationFrame(follow); } else fading = until;
+}
+// The backdrop follows the page's own colours while they fade.
+function follow() {
+  const style = getComputedStyle(root), read = name => toRgb(style.getPropertyValue(name));
+  bar?.setColors({ground:read("--ground"),glow:read("--glow"),light:root.dataset.theme === "light"});
+  if (performance.now() < fading) requestAnimationFrame(follow);
+  else {
+    fading = 0;
+    $("meta[name=theme-color]").content = getComputedStyle(document.body).backgroundColor;
+  }
+}
+const swatch = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
+swatch.canvas.width = swatch.canvas.height = 1;
+function toRgb(color) {
+  swatch.fillStyle = color;
+  swatch.fillRect(0,0,1,1);
+  return css([...swatch.getImageData(0,0,1,1).data].slice(0,3));
+}
+
+// ---- What the glass should show ----
+function garnishOf(mix,classic) {
+  if (classic) return classic.garnish ?? null;
+  for (const [id,name] of [["mint","mint"],["jalapeno","jalapeno"],["espresso","beans"],["passion","passion"],["lime","lime"],["lemon","lemon"],["campari","orange"],["bitters","cherry"]]) if (mix[id]) return name;
+  return null;
+}
+function drink() {
+  const ml = total(items), g = glasses[glass], ice = !!g.ice && !items.crushed && ml > 0;
+  const exact = verdict.kind === "classic" ? verdict.classic : null;
+  const cloudy = {lime:.9,lemon:.9,passion:3,passoa:1,espresso:2.4,egg:1,coffee:1.2,crushed:1};
+  const cloud = ml ? min(.9,Object.entries(items).reduce((sum,[id,n]) => sum+(cloudy[id] ?? 0)*volume(id,n),0)/ml*3) : 0;
+  return {
+    glass,ice,cloud,color:blended(items),share:ml ? min(.9,(ml+(ice ? g.ice : 0))/g.holds) : 0,
+    foam:items.egg ? "#fff0d2" : items.espresso ? "#c99a66" : null,
+    garnish:ml ? garnishOf(items,exact) : null,salt:!!exact?.salt,
+    bubbles:!!(items.soda || items.prosecco),slush:!!items.crushed
+  };
+}
+
+// ---- Keeping page, link and storage in step with the drink ----
+const slug = Shapes.slug;
+function toHash() {
+  if (verdict.kind === "classic" && glass === verdict.classic.glass
+    && Object.entries(verdict.classic.mix).every(([id,n]) => items[id] === n)) return `#${slug(verdict.classic.name)}`;
+  return `#mix-${[glass,...Object.entries(items).map(([id,n]) => id+n)].join("-")}`;
+}
+function clean(mix) {
+  const kept = {};
+  for (const [id,n] of Object.entries(mix ?? {})) {
+    if (Object.hasOwn(ingredients,id) && Number.isFinite(n) && n > 0 && Object.keys(kept).length < MOST) kept[id] = min(ingredients[id].max,Math.round(n));
+  }
+  return kept;
+}
+function fromHash() {
+  const hash = location.hash.slice(1), classic = classics.find(c => slug(c.name) === hash);
+  if (classic) return {items:{...classic.mix},glass:classic.glass};
+  const [word,g,...parts] = hash.split("-");
+  if (word !== "mix" || !Object.hasOwn(glasses,g)) return null;
+  return {glass:g,items:clean(Object.fromEntries(parts.map(p => p.match(/^([a-z]+)(\d{1,3})$/)).filter(Boolean).map(([,id,n]) => [id,+n])))};
+}
+const quarters = ["","¼","½","¾"];
+function amount(id) {
+  const n = items[id], {unit:u} = ingredients[id];
+  if (u !== "ml") return `${n}<small class="word"> ${n === 1 ? {leaves:"leaf",dashes:"dash",slices:"slice",cups:"cup"}[u] : u}</small>`;
+  if (unit === "ml") return `${n} ml`;
+  const q = max(1,Math.round(n/30*4));
+  return `${floor(q/4) || ""}${quarters[q%4]} oz`;
+}
+function mark(group,test) {
+  for (const button of $(group).querySelectorAll("button")) button.setAttribute("aria-pressed",test(button.dataset.value));
+}
+function render(way = 0) {
+  verdict = judge();
+  const exact = verdict.kind === "classic" ? verdict.classic : null, [name,how] = describe();
+  $("h1").textContent = name;
+  $("#how").textContent = how;
+  document.body.classList.toggle("listed",!!exact);
+  if (verdict.kind === "classic" || verdict.kind === "twist") wear(verdict.classic.look);
+
+  const focused = document.activeElement?.dataset?.act;
+  $(".recipe").replaceChildren(...Object.keys(items).map(id => {
+    const li = document.createElement("li"), {name} = ingredients[id];
+    li.innerHTML = `<b></b><div class="step"><button type="button">−</button><span class="amount"></span><button type="button">+</button></div>`;
+    li.querySelector("b").textContent = name;
+    li.querySelector(".amount").innerHTML = amount(id);
+    li.querySelectorAll("button").forEach((button,i) => {
+      button.dataset.act = `${id}${i ? "+" : "-"}`;
+      button.setAttribute("aria-label",`${i ? "More" : "Less"} ${name}`);
+      button.onclick = () => adjust(id,i ? 1 : -1);
+    });
+    return li;
+  }));
+  if (focused) ($(`[data-act="${focused}"]`) ?? canvas).focus({preventScroll:true});
+  const known = verdict.kind === "classic" || verdict.kind === "twist";
+  $(".steps").replaceChildren(...(!Object.keys(items).length ? [] : known ? verdict.classic.steps : method(items,glass)).map(text => {
+    const li = document.createElement("li"), p = document.createElement("p");
+    p.textContent = text;
+    li.append(p);
+    return li;
+  }));
+  mark(".menu",value => value === exact?.name);
+  const chosen = $('.menu [aria-pressed="true"]'), row = $(".menu");
+  if (chosen && row.scrollWidth > row.clientWidth) row.scrollTo({left:chosen.offsetLeft-row.offsetLeft-(row.clientWidth-chosen.clientWidth)/2,behavior:reduced.matches ? "auto" : "smooth"});
+  mark(".shelf",value => !!items[value]);
+  mark(".glasses",value => value === glass);
+  $("#unit").innerHTML = unit === "ml" ? "<b>ml</b> / oz" : "ml / <b>oz</b>";
+  $("#unit").setAttribute("aria-label",`Units: ${unit}. Switch to ${unit === "ml" ? "oz" : "ml"}`);
+  bar?.setDrink(drink(),way);
+  try { history.replaceState(null,"",toHash()); } catch {}
+  try { localStorage.setItem(storageKey,JSON.stringify({items,glass,unit})); } catch {}
+}
+function serve(next,way = 1) {
+  items = {...next.items};
+  glass = next.glass;
+  render(way);
+  const card = $(".card");
+  card.scrollTop = 0;
+  card.classList.remove("fade");
+  void card.offsetWidth;
+  card.classList.add("fade");
+}
+const place = () => classics.findIndex(c => verdict.kind === "classic" && c.name === verdict.classic.name);
+function choose(index) {
+  const from = place(), classic = classics[(index+classics.length)%classics.length];
+  if (from === classics.indexOf(classic)) return;
+  serve({items:classic.mix,glass:classic.glass},index < from ? -1 : 1);
+}
+function adjust(id,direction) {
+  const {step,max:most,color} = ingredients[id], n = items[id]+direction*step;
+  if (n <= 0) delete items[id];
+  else items[id] = min(most,n);
+  if (direction > 0) bar?.pour(color);
+  render();
+}
+function toggle(id) {
+  if (items[id]) delete items[id];
+  else if (Object.keys(items).length >= MOST) {
+    $("#how").textContent = `That's ${MOST} ingredients. Take one out to make room.`;
+    return;
+  } else { items[id] = ingredients[id].pour; bar?.pour(ingredients[id].color); }
+  render();
+}
+function customize(on) {
+  document.body.classList.toggle("custom",on);
+  $("#customize").textContent = on ? "Done" : "Customize";
+  $(".card").scrollTop = 0;
+  place3d();
+}
+// Random, but built the way real drinks are, so most of them would be worth trying.
+const pick = choices => choices[floor(random()*choices.length)];
+const nextLook = Shapes.picker(Shapes.themes.map(t => t.name),() => look);
+function invent() {
+  const spirit = pick(["rye","bourbon","cognac","rum","tequila","gin","vodka","vanilla"]);
+  const sour = () => ({items:{[spirit]:50,[pick(["triplesec","amaretto","passoa","campari"])]:20,[pick(["lime","lemon"])]:25,[pick(["syrup","agave"])]:10,
+    ...pick([{},{egg:15},{jalapeno:2},{passion:20},{bitters:2}])},glass:pick(["coupe","rocks","martini"])});
+  const strong = () => ({items:{[spirit]:50,[pick(["vermouth","amaretto","coffee"])]:25,...pick([{campari:15},{bitters:2},{triplesec:10}])},glass:pick(["coupe","rocks","martini"])});
+  const long = () => ({items:{[spirit]:45,[pick(["lime","lemon"])]:20,syrup:15,...pick([{},{mint:6},{passion:25},{campari:15}]),[pick(["soda","prosecco"])]:60},glass:"highball"});
+  const frozen = () => ({items:{[spirit]:50,[pick(["lime","lemon","passion"])]:30,[pick(["triplesec","passoa"])]:20,syrup:15,crushed:1},glass:"margarita"});
+  return pick([sour,sour,strong,long,frozen])();
+}
+
+// ---- Controls ----
+const button = (group,value,label) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.value = value;
+  b.setAttribute("aria-label",label);
+  group.append(b);
+  return b;
+};
+classics.forEach((classic,i) => {
+  const b = button($(".menu"),classic.name,classic.name);
+  b.textContent = classic.name;
+  b.onclick = () => choose(i);
+});
+for (const [group,entries] of Object.entries(shelf)) {
+  const section = document.createElement("section"), title = document.createElement("h2"), row = document.createElement("div");
+  title.textContent = group;
+  section.append(title,row);
+  $(".shelf").append(section);
+  for (const [id,{name,color}] of Object.entries(entries)) {
+    const b = button(row,id,name), dot = document.createElement("i");
+    dot.className = "dot";
+    dot.style.setProperty("--dot",color);
+    b.append(dot,name);
+    b.onclick = () => toggle(id);
+  }
+}
+for (const [id,g] of Object.entries(glasses)) {
+  const b = button($(".glasses"),id,g.name[0].toUpperCase()+g.name.slice(1)), side = outline(id), y = v => (3.4-v).toFixed(2);
+  const path = "M"+[...side.map(([r,h]) => `${(2-r).toFixed(2)} ${y(h)}`).reverse(),...side.map(([r,h]) => `${(2+r).toFixed(2)} ${y(h)}`)].join("L")+"Z";
+  b.title = b.getAttribute("aria-label");
+  b.innerHTML = `<svg viewBox="0 0 4 3.6" aria-hidden="true"><path d="${path}"/></svg>`;
+  b.onclick = () => { if (id !== glass) { glass = id; render(1); } };
+}
+for (const row of [$(".menu"),$(".shelf")]) row.addEventListener("wheel",e => {
+  if (row.scrollWidth > row.clientWidth && abs(e.deltaY) > abs(e.deltaX)) { e.preventDefault(); row.scrollLeft += e.deltaY; }
+},{passive:false});
+$("#customize").onclick = () => customize(!document.body.classList.contains("custom"));
+function surprise() { wear(nextLook()); serve(invent()); }
+$("#mix").onclick = surprise;
+$("#unit").onclick = () => { unit = unit === "ml" ? "oz" : "ml"; render(); };
+// An embedded preview cannot see its real address.
+$("#copy").hidden = self !== top;
+$("#copy").onclick = async e => {
+  const b = e.currentTarget, label = b.querySelector("span");
+  try { await navigator.clipboard.writeText(location.href); label.textContent = "Copied"; }
+  catch { label.textContent = "Copy failed"; }
+  b.classList.add("said");
+  clearTimeout(b.timer);
+  b.timer = setTimeout(() => { label.textContent = "Copy link"; b.classList.remove("said"); },1600);
+};
+addEventListener("keydown",e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const custom = document.body.classList.contains("custom");
+  if (e.key.toLowerCase() === "s" && !e.repeat) { if (!custom) customize(true); surprise(); }
+  else if (e.key === "Escape" && custom) customize(false);
+  else if (!custom && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) {
+    e.preventDefault();
+    const back = e.key === "ArrowLeft" || e.key === "ArrowUp", at = place();
+    choose(at < 0 ? 0 : at+(back ? -1 : 1));
+  }
+});
+
+// ---- Turning the glass ----
+let drag = null;
+canvas.addEventListener("pointerdown",e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  canvas.setPointerCapture(e.pointerId);
+  drag = {id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,v:0};
+  bar?.hold(true);
+});
+canvas.addEventListener("pointermove",e => {
+  if (drag?.id !== e.pointerId) return;
+  const dx = (e.clientX-drag.x)*.0085, dt = max(1,e.timeStamp-drag.time)/1000;
+  bar?.turn(dx,(e.clientY-drag.y)*.005);
+  drag.v += (dx/dt-drag.v)*(1-Math.exp(-dt/.04));
+  Object.assign(drag,{x:e.clientX,y:e.clientY,time:e.timeStamp});
+});
+for (const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type,e => {
+  if (drag?.id !== e.pointerId) return;
+  bar?.hold(false);
+  if (e.timeStamp-drag.time < 90) bar?.flick(drag.v);
+  drag = null;
+});
+function place3d() { bar?.setView(innerWidth,innerHeight,$(".stage").getBoundingClientRect(),min(1.75,devicePixelRatio)); }
+
+// ---- Start: a shared link wins, then the last drink, then a Manhattan ----
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+if (saved?.unit === "oz") unit = "oz";
+const kept = saved && Object.hasOwn(glasses,saved.glass) ? {items:clean(saved.items),glass:saved.glass} : null;
+wear(classics[0].look);
+bar?.setStill(reduced.matches);
+reduced.addEventListener("change",() => bar?.setStill(reduced.matches));
+serve(fromHash() ?? (kept && Object.keys(kept.items).length ? kept : {items:classics[0].mix,glass:classics[0].glass}));
+follow();
+place3d();
+addEventListener("hashchange",() => { const next = fromHash(); if (next) serve(next); });
+const sizer = new ResizeObserver(place3d);
+sizer.observe($(".stage"));
+addEventListener("resize",place3d);
+requestAnimationFrame(() => root.classList.add("ready"));
 </script>
 </body>
 </html>

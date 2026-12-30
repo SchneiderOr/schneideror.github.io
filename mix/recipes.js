@@ -14,7 +14,7 @@ const Bar = (() => {
       triplesec:ml("Triple sec","#f6b46a",20,.4), coffee:ml("Coffee liqueur","#4a2614",30,1.6), passoa:ml("Passion fruit liqueur","#f0672f",15,1)
     },
     "Fresh": {
-      lime:ml("Lime juice","#c9e27a",25,.8), lemon:ml("Lemon juice","#f7e06a",25,.8), passion:ml("Passion fruit purée","#f7a521",30,1.6),
+      lime:ml("Lime juice","#c9e27a",25,.8), lemon:ml("Lemon juice","#f7e06a",25,.8), passion:ml("Passion fruit purée","#f79a12",30,2.6),
       espresso:ml("Espresso","#2e1609",30,2), mint:piece("Mint","#4fae5a",8,"leaves"), jalapeno:piece("Jalapeño","#5da63c",3,"slices")
     },
     "Finish": {
@@ -25,37 +25,65 @@ const Bar = (() => {
   };
   const ingredients = Object.assign({},...Object.values(shelf));
 
-  // Profiles are [height, radius] pairs. The bowl holds the drink, the foot does not.
-  const stem = top => [[0,.92],[.05,.86],[.12,.2],[.25,.075],[top-.1,.075],[top,.12]];
+  // How much each glass holds in ml, and how much of that ice takes up when it's served with ice.
+  // Their shapes are in glass.js.
   const glasses = {
-    coupe:{name:"coupe",foot:stem(1.45),bowl:[[1.45,.1],[1.52,.5],[1.68,.95],[1.95,1.32],[2.25,1.47],[2.5,1.5]],holds:125},
-    martini:{name:"martini glass",foot:stem(1.5),bowl:[[1.5,.08],[2.95,1.62]],holds:160},
-    rocks:{name:"rocks glass",foot:[[0,1.02],[.22,1.07]],bowl:[[.24,1.04],[2.5,1.3]],holds:175,ice:75},
-    highball:{name:"highball",foot:[[0,.78],[.2,.8]],bowl:[[.22,.78],[3.3,.92]],holds:255,ice:70},
-    margarita:{name:"margarita glass",foot:stem(1.3),bowl:[[1.3,.1],[1.36,.5],[1.6,.72],[1.95,.78],[2.08,1.12],[2.3,1.48],[2.65,1.64]],holds:245}
+    coupe:{name:"coupe",holds:135},
+    martini:{name:"martini glass",holds:165},
+    rocks:{name:"rocks glass",holds:215,ice:75},
+    highball:{name:"highball",holds:270,ice:70},
+    margarita:{name:"margarita glass",holds:255}
   };
 
   const classics = [
-    {name:"Manhattan",glass:"coupe",garnish:"cherry",look:["Rosewood","weave"],
-      mix:{rye:50,vermouth:20,bitters:1},how:"Stir over ice, then strain into a chilled coupe. Finish with a cherry."},
-    {name:"French Connection",glass:"rocks",look:["Copper","lines"],
-      mix:{cognac:35,amaretto:35},how:"Pour both over ice in a rocks glass and stir gently."},
-    {name:"Amaretto Sour",glass:"rocks",garnish:"lemon",look:["Apricot","dots"],
-      mix:{amaretto:45,bourbon:20,lemon:30,syrup:5,egg:15},how:"Shake without ice, shake again with ice, then strain over fresh ice. Add a lemon wheel."},
-    {name:"Pornstar Martini",glass:"coupe",garnish:"passion",look:["Aubergine","grid"],
-      mix:{vanilla:45,passoa:15,passion:30,lime:15,syrup:10,prosecco:50},how:"Shake all but the prosecco with ice and strain. Float half a passion fruit and serve the prosecco on the side."},
-    {name:"Frozen Daiquiri",glass:"margarita",garnish:"lime",look:["Midnight","dots"],
-      mix:{rum:60,lime:30,syrup:20,crushed:1},how:"Blend until smooth and spoonable. Add a lime wheel."},
-    {name:"Spicy Margarita",glass:"rocks",garnish:"jalapeno",salt:true,look:["Orchard","weave"],
-      mix:{tequila:50,triplesec:20,lime:25,agave:10,jalapeno:3},how:"Muddle the jalapeño, shake with ice, and strain over fresh ice in a salt-rimmed glass."},
-    {name:"Negroni",glass:"rocks",garnish:"orange",look:["Ember","grid"],
-      mix:{gin:30,campari:30,vermouth:30},how:"Stir over ice in the glass. Finish with a slice of orange."},
-    {name:"Old Fashioned",glass:"rocks",garnish:"orange",look:["Amber","lines"],
-      mix:{bourbon:60,syrup:5,bitters:2},how:"Stir slowly over one large piece of ice. Finish with orange."},
-    {name:"Espresso Martini",glass:"martini",garnish:"beans",look:["Parchment","dots"],
-      mix:{vodka:50,coffee:30,espresso:30,syrup:10},how:"Shake hard with ice for a thick foam, then strain. Top with three coffee beans."},
-    {name:"Mojito",glass:"highball",garnish:"mint",look:["Pine","lines"],
-      mix:{rum:50,lime:25,syrup:20,mint:8,soda:60},how:"Press the mint with the lime and syrup, add rum and ice, then top with soda."}
+    {name:"Manhattan",glass:"coupe",garnish:"cherry",look:"Rosewood",taste:"Strong, smooth and a little spicy.",
+      mix:{rye:50,vermouth:20,bitters:1},
+      steps:["Stir everything over ice for 30 seconds.","Strain into a chilled coupe.","Drop in a cherry."]},
+    {name:"French Connection",glass:"rocks",look:"Copper",taste:"Warm cognac with sweet almond.",
+      mix:{cognac:35,amaretto:35},
+      steps:["Fill a rocks glass with ice.","Pour in the cognac, then the amaretto.","Stir gently."]},
+    {name:"Amaretto Sour",glass:"rocks",garnish:"lemon",look:"Mulberry",taste:"Almond and lemon under a silky foam.",
+      mix:{amaretto:45,bourbon:20,lemon:30,syrup:5,egg:15},
+      steps:["Dry shake everything without ice for 15 seconds, to build the foam.","Add ice and shake hard until cold.","Strain over fresh ice.","Finish with a lemon wheel."]},
+    {name:"Pornstar Martini",glass:"coupe",garnish:"passion",look:"Aubergine",taste:"Passion fruit, vanilla and bubbles.",
+      mix:{vanilla:45,passoa:15,passion:30,lime:15,syrup:10,prosecco:50},
+      steps:["Shake everything except the prosecco with ice.","Strain into a chilled coupe.","Float half a passion fruit on top.","Serve the prosecco on the side."]},
+    {name:"Frozen Daiquiri",glass:"margarita",garnish:"lime",look:"Midnight",taste:"Rum and lime, cold enough to spoon.",
+      mix:{rum:60,lime:30,syrup:20,crushed:1},
+      steps:["Put everything in a blender, ice last.","Blend until smooth and thick.","Spoon into the glass.","Add a lime wheel."]},
+    {name:"Spicy Margarita",glass:"rocks",garnish:"jalapeno",salt:true,look:"Orchard",taste:"Bright lime, tequila and slow heat.",
+      mix:{tequila:50,triplesec:20,lime:25,agave:10,jalapeno:3},
+      steps:["Salt the rim of the glass.","Muddle the jalapeño with the lime and agave.","Add the rest and shake hard with ice.","Strain over fresh ice and add a jalapeño slice."]},
+    {name:"Negroni",glass:"rocks",garnish:"orange",look:"Ember",taste:"Bitter, sweet and bold in equal parts.",
+      mix:{gin:30,campari:30,vermouth:30},
+      steps:["Pour everything over ice in the glass.","Stir for 20 seconds.","Finish with a slice of orange."]},
+    {name:"Old Fashioned",glass:"rocks",garnish:"orange",look:"Amber",taste:"Bourbon, barely dressed up.",
+      mix:{bourbon:60,syrup:5,bitters:2},
+      steps:["Stir the syrup and bitters together in the glass.","Add the bourbon and ice.","Stir slowly until cold.","Finish with orange."]},
+    {name:"Espresso Martini",glass:"martini",garnish:"beans",look:"Parchment",taste:"Rich coffee with a thick, creamy top.",
+      mix:{vodka:50,coffee:30,espresso:30,syrup:10},
+      steps:["Brew the espresso fresh.","Shake everything very hard with ice, to build the foam.","Strain quickly into a chilled glass.","Top with three coffee beans."]},
+    {name:"Mojito",glass:"highball",garnish:"mint",look:"Pine",taste:"Mint, lime and a long, cool fizz.",
+      mix:{rum:50,lime:25,syrup:20,mint:8,soda:60},
+      steps:["Gently press the mint with the lime and syrup.","Add the rum and fill with ice.","Top with soda and stir once.","Finish with a sprig of mint."]}
   ];
-  return {shelf,ingredients,glasses,classics};
+
+  // Steps for a drink nobody has written down, in the order a bartender would work.
+  function method(mix,glass) {
+    const has = (...ids) => ids.some(id => mix[id]), steps = [], ice = glasses[glass].ice && !mix.crushed;
+    const herbs = [mix.mint && "mint",mix.jalapeno && "jalapeño"].filter(Boolean).join(" and ");
+    const bubbles = [mix.soda && "soda",mix.prosecco && "prosecco"].filter(Boolean).join(" and ");
+    const rest = bubbles ? "everything except the bubbles" : "everything";
+    if (herbs) steps.push(`Gently muddle the ${herbs}${has("lime","lemon","syrup","agave") ? " with the citrus and syrup" : ""}.`);
+    if (mix.crushed) steps.push(`Blend ${rest} with the crushed ice until smooth.`,`Pour into a ${glasses[glass].name}.`);
+    else {
+      if (mix.egg) steps.push(`Dry shake ${rest} without ice for 15 seconds.`,"Add ice and shake hard until cold.");
+      else if (has("lime","lemon","passion","espresso")) steps.push(`Shake ${rest} with ice.`);
+      else steps.push(`Stir ${rest} over ice for 30 seconds.`);
+      steps.push(`Strain into a ${glasses[glass].name}${ice ? " over fresh ice" : ""}.`);
+    }
+    if (bubbles) steps.push(`Top with ${bubbles}.`);
+    return steps;
+  }
+  return {shelf,ingredients,glasses,classics,method};
 })();
