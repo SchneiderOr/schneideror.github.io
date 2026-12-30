@@ -11,7 +11,10 @@
 <meta property="og:url" content="https://schneideror.com/drink/">
 <meta property="og:title" content="Let's have a drink">
 <meta property="og:description" content="Pour a classic cocktail, change it, and see what you've made.">
-<meta property="og:image" content="https://schneideror.com/drink/preview.png">
+<meta property="og:image" content="https://schneideror.com/drink/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Let's have a drink">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#cf341b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23e0637c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h24L16 18zM16 18v9M10 27h12'/%3E%3C/svg%3E">
@@ -283,6 +286,9 @@ function spilled(share) {
 }
 
 // ---- Keeping page, link and storage in step with the drink ----
+// Each classic has a small page of its own, /drink/negroni/, so shared links preview that drink. It opens this page.
+const folder = location.pathname.replace(/[^/]*$/,""), paged = self === top && folder.endsWith("/drink/");
+function linkTo(items,glass,name) { const hash = toHash(items,glass,name); return folder+(paged && classics.some(c => `#${slug(c.name)}` === hash) ? `${hash.slice(1)}/` : hash); }
 function toHash(items0 = items,glass0 = glass,name = title) {
   const c = classics.find(c => c.glass === glass0 && Object.keys(c.mix).length === Object.keys(items0).length && Object.entries(c.mix).every(([id,n]) => items0[id] === n));
   return c ? `#${slug(c.name)}` : `#mix-${[glass0,...Object.entries(items0).map(([id,n]) => id+n)].join("-")}${name ? `=${encodeURIComponent(name)}` : ""}`;
@@ -357,7 +363,7 @@ function render(way = 0) {
   all(".garnish").forEach(b => { b.hidden = !extra; b.textContent = `+ ${names[extra]}`; b.onclick = () => bar?.add(extra); });
   mark(".picker",v => v === (verdict.kind === "classic" ? classic.name : "")); mark(".shelf",v => !!items[v]); mark(".glasses",v => v === glass);
   paint(); fit(); bar?.setDrink(drink(),way);
-  try { history.replaceState(null,"",toHash()); } catch {}
+  try { history.replaceState(null,"",linkTo(items,glass,title)); } catch {}
   try { localStorage.setItem(storageKey,JSON.stringify({items,glass,unit,look,title})); } catch {}
 }
 // Every classic leaves the same room for the glass, so it never moves when the words below it change.
@@ -472,7 +478,7 @@ function drawSaved() {
 // Sends the recipe as text, with a link that opens the drink. An embedded preview has no address to link to.
 async function send(drinks) {
   const pour = (id,n) => { const u = ingredients[id].unit; return `${n} ${u === "ml" ? u : n === 1 ? one[u] : u} ${ingredients[id].name}`; };
-  const text = drinks.map(d => [nameOf(d),...Object.entries(d.items).map(([id,n]) => pour(id,n)),...(self === top ? [location.href.split("#")[0]+toHash(d.items,d.glass,classicOf(d) ? "" : nameOf(d))] : [])].join("\n")).join("\n\n");
+  const text = drinks.map(d => [nameOf(d),...Object.entries(d.items).map(([id,n]) => pour(id,n)),...(self === top ? [location.origin+linkTo(d.items,d.glass,classicOf(d) ? "" : nameOf(d))] : [])].join("\n")).join("\n\n");
   if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { return await navigator.share({title:"Let's have a drink",text}); } catch (error) { if (error.name === "AbortError") return; } }
   let done = false;
   try { await navigator.clipboard.writeText(text); done = true; }
