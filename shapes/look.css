@@ -1,0 +1,35 @@
+/* Theme colours and background textures for SHAPES. */
+/* Registered colours can be transitioned, so a theme change fades the page and particles together. */
+@property --ground { syntax:"<color>"; inherits:true; initial-value:#1a1a1a; }
+@property --ink { syntax:"<color>"; inherits:true; initial-value:#dedede; }
+@property --soft { syntax:"<color>"; inherits:true; initial-value:#b0b0b0; }
+@property --glint { syntax:"<color>"; inherits:true; initial-value:#fd8ea1; }
+@property --rose { syntax:"<color>"; inherits:true; initial-value:#fd8ea1; }
+
+[data-theme="light"] {
+  color-scheme:light;
+  --base:#ffffff; --text:#242424; --accent:#b11f4b;
+  --success:#16a34a; --danger:#dc2626; --warning:#f59e0b; --link:#0078d4;
+}
+[data-theme="dark"] {
+  color-scheme:dark;
+  --base:#1a1a1a; --text:#dedede; --accent:#fd8ea1;
+  --success:#4ade80; --danger:#f87171; --warning:#fbbf24; --link:#4da6ff;
+}
+[data-theme] {
+  --ground:color-mix(in srgb,var(--tint,var(--accent)) var(--weight,16%),var(--base));
+  --ink:var(--text);
+  --soft:color-mix(in srgb,var(--text) 83%,var(--ground));
+  --glint:color-mix(in srgb,var(--tint,var(--accent)) 74%,var(--text));
+  --rose:var(--accent);
+}
+html.ready { transition:--ground 1.05s ease-in-out, --ink 1.05s ease-in-out, --soft 1.05s ease-in-out, --glint 1.05s ease-in-out, --rose 1.05s ease-in-out; }
+
+.texture, .texture i { position:fixed; inset:0; }
+.texture i { opacity:0; transition:opacity 1.05s ease-in-out; }
+.texture i.on { opacity:1; }
+[data-weave="dots"] { background:radial-gradient(color-mix(in srgb,var(--glint) 35%,transparent) .75px,transparent 1px) 0 0/18px 18px; }
+[data-weave="lines"] { background:linear-gradient(135deg,transparent 47%,var(--hair) 48% 52%,transparent 53%) 0 0/14px 14px; }
+[data-weave="grid"] { background:linear-gradient(var(--hair) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,var(--hair) 1px,transparent 1px) 0 0/32px 32px; }
+[data-weave="weave"] { background:linear-gradient(45deg,transparent 48%,var(--hair) 49% 51%,transparent 52%) 0 0/24px 24px,linear-gradient(-45deg,transparent 48%,var(--hair) 49% 51%,transparent 52%) 0 0/24px 24px; }
+[data-weave] { --hair:color-mix(in srgb,var(--glint) 11%,transparent); }
