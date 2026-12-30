@@ -1,4 +1,5 @@
 // Everything MIX & MATCH pours. To add a classic, add one entry to `classics`.
+// A step is [text, ingredients it adds, what else happens]: ice, garnish, salt, foam, stir, shake, blend.
 const Bar = (() => {
   // id: name, colour, usual measure, colour strength (clear things barely tint a drink), unit.
   const ml = (name,color,pour,tint = .3) => ({name,color,pour,tint,unit:"ml",step:5,max:120});
@@ -28,61 +29,122 @@ const Bar = (() => {
   // How much each glass holds in ml, and how much of that ice takes up when it's served with ice.
   // Their shapes are in glass.js.
   const glasses = {
-    coupe:{name:"coupe",holds:135},
+    coupe:{name:"coupe",holds:160},
     martini:{name:"martini glass",holds:165},
     rocks:{name:"rocks glass",holds:215,ice:75},
     highball:{name:"highball",holds:270,ice:70},
-    margarita:{name:"margarita glass",holds:255}
+    margarita:{name:"margarita glass",holds:240}
   };
 
+  // tone: the drink's colour near the top and at the bottom.
+  // rooms: page colours for the Glossy and Pop looks (middle, edge) and the glow behind Neon.
   const classics = [
-    {name:"Manhattan",glass:"coupe",garnish:"cherry",look:"Rosewood",taste:"Strong, smooth and a little spicy.",
+    {name:"Manhattan",glass:"coupe",garnish:"cherry",tone:["#d8401c","#6d0f0a"],rooms:[["#e27488","#7d1230"],["#ffab9b","#ff8475"],"#4a0f24"],
+      taste:"Strong, smooth and a little spicy.",
+      story:"New York, some time before 1882. Legend says it was mixed for a party at the Manhattan Club. Nobody has ever proved it.",
       mix:{rye:50,vermouth:20,bitters:1},
-      steps:["Stir everything over ice for 30 seconds.","Strain into a chilled coupe.","Drop in a cherry."]},
-    {name:"French Connection",glass:"rocks",look:"Copper",taste:"Warm cognac with sweet almond.",
+      steps:[
+        ["Stir everything over ice for 30 seconds.","rye vermouth bitters","stir"],
+        ["Strain into a chilled coupe."],
+        ["Drop in a cherry.","","garnish"]]},
+    {name:"French Connection",glass:"rocks",tone:["#f08a22","#a83c08"],rooms:[["#63bdb4","#0f5a58"],["#ffdf95","#ffc24a"],"#0b3d3c"],
+      taste:"Warm cognac with sweet almond.",
+      story:"Two bottles, no shaking. It's said to be named after the 1971 Gene Hackman thriller, though it's far calmer than that car chase.",
       mix:{cognac:35,amaretto:35},
-      steps:["Fill a rocks glass with ice.","Pour in the cognac, then the amaretto.","Stir gently."]},
-    {name:"Amaretto Sour",glass:"rocks",garnish:"lemon",look:"Mulberry",taste:"Almond and lemon under a silky foam.",
+      steps:[
+        ["Fill a rocks glass with ice.","","ice"],
+        ["Pour in the cognac, then the amaretto.","cognac amaretto"],
+        ["Stir gently.","","stir"]]},
+    {name:"Amaretto Sour",glass:"rocks",garnish:"lemon",tone:["#ffae3d","#d96512"],rooms:[["#e893bd","#8f2358"],["#ffc2d8","#ff9cc0"],"#45133a"],
+      taste:"Almond and lemon under a silky foam.",
+      story:"Bartenders loved to mock this sugary 1970s hit. In 2012 Jeffrey Morgenthaler added bourbon and egg white, and minds changed.",
       mix:{amaretto:45,bourbon:20,lemon:30,syrup:5,egg:15},
-      steps:["Dry shake everything without ice for 15 seconds, to build the foam.","Add ice and shake hard until cold.","Strain over fresh ice.","Finish with a lemon wheel."]},
-    {name:"Pornstar Martini",glass:"coupe",garnish:"passion",look:"Aubergine",taste:"Passion fruit, vanilla and bubbles.",
+      steps:[
+        ["Dry shake everything without ice for 15 seconds, to build the foam.","amaretto bourbon lemon syrup egg","shake foam"],
+        ["Add ice and shake hard until cold.","","shake"],
+        ["Strain over fresh ice.","","ice"],
+        ["Finish with a lemon wheel.","","garnish"]]},
+    {name:"Pornstar Martini",glass:"coupe",foam:"#fff0d2",side:"prosecco",garnish:"passion",tone:["#ffa012","#f0500a"],rooms:[["#c79bff","#5c33b0"],["#ff7ac0","#ff4fa6"],"#2a1257"],
+      taste:"Passion fruit, vanilla and bubbles.",
+      story:"Douglas Ankrah created it in London in the early 2000s. He first called it the Maverick Martini, after a club in Cape Town. The new name stuck.",
       mix:{vanilla:45,passoa:15,passion:30,lime:15,syrup:10,prosecco:50},
-      steps:["Shake everything except the prosecco with ice.","Strain into a chilled coupe.","Float half a passion fruit on top.","Serve the prosecco on the side."]},
-    {name:"Frozen Daiquiri",glass:"margarita",garnish:"lime",look:"Midnight",taste:"Rum and lime, cold enough to spoon.",
+      steps:[
+        ["Shake everything except the prosecco with ice.","vanilla passoa passion lime syrup","shake"],
+        ["Strain into a chilled coupe.","","foam"],
+        ["Float half a passion fruit on top.","","garnish"],
+        ["Serve the prosecco on the side.","prosecco"]]},
+    {name:"Frozen Daiquiri",glass:"margarita",garnish:"lime",tone:["#c9ee7c","#8fcf52"],rooms:[["#78b9ff","#1f4db5"],["#aef3d6","#5fe0b0"],"#0d2a5c"],
+      taste:"Rum and lime, cold enough to spoon.",
+      story:"Named after a beach in Cuba. In 1930s Havana, El Floridita blended it with ice, and Hemingway became its most famous regular.",
       mix:{rum:60,lime:30,syrup:20,crushed:1},
-      steps:["Put everything in a blender, ice last.","Blend until smooth and thick.","Spoon into the glass.","Add a lime wheel."]},
-    {name:"Spicy Margarita",glass:"rocks",garnish:"jalapeno",salt:true,look:"Orchard",taste:"Bright lime, tequila and slow heat.",
+      steps:[
+        ["Put everything in a blender, ice last.","rum lime syrup crushed"],
+        ["Blend until smooth and thick.","","blend"],
+        ["Spoon into the glass."],
+        ["Add a lime wheel.","","garnish"]]},
+    {name:"Spicy Margarita",glass:"rocks",garnish:"jalapeno",salt:true,tone:["#e6ec62","#9dbb22"],rooms:[["#ff9e66","#c03812"],["#ff9a72","#ff7548"],"#4d1c08"],
+      taste:"Bright lime, tequila and slow heat.",
+      story:"A dancer, a socialite and several bars all claim the first margarita. The chilli came much later. The salt is there to make the lime taste brighter.",
       mix:{tequila:50,triplesec:20,lime:25,agave:10,jalapeno:3},
-      steps:["Salt the rim of the glass.","Muddle the jalapeño with the lime and agave.","Add the rest and shake hard with ice.","Strain over fresh ice and add a jalapeño slice."]},
-    {name:"Negroni",glass:"rocks",garnish:"orange",look:"Ember",taste:"Bitter, sweet and bold in equal parts.",
+      steps:[
+        ["Salt the rim of the glass.","","salt"],
+        ["Muddle the jalapeño with the lime and agave.","jalapeno lime agave","stir"],
+        ["Add the rest and shake hard with ice.","tequila triplesec","shake"],
+        ["Strain over fresh ice and add a jalapeño slice.","","ice garnish"]]},
+    {name:"Negroni",glass:"rocks",garnish:"orange",tone:["#ff2f14","#a3001f"],rooms:[["#ffb08a","#cf341b"],["#ffd23f","#ffb400"],"#3a0f2a"],
+      taste:"Bitter, sweet and bold in equal parts.",
+      story:"Florence, around 1919. Count Camillo Negroni asks for his Americano with gin instead of soda water. Or so the story goes.",
       mix:{gin:30,campari:30,vermouth:30},
-      steps:["Pour everything over ice in the glass.","Stir for 20 seconds.","Finish with a slice of orange."]},
-    {name:"Old Fashioned",glass:"rocks",garnish:"orange",look:"Amber",taste:"Bourbon, barely dressed up.",
+      steps:[
+        ["Pour everything over ice in the glass.","gin campari vermouth","ice"],
+        ["Stir for 20 seconds.","","stir"],
+        ["Finish with a slice of orange.","","garnish"]]},
+    {name:"Old Fashioned",glass:"rocks",garnish:"orange",tone:["#f28a1c","#a33f08"],rooms:[["#7ba3e6","#1c3a78"],["#9dd0ff","#5aaeff"],"#14264f"],
+      taste:"Bourbon, barely dressed up.",
+      story:"In 1806 a cocktail meant spirit, sugar, water and bitters. As bars got fancier, people asked for theirs the old-fashioned way.",
       mix:{bourbon:60,syrup:5,bitters:2},
-      steps:["Stir the syrup and bitters together in the glass.","Add the bourbon and ice.","Stir slowly until cold.","Finish with orange."]},
-    {name:"Espresso Martini",glass:"martini",garnish:"beans",look:"Parchment",taste:"Rich coffee with a thick, creamy top.",
+      steps:[
+        ["Stir the syrup and bitters together in the glass.","syrup bitters","stir"],
+        ["Add the bourbon and ice.","bourbon","ice"],
+        ["Stir slowly until cold.","","stir"],
+        ["Finish with orange.","","garnish"]]},
+    {name:"Espresso Martini",glass:"martini",garnish:"beans",tone:["#6a3518","#220d05"],rooms:[["#cf9c70","#6e3f22"],["#fff0d0","#f7d49a"],"#3a2212"],
+      taste:"Rich coffee with a thick, creamy top.",
+      story:"Soho, London, in the 1980s. Dick Bradsell said a young model asked for something to wake her up. The coffee machine was right next to him.",
       mix:{vodka:50,coffee:30,espresso:30,syrup:10},
-      steps:["Brew the espresso fresh.","Shake everything very hard with ice, to build the foam.","Strain quickly into a chilled glass.","Top with three coffee beans."]},
-    {name:"Mojito",glass:"highball",garnish:"mint",look:"Pine",taste:"Mint, lime and a long, cool fizz.",
+      steps:[
+        ["Brew the espresso fresh.","espresso"],
+        ["Shake everything very hard with ice, to build the foam.","vodka coffee syrup","shake"],
+        ["Strain quickly into a chilled glass.","","foam"],
+        ["Top with three coffee beans.","","garnish"]]},
+    {name:"Mojito",glass:"highball",garnish:["lime","mint"],tone:["#c8f25a","#3fae4c"],rooms:[["#8fe6c0","#0d7355"],["#7fe0ff","#35c3f7"],"#063f3a"],
+      taste:"Mint, lime and a long, cool fizz.",
+      story:"Havana's great cooler. Some trace it to El Draque, a 16th-century remedy of cane spirit, lime and mint named after Francis Drake.",
       mix:{rum:50,lime:25,syrup:20,mint:8,soda:60},
-      steps:["Gently press the mint with the lime and syrup.","Add the rum and fill with ice.","Top with soda and stir once.","Finish with a sprig of mint."]}
+      steps:[
+        ["Gently press the mint with the lime and syrup.","mint lime syrup","stir"],
+        ["Add the rum and fill with ice.","rum","ice"],
+        ["Top with soda and stir once.","soda","stir"],
+        ["Finish with a sprig of mint.","","garnish"]]}
   ];
 
   // Steps for a drink nobody has written down, in the order a bartender would work.
   function method(mix,glass) {
-    const has = (...ids) => ids.some(id => mix[id]), steps = [], ice = glasses[glass].ice && !mix.crushed;
+    const has = (...ids) => ids.some(id => mix[id]), steps = [], ice = glasses[glass].ice && !mix.crushed ? "ice" : "";
+    const left = new Set(Object.keys(mix)), take = ids => ids.filter(id => left.delete(id)).join(" ");
     const herbs = [mix.mint && "mint",mix.jalapeno && "jalapeño"].filter(Boolean).join(" and ");
     const bubbles = [mix.soda && "soda",mix.prosecco && "prosecco"].filter(Boolean).join(" and ");
-    const rest = bubbles ? "everything except the bubbles" : "everything";
-    if (herbs) steps.push(`Gently muddle the ${herbs}${has("lime","lemon","syrup","agave") ? " with the citrus and syrup" : ""}.`);
-    if (mix.crushed) steps.push(`Blend ${rest} with the crushed ice until smooth.`,`Pour into a ${glasses[glass].name}.`);
+    const rest = () => take([...left].filter(id => id !== "soda" && id !== "prosecco")), all = herbs ? "the rest" : "everything", main = bubbles ? `${all} except the bubbles` : all;
+    if (herbs) steps.push([`Gently muddle the ${herbs}${has("lime","lemon","syrup","agave") ? " with the citrus and syrup" : ""}.`,take(["mint","jalapeno","lime","lemon","syrup","agave"]),"stir"]);
+    if (mix.crushed) steps.push([`Put ${main} in a blender with the crushed ice.`,rest()],["Blend until smooth.","","blend"],[`Pour into a ${glasses[glass].name}.`]);
     else {
-      if (mix.egg) steps.push(`Dry shake ${rest} without ice for 15 seconds.`,"Add ice and shake hard until cold.");
-      else if (has("lime","lemon","passion","espresso")) steps.push(`Shake ${rest} with ice.`);
-      else steps.push(`Stir ${rest} over ice for 30 seconds.`);
-      steps.push(`Strain into a ${glasses[glass].name}${ice ? " over fresh ice" : ""}.`);
+      if (mix.egg) steps.push([`Dry shake ${main} without ice for 15 seconds.`,rest(),"shake foam"],["Add ice and shake hard until cold.","","shake"]);
+      else if (has("lime","lemon","passion","espresso")) steps.push([`Shake ${main} with ice.`,rest(),"shake"]);
+      else if ([...left].some(id => id !== "soda" && id !== "prosecco")) steps.push([`Stir ${main} over ice for 30 seconds.`,rest(),"stir"]);
+      steps.push([`Strain into a ${glasses[glass].name}${ice ? " over fresh ice" : ""}.`,"",`${ice} foam`.trim()]);
     }
-    if (bubbles) steps.push(`Top with ${bubbles}.`);
+    if (bubbles) steps.push([`Top with ${bubbles}.`,take(["soda","prosecco"])]);
+    steps.push(["Garnish and serve.","","garnish"]);
     return steps;
   }
   return {shelf,ingredients,glasses,classics,method};

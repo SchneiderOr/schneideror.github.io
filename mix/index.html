@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MIX &amp; MATCH</title>
-<meta name="claude:search" content="MIX &amp; MATCH is a one-page cocktail builder. Browse ten classics, or customize one with a shelf of spirits, liqueurs, juices and finishes, and see which classic you are close to. The drink is a realistic 3D glass on a coloured studio backdrop, with numbered steps for making it. Also: drink mixer, cocktail recipes, bartender toy.">
+<meta name="claude:search" content="MIX &amp; MATCH is a playful cocktail page. Spin, tilt and splash ten classics in live 3D, read the story behind each, build one step by step, scale it for a group, or create your own. Also: drink mixer, cocktail recipes, party batch calculator.">
 <meta name="description" content="Pour a classic cocktail, change it, and see what you've made.">
 <link rel="canonical" href="https://schneideror.com/mix/">
 <meta property="og:type" content="website">
@@ -13,179 +13,142 @@
 <meta property="og:description" content="Pour a classic cocktail, change it, and see what you've made.">
 <meta property="og:image" content="https://schneideror.com/mix/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1a1a1a">
+<meta name="theme-color" content="#cf341b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23e0637c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h24L16 18zM16 18v9M10 27h12'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../shapes/look.css">
 <style>
 * { box-sizing:border-box; min-width:0; }
 html, body { height:100%; }
 body {
-  margin:0; overflow:hidden; background:var(--ground); color:var(--ink);
-  font:1rem/1.45 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;
-  -webkit-tap-highlight-color:transparent;
+  margin:0; overflow:hidden; background:var(--edge); color:var(--ink);
+  font:1rem/1.4 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%;
 }
 h1, h2, p, ul, ol { margin:0; padding:0; list-style:none; }
 a { color:inherit; text-decoration:none; }
-button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-align:left; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
-:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
-svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 [hidden] { display:none !important; }
-#art { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:pinch-zoom; }
-#art:active { cursor:grabbing; }
-#art:focus-visible { outline:none; }
-[data-theme] { --glow:color-mix(in srgb,var(--glint) 55%,var(--ground)); }
-:root { --wash:color-mix(in srgb,var(--ink) 9%,transparent); --hair:color-mix(in srgb,var(--ink) 18%,transparent); }
+:root { --ink:#fff; --edge:#cf341b; --plate:color-mix(in srgb,var(--ink) 15%,transparent); --hair:color-mix(in srgb,var(--ink) 28%,transparent); }
+.wash { position:fixed; inset:0; opacity:0; transition:opacity .5s; } .wash.on { opacity:1; }
+#art { position:fixed; inset:0; z-index:1; width:100%; height:100%; display:block; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+#art:active { cursor:grabbing; } #art:focus-visible { outline:none; }
 
-/* The canvas lies underneath, so only real controls catch the pointer. */
+/* The canvas covers the page. The name sits behind it and the controls in front. */
 main {
-  position:relative; height:100%; height:100dvh; pointer-events:none;
-  display:grid; grid-template:auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);
+  height:100%; height:100dvh; pointer-events:none;
+  display:grid; grid-template:auto auto minmax(0,1fr) auto auto / minmax(0,1fr);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-main :is(a,button), .shelf, .card { pointer-events:auto; }
-header { grid-area:1/1/2/4; display:flex; align-items:center; justify-content:space-between; padding:12px clamp(16px,3.4vw,48px); }
-.brand { font-weight:750; font-size:1.1rem; letter-spacing:-.01em; white-space:nowrap; }
-.links { display:flex; align-items:center; gap:4px; margin-right:-12px; }
-.links > * { display:flex; align-items:center; justify-content:center; gap:8px; min-width:44px; min-height:44px; padding-inline:12px; border-radius:10px; font-size:.9rem; color:var(--soft); }
-.links > :hover { color:var(--ink); background:var(--wash); }
-#unit { gap:5px; } #unit b { color:var(--ink); }
-.stage { grid-area:1/2/3/3; margin-top:44px; }
+main > * { position:relative; z-index:2; }
+main :is(a,button), .panel, .picker { pointer-events:auto; }
+header { grid-area:1/1; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 16px; }
+.brand { display:flex; align-items:center; gap:4px; min-height:44px; font-weight:800; white-space:nowrap; } .brand svg { width:18px; margin-left:-5px; }
+.looks { display:flex; padding:3px; border-radius:22px; background:var(--plate); font-size:.8125rem; font-weight:650; }
+.looks button { min-height:38px; padding:0 12px; border-radius:19px; } .looks [aria-pressed=true] { background:#fff; color:#22101c; }
+h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap; line-height:.95; letter-spacing:-.065em; font-weight:850; user-select:none; -webkit-user-select:none; }
+.stage { grid-area:3/1; }
+.drop { grid-area:3/1; align-self:end; display:flex; justify-content:space-between; padding:0 14px 6px; }
+.drop button { min-height:44px; padding:0 14px; border-radius:22px; background:#fff; color:#22101c; font-weight:700; font-size:.875rem; } .drop button:active { scale:.93; }
+.spill { grid-area:3/1; align-self:end; justify-self:center; margin-bottom:10px; pointer-events:none; padding:8px 14px; border-radius:18px; background:#fff; color:#22101c; font-size:.875rem; font-weight:700; opacity:0; transition:opacity .3s; } .spill.on { opacity:1; }
 
-.menu { grid-area:2/1; align-self:center; padding:0 0 28px clamp(16px,3.4vw,48px); display:grid; justify-items:start; }
-.menu button { padding:.26em 0; font-size:clamp(1.05rem,2.7vh,1.45rem); line-height:1.12; font-weight:600; letter-spacing:-.025em; color:var(--soft); opacity:.85; transition:font-size .35s cubic-bezier(.2,.8,.2,1),opacity .2s; }
-.menu button:hover { opacity:1; }
-.menu button[aria-pressed="true"] { font-size:clamp(2.5rem,min(4.7vw,8.4vh),4.6rem); line-height:.95; letter-spacing:-.055em; font-weight:800; color:var(--ink); opacity:1; padding-block:.14em .18em; }
+.panel { grid-area:4/1; display:flex; flex-direction:column; max-height:64dvh; padding:0 18px 4px; }
+.card { margin:0 -18px; padding:0 18px; overflow-y:auto; scrollbar-width:none; } .card::-webkit-scrollbar { display:none; }
+.taste { font-size:1.15rem; font-weight:750; line-height:1.25; letter-spacing:-.015em; }
+.story { margin-top:5px; font-size:.95rem; line-height:1.42; }
+.brief { display:flex; flex-wrap:wrap; gap:2px 14px; margin-top:12px; padding-top:10px; border-top:1.5px solid var(--hair); font-size:.875rem; font-weight:650; } .brief span { font-weight:500; margin-left:.3em; }
+.actions { display:flex; gap:8px; margin-top:12px; flex:none; }
+.actions button { min-height:48px; padding:0 18px; border-radius:24px; font-weight:700; background:var(--plate); white-space:nowrap; } .actions .main { flex:1; background:var(--ink); color:var(--edge); } .actions button:active { scale:.97; }
+.actions .icon { width:48px; padding:0; display:grid; place-items:center; flex:none; }
+.recipe { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:18px; }
+.recipe li { display:flex; justify-content:space-between; align-items:center; gap:6px; min-height:32px; border-bottom:1.5px solid var(--hair); font-size:.875rem; font-weight:600; line-height:1.1; }
+.recipe b { font-weight:inherit; } .recipe .amount { flex:none; font-weight:750; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.making .recipe li { opacity:.62; transition:opacity .3s; } .making .recipe li.in { opacity:1; }
+.batch { display:flex; align-items:center; gap:6px; margin-bottom:4px; font-size:.875rem; font-weight:700; }
+.batch output { min-width:5.4em; text-align:center; } .batch button, .batch output { white-space:nowrap; } .batch button { min-height:40px; min-width:40px; border-radius:20px; background:var(--plate); font-size:.875rem; } #less, #more { font-size:1.25rem; }
+.batch [data-litres] { padding:0 12px; } .batch [aria-pressed=true] { background:var(--ink); color:var(--edge); } #unit { margin-left:auto; padding:0 12px; background:none; }
+.steps { counter-reset:s; display:grid; gap:2px; margin-top:8px; }
+.steps button { counter-increment:s; width:100%; display:grid; grid-template-columns:26px minmax(0,1fr); gap:10px; align-items:center; text-align:left; min-height:36px; padding:4px 0; font-size:.95rem; font-weight:550; line-height:1.25; }
+.steps button::before { content:counter(s); width:26px; height:26px; border-radius:50%; display:grid; place-items:center; border:1.5px solid currentColor; font-size:.8125rem; font-weight:800; align-self:start; margin-top:1px; }
+.steps .done::before { background:var(--ink); color:var(--edge); border-color:var(--ink); } .steps [aria-current] { font-weight:800; }
+.note { margin-top:6px; font-size:.875rem; }
+.glasses { display:flex; gap:4px; margin:4px 0; } .glasses button { width:46px; height:46px; display:grid; place-items:center; border-radius:23px; } .glasses svg { width:30px; height:30px; stroke-width:.14; } .glasses [aria-pressed=true] { background:var(--ink); color:var(--edge); }
+.step { display:flex; align-items:center; flex:none; } .step button { width:32px; height:40px; font-size:1.25rem; }
+.shelf { display:flex; gap:14px; overflow-x:auto; scrollbar-width:none; margin:8px -18px 0; padding:2px 18px; } .shelf::-webkit-scrollbar { display:none; }
+.shelf section { flex:none; display:flex; gap:6px; align-items:center; } .shelf h2 { font-size:.875rem; font-weight:750; } .shelf div { display:flex; gap:6px; }
+.shelf button { display:flex; align-items:center; gap:8px; min-height:42px; padding:0 13px; border-radius:21px; background:var(--plate); font-size:.875rem; font-weight:600; white-space:nowrap; } .shelf [aria-pressed=true] { background:var(--ink); color:var(--edge); }
+.dot { width:12px; height:12px; border-radius:50%; background:var(--dot); box-shadow:0 0 0 1px color-mix(in srgb,currentColor 40%,transparent); }
 
-.card { grid-area:2/3; align-self:center; max-height:100%; overflow-y:auto; scrollbar-width:thin; padding:4px clamp(16px,3.4vw,48px) 28px 4px; justify-self:end; width:min(100%,410px); }
-h1 { font-size:clamp(2.2rem,3.6vw,3.4rem); line-height:.95; letter-spacing:-.05em; font-weight:800; margin-bottom:10px; }
-#how { font-size:1.05rem; line-height:1.35; }
-h2 { margin:20px 0 4px; font-size:.95rem; font-weight:700; }
-.recipe li { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; border-bottom:1px solid var(--hair); font-size:.95rem; }
-.recipe b { font-weight:500; line-height:1.2; }
-.recipe .amount { color:var(--soft); white-space:nowrap; font-variant-numeric:tabular-nums; }
-.recipe small { font-size:inherit; }
-.recipe button { display:none; width:34px; height:44px; border-radius:8px; font-size:1.25rem; text-align:center; }
-.recipe button:hover { background:var(--wash); }
-.step { display:flex; align-items:center; }
-.steps { counter-reset:step; display:grid; gap:9px; margin-top:8px; }
-.steps li { counter-increment:step; display:grid; grid-template-columns:24px minmax(0,1fr); gap:10px; font-size:.95rem; line-height:1.4; }
-.steps li::before { content:counter(step); display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--ink); color:var(--ground); font-size:.8125rem; font-weight:700; }
-.actions { display:flex; gap:8px; margin-top:22px; }
-.actions button { display:flex; align-items:center; gap:10px; min-height:48px; padding-inline:18px; border-radius:12px; font-weight:650; background:color-mix(in srgb,var(--ink) 12%,transparent); }
-.actions button:hover { background:color-mix(in srgb,var(--ink) 20%,transparent); }
-.actions #customize { background:var(--ink); color:var(--ground); }
-.actions #customize:hover { background:color-mix(in srgb,var(--ink) 86%,var(--glint)); }
-.glasses { display:flex; gap:2px; margin:2px 0 0 -6px; }
-.glasses button { width:48px; height:48px; display:grid; place-items:center; border-radius:12px; color:var(--soft); }
-.glasses svg { width:32px; height:32px; stroke-width:.13; }
-.glasses button:hover { color:var(--ink); background:var(--wash); }
-.glasses button[aria-pressed="true"] { color:var(--ground); background:var(--ink); }
+/* Every drink as a small filled glass. */
+.picker { grid-area:5/1; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; padding:8px 12px 10px; overscroll-behavior-x:contain; } .picker::-webkit-scrollbar { display:none; }
+.picker button { flex:none; width:46px; height:50px; display:grid; place-items:center; border-radius:16px; transition:background .2s; } .picker button:first-child { margin-left:auto; } .picker button:last-child { margin-right:auto; }
+.picker svg { width:34px; height:36px; stroke-width:.13; } .picker .plus svg { width:22px; stroke-width:2.4; } .picker [aria-pressed=true] { background:var(--plate); box-shadow:inset 0 0 0 2px currentColor; }
 
-.shelf { grid-area:2/1; align-self:center; max-height:100%; overflow-y:auto; scrollbar-width:thin; padding:4px 8px 28px clamp(16px,3.4vw,48px); }
-.shelf section:first-child h2 { margin-top:0; }
-.shelf h2 { margin:13px 0 6px; }
-.shelf div { display:flex; flex-wrap:wrap; gap:6px; }
-.shelf button { display:flex; align-items:center; gap:8px; min-height:36px; padding-inline:12px; border-radius:18px; background:color-mix(in srgb,var(--ink) 9%,transparent); font-size:.9rem; white-space:nowrap; }
-.shelf button:hover { background:color-mix(in srgb,var(--ink) 18%,transparent); }
-.shelf button[aria-pressed="true"] { background:var(--ink); color:var(--ground); }
-.dot { width:12px; height:12px; border-radius:50%; background:var(--dot); box-shadow:0 0 0 1px color-mix(in srgb,currentColor 40%,transparent); flex:none; }
+[data-view]:not([data-view=story]) .picker, [data-view]:not([data-view=story]) .drop, [data-view]:not([data-view=story]) #how { display:none; }
+[data-view=custom] .drop { display:flex; }
+[data-view]:not([data-view=make]) .make, [data-view]:not([data-view=custom]) .own, [data-view=story] .recipe { display:none; }
+.fade { animation:fade .4s ease-out; } @keyframes fade { from { opacity:0; translate:0 10px; } }
 
-/* The menu by default, and the tools only once they are asked for. */
-body:not(.custom) :is(.shelf,.glassy,#mix), body.custom .menu { display:none; }
-.custom .recipe button { display:block; }
-.custom .recipe .amount { min-width:4.9em; text-align:center; }
-.custom .recipe li { min-height:44px; }
-.fade { animation:fade .45s ease-out; }
-@keyframes fade { from { opacity:0; translate:0 8px; } }
-
-@media (min-width:861px) {
-  /* The chosen name is already the biggest line on the menu. */
-  body.listed:not(.custom) h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media (min-width:860px) and (min-height:521px) {
+  main { grid-template:auto auto minmax(0,1fr) auto / minmax(0,1.45fr) minmax(360px,1fr); }
+  header { grid-area:1/1/2/3; padding:14px 32px; } h1 { grid-area:2/1; }
+  .stage, .drop, .spill { grid-area:3/1; } .drop { padding:0 32px 12px; }
+  .panel { grid-area:2/2/4/3; align-self:center; max-height:100%; padding:0 6vw 0 12px; }
+  .picker { grid-area:4/1/5/3; padding-bottom:18px; gap:8px; }
+  .taste { font-size:1.6rem; } .story { font-size:1.1rem; margin-top:10px; } .brief { font-size:1rem; margin-top:22px; padding-top:18px; } .actions { margin-top:24px; }
+  .recipe li { min-height:42px; font-size:1rem; } [data-view=custom] .recipe { grid-template-columns:1fr; } [data-view=custom] .recipe li { min-height:40px; } .steps { gap:6px; margin-top:16px; } .steps button { font-size:1.05rem; }
+  .shelf { display:block; margin:0; padding:0; } .shelf section { display:block; margin-top:14px; } .shelf div { flex-wrap:wrap; margin-top:6px; } .shelf button { min-height:36px; }
 }
-@media (max-width:860px), (max-height:520px) { body.custom .method { display:none; } }
-@media (max-width:860px) {
-  main { grid-template:auto minmax(0,1fr) auto auto / minmax(0,1fr); }
-  header { grid-area:1/1; padding-block:4px; }
-  .stage { grid-area:2/1; margin:0; }
-  .card { grid-area:3/1; width:100%; padding:0 16px 8px; max-height:58dvh; }
-  h1 { font-size:clamp(2rem,9vw,3.2rem); margin-bottom:4px; }
-  #how { font-size:.95rem; }
-  h2 { margin:10px 0 0; font-size:.875rem; }
-  .recipe { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:18px; }
-  .recipe li { min-height:30px; font-size:.875rem; gap:6px; }
-  .custom .recipe .amount { min-width:0; }
-  .custom .recipe small.word { display:none; }
-  .recipe button { width:30px; }
-  .steps { gap:5px; margin-top:6px; }
-  .steps li { font-size:.875rem; line-height:1.35; grid-template-columns:20px minmax(0,1fr); gap:8px; }
-  .steps li::before { width:20px; height:20px; font-size:.75rem; }
-  .actions { margin-top:12px; } .actions button { min-height:44px; }
-  .links span { display:none; } .links .said span { display:inline; }
-  .menu, .shelf { grid-area:4/1; display:flex; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; padding:4px 16px 10px; gap:6px; pointer-events:auto; max-height:none; }
-  .menu::-webkit-scrollbar, .shelf::-webkit-scrollbar { display:none; }
-  .menu button, .menu button[aria-pressed="true"] { flex:none; min-height:44px; padding:0 14px; border-radius:22px; font-size:.95rem; font-weight:600; letter-spacing:-.01em; opacity:1; color:var(--ink); background:color-mix(in srgb,var(--ink) 10%,transparent); }
-  .menu button[aria-pressed="true"] { background:var(--ink); color:var(--ground); }
-  .shelf section { display:flex; align-items:center; gap:8px; flex:none; margin-right:8px; }
-  .shelf h2 { margin:0; } .shelf div { flex-wrap:nowrap; } .shelf button { min-height:44px; border-radius:22px; }
-}
-@media (max-width:350px) { .links > * { padding-inline:7px; min-width:36px; } .glasses button { width:44px; } }
-@media (max-width:860px) and (max-height:700px) { .card { max-height:59dvh; } }
 @media (max-height:520px) and (orientation:landscape) {
-  main { grid-template:auto minmax(0,1fr) auto / minmax(0,.8fr) minmax(0,1.2fr); }
-  header { grid-area:1/1/2/3; }
-  .stage { grid-area:1/1/4/2; margin:30px 0 0; }
-  .card { grid-area:2/2; align-self:start; justify-self:stretch; width:auto; max-width:none; max-height:100%; padding:0 16px 4px 0; }
-  .menu, .shelf { grid-area:3/2; padding-left:0; }
-  h1 { font-size:1.8rem; } .card h2 { display:none; } .recipe, .steps { margin-top:8px; }
+  main { grid-template:auto auto minmax(0,1fr) auto / minmax(0,1fr) minmax(0,1.2fr); }
+  header { grid-area:1/1/2/3; } h1 { grid-area:2/1; } .stage, .drop, .spill { grid-area:3/1/5/2; } .panel { grid-area:2/2/4/3; max-height:100%; } .actions { margin-top:6px; } .picker { grid-area:4/2; padding:2px 12px 4px; }
 }
-@media (prefers-reduced-motion:reduce) { html.ready, .menu button { transition:none; } .fade { animation:none; } }
+@media (max-height:620px) and (orientation:portrait) { .panel { max-height:52dvh; } .taste { font-size:1rem; } .brief { margin-top:8px; padding-top:8px; } .actions { margin-top:8px; } }
+@media (max-width:374px) { [data-view=custom] .recipe { grid-template-columns:1fr; } .actions button { font-size:.875rem; } .batch { gap:4px; } .drop button { min-height:40px; padding:0 11px; font-size:.8125rem; } header { padding-inline:12px; } .brand { font-size:.875rem; } .looks button { padding:0 9px; } .story { font-size:.875rem; } .batch output { min-width:4.6em; } .batch [data-litres], #unit { padding:0 8px; } .actions button { padding:0 13px; } }
+@media (prefers-reduced-motion:reduce) { .wash, .spill { transition:none; } .fade { animation:none; } }
 </style>
 </head>
-<body>
-<canvas id="art" tabindex="0" role="img" aria-label="The cocktail in its glass. Drag to turn it."></canvas>
+<body data-view="story">
+<div class="wash"></div><div class="wash"></div>
+<canvas id="art" tabindex="0" role="img" aria-label="The drink. Drag to spin and tilt it, tap to splash."></canvas>
 <main>
   <header>
-    <span class="brand">MIX &amp; MATCH</span>
-    <div class="links">
-      <a href="https://schneideror.com/">Portfolio</a>
-      <button id="copy" type="button" aria-label="Copy link to this drink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.500.5l3-3a5 5 0 0 0-7-7L12 6m2 4a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7L12 18"/></svg><span>Copy link</span></button>
-      <button id="unit" type="button"></button>
-    </div>
+    <a class="brand" href="https://schneideror.com/" aria-label="MIX &amp; MATCH. Back to the portfolio" title="Portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>MIX &amp; MATCH</a>
+    <div class="looks" role="group" aria-label="Style"><button type="button">Glossy</button><button type="button">Pop</button><button type="button">Neon</button></div>
   </header>
+  <h1></h1>
   <div class="stage"></div>
-  <nav class="menu" aria-label="Cocktails"></nav>
-  <div class="shelf" role="group" aria-label="Ingredients"></div>
-  <div class="card">
-    <div aria-live="polite"><h1></h1><p id="how"></p></div>
-    <div class="glassy"><h2>Glass</h2><div class="glasses" role="group" aria-label="Glass"></div></div>
-    <h2>Ingredients</h2>
-    <ul class="recipe"></ul>
-    <div class="method"><h2>Method</h2><ol class="steps"></ol></div>
-    <div class="actions">
-      <button id="customize" type="button">Customize</button>
-      <button id="mix" type="button" title="Mix something new (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3m-3-3 3 3-3 3M3 17h3c2 0 3.500-1.500 5-3.500M14 9c1-1.200 2.300-2 4-2h3m-3-3 3 3-3 3"/></svg>Surprise me</button>
-    </div>
-  </div>
+  <div class="drop"><button id="ice" type="button">+ Ice</button><button id="garnish" type="button"></button></div>
+  <p class="spill" role="status"></p>
+  <div class="panel"><div class="card">
+    <div id="how"><p class="taste"></p><p class="story"></p><ul class="brief" aria-label="Ingredients"></ul></div>
+    <div class="batch make" role="group" aria-label="How much to make"><button id="less" type="button" aria-label="Fewer glasses">−</button><output></output><button id="more" type="button" aria-label="More glasses">+</button><button type="button" data-litres="1">1 L</button><button type="button" data-litres="2">2 L</button><button id="unit" type="button"></button></div>
+    <div class="own"><p class="taste" id="verdict" aria-live="polite"></p><p class="note" id="hint"></p><div class="glasses" role="group" aria-label="Glass"></div></div>
+    <ul class="recipe" aria-label="Ingredients"></ul>
+    <p class="note make" id="batchnote"></p>
+    <ol class="steps make"></ol>
+    <div class="shelf own" role="group" aria-label="Add an ingredient"></div>
+  </div><div class="actions"></div></div>
+  <nav class="picker" aria-label="Cocktails"></nav>
 </main>
-<script src="../shapes/shapes.js"></script>
 <script src="recipes.js"></script>
 <script type="module">
-import {createBar,outline} from "./glass.js";
+import {createBar,profile} from "./glass.js";
 
-const $ = s => document.querySelector(s);
-const {min,max,abs,random,floor,PI} = Math;
-const root = document.documentElement, canvas = $("#art");
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const storageKey = "mix-and-match.v1";
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+const {min,max,abs,random,floor,round} = Math;
+const root = document.documentElement, canvas = $("#art"), still = matchMedia("(prefers-reduced-motion: reduce)");
+const storageKey = "mix-and-match.v1", MOST = 8;
 const {shelf,ingredients,glasses,classics,method} = Bar;
-const MOST = 8;
+const slug = name => name.toLowerCase().replace(/[^a-z]+/g,"-");
 
-// Without WebGL the menu and recipes still work.
+// Without WebGL the stories and recipes still work.
 let bar = null;
-try { bar = createBar(canvas); } catch (error) { console.warn("3D is not available.",error); canvas.hidden = true; }
+try { bar = createBar(canvas,{onSpill:spilled}); } catch (error) { console.warn("3D is not available.",error); canvas.hidden = true; }
 
-// ---- The drink being built ----
-let items = {}, glass = "coupe", unit = "ml", verdict = {};
+// ---- State ----
+let items = {}, glass = "coupe", unit = "ml", look = 0, view = "story", at = -1, verdict = {}, home = classics[6];
+let batch = {glasses:1};
 const volume = (id,n) => ingredients[id].unit === "ml" ? n : ingredients[id].volume*n;
 const total = mix => Object.entries(mix).reduce((sum,[id,n]) => sum+volume(id,n),0);
 
@@ -213,14 +176,14 @@ function judge() {
 const list = ids => ids.map(id => ingredients[id].name.toLowerCase().replace("angostura","Angostura")).join(" and ");
 function describe() {
   const {kind,classic,missing,extra,off} = verdict;
-  if (kind === "empty") return ["Empty glass","Pour something in to get started."];
-  if (kind === "classic") return [classic.name,classic.taste];
-  if (kind === "twist") return [`${classic.name}, your way`,`Everything is there, with ${off.ratio > 1 ? "more" : "less"} ${list([off.id])} than usual.`];
+  if (kind === "empty") return ["Your drink","An empty glass.","Pour in anything from the shelf below."];
+  if (kind === "classic") return [classic.name,classic.taste,classic.story];
+  if (kind === "twist") return [classic.name,`${classic.name}, your way.`,`Everything is there, with ${off.ratio > 1 ? "more" : "less"} ${list([off.id])} than usual.`];
   if (kind === "near") {
     const fixes = [missing.length && `add ${list(missing)}`,extra.length && `leave out ${list(extra)}`].filter(Boolean).join(" and ");
-    return [`Almost ${/^[AEIOU]/.test(classic.name) ? "an" : "a"} ${classic.name}`,`${fixes[0].toUpperCase()}${fixes.slice(1)} to get there.`];
+    return ["Your drink",`Almost ${/^[AEIOU]/.test(classic.name) ? "an" : "a"} ${classic.name}.`,`${fixes[0].toUpperCase()}${fixes.slice(1)} to get there.`];
   }
-  return ["House mix","Not a classic yet."];
+  return ["House mix","Not a classic yet.","Nobody has named this one, so you get to."];
 }
 
 // ---- Colour ----
@@ -234,60 +197,63 @@ function blended(mix) {
   }
   return css(weight ? sum.map(v => v/weight) : [230,230,230]);
 }
-let look = null, fading = 0;
-function wear(name) {
-  if (look === name) return;
-  look = name;
-  const theme = Shapes.themes.find(t => t.name === name);
-  root.dataset.theme = theme.theme;
-  root.style.setProperty("--tint",Shapes.tint(theme));
-  // Richer than SHAPES, so each drink fills the room with its colour.
-  root.style.setProperty("--weight",`${theme.weight*(theme.theme === "dark" ? 1.4 : 2.2)}%`);
-  const until = performance.now()+(reduced.matches ? 50 : 1150);
-  if (!fading) { fading = until; requestAnimationFrame(follow); } else fading = until;
+// A mix nobody has written down gets a brighter version of its blended colour.
+function toneOf(mix) {
+  const c = blended(mix).match(/[\d.]+/g).map(Number), mean = (c[0]+c[1]+c[2])/3, rich = c.map(v => min(255,max(0,mean+(v-mean)*1.45+12)));
+  return [css(rich),css(rich.map((v,i) => v*[.72,.5,.45][i]))];
 }
-// The backdrop follows the page's own colours while they fade.
-function follow() {
-  const style = getComputedStyle(root), read = name => toRgb(style.getPropertyValue(name));
-  bar?.setColors({ground:read("--ground"),glow:read("--glow"),light:root.dataset.theme === "light"});
-  if (performance.now() < fading) requestAnimationFrame(follow);
-  else {
-    fading = 0;
-    $("meta[name=theme-color]").content = getComputedStyle(document.body).backgroundColor;
-  }
-}
-const swatch = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
-swatch.canvas.width = swatch.canvas.height = 1;
-function toRgb(color) {
-  swatch.fillStyle = color;
-  swatch.fillRect(0,0,1,1);
-  return css([...swatch.getImageData(0,0,1,1).data].slice(0,3));
+let layer = 0, painted = "";
+function paint() {
+  const [glossy,pop,glow] = home.rooms, key = home.name+look;
+  if (key === painted) return;
+  painted = key; layer = 1-layer;
+  const size = "min(42vw,30vh)", edge = [glossy[1],pop[1],"#090610"][look], w = all(".wash");
+  w[layer].style.background = look === 1 ? `radial-gradient(circle at var(--x) var(--y),${pop[0]} 0 ${size},${pop[1]} calc(${size} + 1px))` : look ? `radial-gradient(circle at var(--x) var(--y),${glow},${edge} max(60vw,46vh))` : `radial-gradient(circle at var(--x) var(--y),${glossy[0]},${edge} max(64vw,50vh))`;
+  w[layer].classList.add("on"); w[1-layer].classList.remove("on");
+  root.style.setProperty("--edge",edge); root.style.setProperty("--ink",look === 1 ? "#26101f" : "#fff");
+  $("meta[name=theme-color]").content = edge;
+  bar?.setLook(look);
 }
 
 // ---- What the glass should show ----
+const names = {orange:"Orange",lemon:"Lemon",lime:"Lime",passion:"Passion fruit",cherry:"Cherry",jalapeno:"Jalapeño",beans:"Beans",mint:"Mint"};
 function garnishOf(mix,classic) {
-  if (classic) return classic.garnish ?? null;
-  for (const [id,name] of [["mint","mint"],["jalapeno","jalapeno"],["espresso","beans"],["passion","passion"],["lime","lime"],["lemon","lemon"],["campari","orange"],["bitters","cherry"]]) if (mix[id]) return name;
-  return null;
+  if (classic) return [classic.garnish ?? []].flat();
+  for (const [id,name] of [["mint","mint"],["jalapeno","jalapeno"],["espresso","beans"],["passion","passion"],["lime","lime"],["lemon","lemon"],["campari","orange"],["bitters","cherry"]]) if (mix[id]) return [name];
+  return [];
 }
+const known = () => verdict.kind === "classic" || verdict.kind === "twist" ? verdict.classic : null;
+const stepsNow = () => known()?.steps ?? (Object.keys(items).length ? method(items,glass) : []);
+// The finished drink, or the drink as it stands after step `at` while it is being made.
 function drink() {
-  const ml = total(items), g = glasses[glass], ice = !!g.ice && !items.crushed && ml > 0;
-  const exact = verdict.kind === "classic" ? verdict.classic : null;
-  const cloudy = {lime:.9,lemon:.9,passion:3,passoa:1,espresso:2.4,egg:1,coffee:1.2,crushed:1};
-  const cloud = ml ? min(.9,Object.entries(items).reduce((sum,[id,n]) => sum+(cloudy[id] ?? 0)*volume(id,n),0)/ml*3) : 0;
+  const classic = known(), making = view === "make" && at < stepsNow().length, done = new Set(), acts = new Set();
+  if (making) for (const [,ids = "",what = ""] of stepsNow().slice(0,at+1)) { ids.split(" ").forEach(id => done.add(id)); what.split(" ").forEach(a => acts.add(a)); }
+  const on = act => !making || acts.has(act), mix = {...items};
+  if (classic?.side) delete mix[classic.side];
+  const whole = Object.keys(mix).length;
+  if (making) for (const id of Object.keys(mix)) if (!done.has(id)) delete mix[id];
+  const g = glasses[glass], ml = total(mix), iced = !!g.ice && !items.crushed && ml+making > 0 && on("ice"), foam = mix.egg ? "#fff0d2" : mix.espresso ? "#d9a86c" : classic?.foam;
+  let [color,deep] = toneOf(mix);
+  // Half-made classics lean towards their finished colour, so they never look muddy.
+  if (classic) { const part = Object.keys(mix).length === whole ? 1 : .6, lean = (a,b) => css(a.match(/[\d.]+/g).map((v,i) => +v+(rgb(b)[i]-v)*part)); color = lean(color,classic.tone[0]); deep = lean(deep,classic.tone[1]); }
   return {
-    glass,ice,cloud,color:blended(items),share:ml ? min(.9,(ml+(ice ? g.ice : 0))/g.holds) : 0,
-    foam:items.egg ? "#fff0d2" : items.espresso ? "#c99a66" : null,
-    garnish:ml ? garnishOf(items,exact) : null,salt:!!exact?.salt,
-    bubbles:!!(items.soda || items.prosecco),slush:!!items.crushed
+    glass,color,deep,share:ml ? (ml+(iced ? g.ice : 0))/g.holds : 0,
+    ice:iced ? (glass === "highball" ? 3 : 2) : making && mix.crushed && !acts.has("blend") ? 3 : 0,
+    foam:foam && on("foam") ? foam : null,garnish:ml && on("garnish") ? garnishOf(items,classic) : [],
+    salt:!!classic?.salt && on("salt"),fizz:mix.soda || mix.prosecco ? 70 : 12,slush:!!mix.crushed && on("blend")
   };
+}
+let quiet = 0;
+function spilled(share) {
+  const ml = max(5,round(share*glasses[glass].holds/5)*5), p = $(".spill");
+  p.textContent = `Spilled about ${unit === "ml" ? `${ml} ml` : `${(ml/30).toFixed(1)} oz`}`; p.classList.add("on");
+  clearTimeout(quiet); quiet = setTimeout(() => p.classList.remove("on"),2200);
 }
 
 // ---- Keeping page, link and storage in step with the drink ----
-const slug = Shapes.slug;
 function toHash() {
-  if (verdict.kind === "classic" && glass === verdict.classic.glass
-    && Object.entries(verdict.classic.mix).every(([id,n]) => items[id] === n)) return `#${slug(verdict.classic.name)}`;
+  const c = verdict.classic;
+  if (verdict.kind === "classic" && glass === c.glass && Object.entries(c.mix).every(([id,n]) => items[id] === n)) return `#${slug(c.name)}`;
   return `#mix-${[glass,...Object.entries(items).map(([id,n]) => id+n)].join("-")}`;
 }
 function clean(mix) {
@@ -304,97 +270,98 @@ function fromHash() {
   if (word !== "mix" || !Object.hasOwn(glasses,g)) return null;
   return {glass:g,items:clean(Object.fromEntries(parts.map(p => p.match(/^([a-z]+)(\d{1,3})$/)).filter(Boolean).map(([,id,n]) => [id,+n])))};
 }
-const quarters = ["","¼","½","¾"];
+// How many times the one-glass recipe we are making.
+const poured = () => Object.entries(items).reduce((sum,[id,n]) => sum+(ingredients[id].unit === "ml" ? n : 0),0);
+const times = () => view !== "make" ? 1 : batch.litres ? batch.litres*1000/max(1,poured()) : batch.glasses;
+const quarters = ["","¼","½","¾"], one = {leaves:"leaf",dashes:"dash",slices:"slice",cups:"cup"};
 function amount(id) {
-  const n = items[id], {unit:u} = ingredients[id];
-  if (u !== "ml") return `${n}<small class="word"> ${n === 1 ? {leaves:"leaf",dashes:"dash",slices:"slice",cups:"cup"}[u] : u}</small>`;
-  if (unit === "ml") return `${n} ml`;
-  const q = max(1,Math.round(n/30*4));
+  const u = ingredients[id].unit, k = times(), n = items[id]*k;
+  if (u !== "ml") { const c = max(1,round(n)); return `${c} ${c === 1 ? one[u] : u}`; }
+  if (unit === "ml") return n >= 1000 ? `${(n/1000).toFixed(2).replace(/0$/,"")} L` : `${k > 1 && n > 40 ? round(n/5)*5 : round(n)} ml`;
+  const q = max(1,round(n/30*4));
   return `${floor(q/4) || ""}${quarters[q%4]} oz`;
 }
-function mark(group,test) {
-  for (const button of $(group).querySelectorAll("button")) button.setAttribute("aria-pressed",test(button.dataset.value));
-}
+const node = (tag,text,cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
+const mark = (group,test) => all(`${group} button[data-value]`).forEach(b => b.setAttribute("aria-pressed",test(b.dataset.value)));
+function action(label,run,main) { const b = node("button",label,main ? "main" : ""); b.type = "button"; b.onclick = run; return b; }
+
 function render(way = 0) {
   verdict = judge();
-  const exact = verdict.kind === "classic" ? verdict.classic : null, [name,how] = describe();
-  $("h1").textContent = name;
-  $("#how").textContent = how;
-  document.body.classList.toggle("listed",!!exact);
-  if (verdict.kind === "classic" || verdict.kind === "twist") wear(verdict.classic.look);
+  const classic = known(), [name,taste,story] = describe(), ids = Object.keys(items), steps = stepsNow();
+  if (classic) home = classic;
+  $("h1").textContent = name; $("#how .taste").textContent = $("#verdict").textContent = taste; $(".story").textContent = $("#hint").textContent = story;
+  if (verdict.kind === "classic") $("#hint").textContent = "That's the classic recipe. Change anything you like.";
+  $(".brief").replaceChildren(...ids.map(id => { const li = node("li",ingredients[id].name); li.append(node("span",amount(id))); return li; }));
 
-  const focused = document.activeElement?.dataset?.act;
-  $(".recipe").replaceChildren(...Object.keys(items).map(id => {
-    const li = document.createElement("li"), {name} = ingredients[id];
-    li.innerHTML = `<b></b><div class="step"><button type="button">−</button><span class="amount"></span><button type="button">+</button></div>`;
-    li.querySelector("b").textContent = name;
-    li.querySelector(".amount").innerHTML = amount(id);
-    li.querySelectorAll("button").forEach((button,i) => {
-      button.dataset.act = `${id}${i ? "+" : "-"}`;
-      button.setAttribute("aria-label",`${i ? "More" : "Less"} ${name}`);
-      button.onclick = () => adjust(id,i ? 1 : -1);
-    });
-    return li;
+  const focus = document.activeElement?.dataset?.act, made = new Set(steps.slice(0,at+1).flatMap(s => (s[1] ?? "").split(" ")));
+  $(".recipe").replaceChildren(...ids.map(id => {
+    const li = node("li","",made.has(id) ? "in" : ""), n = node("span",amount(id),"amount");
+    li.append(node("b",ingredients[id].name));
+    if (view !== "custom") { li.append(n); return li; }
+    const box = node("div","","step");
+    ["−","+"].forEach((sign,i) => { const b = action(sign,() => adjust(id,i ? 1 : -1)); b.dataset.act = id+sign; b.setAttribute("aria-label",`${i ? "More" : "Less"} ${ingredients[id].name}`); box.append(b); if (!i) box.append(n); });
+    li.append(box); return li;
   }));
-  if (focused) ($(`[data-act="${focused}"]`) ?? canvas).focus({preventScroll:true});
-  const known = verdict.kind === "classic" || verdict.kind === "twist";
-  $(".steps").replaceChildren(...(!Object.keys(items).length ? [] : known ? verdict.classic.steps : method(items,glass)).map(text => {
-    const li = document.createElement("li"), p = document.createElement("p");
-    p.textContent = text;
-    li.append(p);
-    return li;
-  }));
-  mark(".menu",value => value === exact?.name);
-  const chosen = $('.menu [aria-pressed="true"]'), row = $(".menu");
-  if (chosen && row.scrollWidth > row.clientWidth) row.scrollTo({left:chosen.offsetLeft-row.offsetLeft-(row.clientWidth-chosen.clientWidth)/2,behavior:reduced.matches ? "auto" : "smooth"});
-  mark(".shelf",value => !!items[value]);
-  mark(".glasses",value => value === glass);
-  $("#unit").innerHTML = unit === "ml" ? "<b>ml</b> / oz" : "ml / <b>oz</b>";
-  $("#unit").setAttribute("aria-label",`Units: ${unit}. Switch to ${unit === "ml" ? "oz" : "ml"}`);
-  bar?.setDrink(drink(),way);
+  if (focus) (all("[data-act]").find(b => b.dataset.act === focus) ?? canvas).focus({preventScroll:true});
+
+  $(".steps").replaceChildren(...steps.map(([text],i) => { const li = node("li"), b = action(text,() => goTo(i)); if (i <= at) b.className = "done"; if (i === at) b.setAttribute("aria-current","step"); li.append(b); return li; }));
+  const k = times(), cups = max(1,round(k));
+  $(".batch output").textContent = batch.litres ? `${cups} glasses` : `${cups} ${cups === 1 ? "glass" : "glasses"}`;
+  all("[data-litres]").forEach(b => b.setAttribute("aria-pressed",batch.litres === +b.dataset.litres));
+  $("#batchnote").textContent = k > 1 ? `For a group, mix it in a jug or in rounds.${items.soda || items.prosecco ? " Add the ice and bubbles just before serving." : " Add the ice just before serving."}` : "";
+  $("#batchnote").hidden = k <= 1;
+  $("#unit").textContent = unit === "ml" ? "in oz" : "in ml";
+
+  const end = at >= steps.length-1;
+  $(".actions").replaceChildren(...(view === "story" ? [action("How to make it",() => show("make"),1),action("Customize",() => show("custom")),share()]
+    : view === "make" ? [action(end ? "Start again" : at < 0 ? "Start" : "Next step",() => end ? goTo(0,1) : goTo(at+1),1),action("The story",() => show("story"))]
+    : [action("Done",() => show("story"),1),action("Surprise me",surprise),action("Empty",() => serve({items:{},glass},1))]));
+  const extra = garnishOf(items,classic)[0];
+  $("#garnish").hidden = !extra; $("#garnish").textContent = `+ ${names[extra]}`; $("#garnish").onclick = () => bar?.add(extra);
+  mark(".picker",v => v === (verdict.kind === "classic" ? classic.name : "")); mark(".shelf",v => !!items[v]); mark(".glasses",v => v === glass);
+  paint(); fit(); bar?.setDrink(drink(),way);
   try { history.replaceState(null,"",toHash()); } catch {}
-  try { localStorage.setItem(storageKey,JSON.stringify({items,glass,unit})); } catch {}
+  try { localStorage.setItem(storageKey,JSON.stringify({items,glass,unit,look})); } catch {}
 }
-function serve(next,way = 1) {
-  items = {...next.items};
-  glass = next.glass;
-  render(way);
-  const card = $(".card");
-  card.scrollTop = 0;
-  card.classList.remove("fade");
-  void card.offsetWidth;
-  card.classList.add("fade");
+// The name is as big as it can be on one line.
+function fit() {
+  const h = $("h1"), pad = innerWidth < 860 ? 32 : 96; h.style.fontSize = "100px";
+  const range = document.createRange(); range.selectNodeContents(h);
+  h.style.fontSize = `${floor(min((h.clientWidth-pad)/range.getBoundingClientRect().width*100,innerHeight*(view === "story" ? innerWidth < 860 ? .115 : .24 : innerWidth < 860 ? .075 : .24)))}px`;
+  place();
 }
-const place = () => classics.findIndex(c => verdict.kind === "classic" && c.name === verdict.classic.name);
-function choose(index) {
-  const from = place(), classic = classics[(index+classics.length)%classics.length];
-  if (from === classics.indexOf(classic)) return;
-  serve({items:classic.mix,glass:classic.glass},index < from ? -1 : 1);
+const refade = () => { const c = $(".card"); c.scrollTop = 0; c.classList.remove("fade"); void c.offsetWidth; c.classList.add("fade"); };
+function serve(next,way = 1) { items = {...next.items}; glass = next.glass; at = -1; render(way); refade(); }
+function show(next) {
+  const from = view; view = next; document.body.dataset.view = next; at = next === "make" ? -1 : at; batch = {glasses:1};
+  // Making starts from a fresh, empty glass. Leaving early brings the finished drink back.
+  render(next === "make" || from === "make" ? 1 : 0); refade();
+}
+function goTo(i,fresh) {
+  const back = i < at; at = i; render(fresh ? 1 : 0);
+  $(".steps [aria-current]")?.scrollIntoView({block:"nearest"});
+  const what = stepsNow()[i][2] ?? "", act = ["shake","blend","stir"].find(a => what.includes(a));
+  if (act && !back) setTimeout(() => at === i && view === "make" && bar?.act(act),fresh ? 900 : 450);
 }
 function adjust(id,direction) {
-  const {step,max:most,color} = ingredients[id], n = items[id]+direction*step;
-  if (n <= 0) delete items[id];
-  else items[id] = min(most,n);
-  if (direction > 0) bar?.pour(color);
+  const {step,max:most} = ingredients[id], n = items[id]+direction*step;
+  if (n <= 0) delete items[id]; else items[id] = min(most,n);
   render();
 }
 function toggle(id) {
   if (items[id]) delete items[id];
-  else if (Object.keys(items).length >= MOST) {
-    $("#how").textContent = `That's ${MOST} ingredients. Take one out to make room.`;
-    return;
-  } else { items[id] = ingredients[id].pour; bar?.pour(ingredients[id].color); }
+  else if (Object.keys(items).length >= MOST) { $("#hint").textContent = `That's ${MOST} ingredients. Take one out to make room.`; return; }
+  else items[id] = ingredients[id].pour;
   render();
 }
-function customize(on) {
-  document.body.classList.toggle("custom",on);
-  $("#customize").textContent = on ? "Done" : "Customize";
-  $(".card").scrollTop = 0;
-  place3d();
+const place0 = () => classics.findIndex(c => verdict.kind === "classic" && c === verdict.classic);
+function choose(i) {
+  const from = place0(), c = classics[(i+classics.length)%classics.length];
+  if (c !== classics[from]) { serve({items:c.mix,glass:c.glass},i < from ? -1 : 1); centre(); }
 }
+function centre() { const b = $('.picker [aria-pressed="true"]'), row = $(".picker"); if (b) row.scrollTo({left:b.offsetLeft-(row.clientWidth-b.clientWidth)/2,behavior:still.matches ? "auto" : "smooth"}); }
 // Random, but built the way real drinks are, so most of them would be worth trying.
 const pick = choices => choices[floor(random()*choices.length)];
-const nextLook = Shapes.picker(Shapes.themes.map(t => t.name),() => look);
 function invent() {
   const spirit = pick(["rye","bourbon","cognac","rum","tequila","gin","vodka","vanilla"]);
   const sour = () => ({items:{[spirit]:50,[pick(["triplesec","amaretto","passoa","campari"])]:20,[pick(["lime","lemon"])]:25,[pick(["syrup","agave"])]:10,
@@ -405,108 +372,89 @@ function invent() {
   return pick([sour,sour,strong,long,frozen])();
 }
 
-// ---- Controls ----
-const button = (group,value,label) => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.dataset.value = value;
-  b.setAttribute("aria-label",label);
-  group.append(b);
+function surprise() { home = pick(classics.filter(c => c !== home)); serve(invent()); }
+function share() {
+  const b = action("",async () => {
+    try { if (navigator.share && matchMedia("(pointer:coarse)").matches) await navigator.share({title:$("h1").textContent,url:location.href}); else { await navigator.clipboard.writeText(location.href); say("Link copied"); } }
+    catch (error) { if (error.name !== "AbortError") say("Couldn't copy the link"); }
+  });
+  b.className = "icon"; b.setAttribute("aria-label","Share this drink"); b.hidden = self !== top; // A preview cannot see its real address.
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   return b;
-};
-classics.forEach((classic,i) => {
-  const b = button($(".menu"),classic.name,classic.name);
-  b.textContent = classic.name;
-  b.onclick = () => choose(i);
-});
+}
+function say(text) { const p = $(".spill"); p.textContent = text; p.classList.add("on"); clearTimeout(quiet); quiet = setTimeout(() => p.classList.remove("on"),1800); }
+
+// ---- Controls ----
+function icon(id,share,color) {
+  const {out,in:inner,level} = profile(id), y = v => (3.45-v).toFixed(2), path = pts => `M${[...pts.map(([r,h]) => `${(2-r).toFixed(2)} ${y(h)}`).reverse(),...pts.map(([r,h]) => `${(2+r).toFixed(2)} ${y(h)}`)].join("L")}Z`;
+  const top = level(share ?? 0), wet = [...inner.filter(p => p[1] < top),[profile(id).r(top),top]];
+  return `<svg viewBox="0 0 4 3.6" aria-hidden="true">${color ? `<path d="${path(wet)}" fill="${color}" stroke="none"/>` : ""}<path d="${path(out)}"/></svg>`;
+}
+const button = (group,value,label) => { const b = node("button"); b.type = "button"; b.dataset.value = value; b.title = label; b.setAttribute("aria-label",label); group.append(b); return b; };
+classics.forEach((c,i) => { const b = button($(".picker"),c.name,c.name); b.innerHTML = icon(c.glass,.78,c.tone[0]); b.onclick = () => choose(i); });
+{ const b = button($(".picker"),"new","Create your own"); b.className = "plus"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>'; b.onclick = () => { view = "custom"; document.body.dataset.view = view; serve({items:{},glass:"rocks"}); }; }
 for (const [group,entries] of Object.entries(shelf)) {
-  const section = document.createElement("section"), title = document.createElement("h2"), row = document.createElement("div");
-  title.textContent = group;
-  section.append(title,row);
-  $(".shelf").append(section);
-  for (const [id,{name,color}] of Object.entries(entries)) {
-    const b = button(row,id,name), dot = document.createElement("i");
-    dot.className = "dot";
-    dot.style.setProperty("--dot",color);
-    b.append(dot,name);
-    b.onclick = () => toggle(id);
-  }
+  const section = node("section"), row = node("div"); section.append(node("h2",group),row); $(".shelf").append(section);
+  for (const [id,{name,color}] of Object.entries(entries)) { const b = button(row,id,name), dot = node("i","","dot"); dot.style.setProperty("--dot",color); b.append(dot,name); b.onclick = () => toggle(id); }
 }
-for (const [id,g] of Object.entries(glasses)) {
-  const b = button($(".glasses"),id,g.name[0].toUpperCase()+g.name.slice(1)), side = outline(id), y = v => (3.4-v).toFixed(2);
-  const path = "M"+[...side.map(([r,h]) => `${(2-r).toFixed(2)} ${y(h)}`).reverse(),...side.map(([r,h]) => `${(2+r).toFixed(2)} ${y(h)}`)].join("L")+"Z";
-  b.title = b.getAttribute("aria-label");
-  b.innerHTML = `<svg viewBox="0 0 4 3.6" aria-hidden="true"><path d="${path}"/></svg>`;
-  b.onclick = () => { if (id !== glass) { glass = id; render(1); } };
-}
-for (const row of [$(".menu"),$(".shelf")]) row.addEventListener("wheel",e => {
-  if (row.scrollWidth > row.clientWidth && abs(e.deltaY) > abs(e.deltaX)) { e.preventDefault(); row.scrollLeft += e.deltaY; }
-},{passive:false});
-$("#customize").onclick = () => customize(!document.body.classList.contains("custom"));
-function surprise() { wear(nextLook()); serve(invent()); }
-$("#mix").onclick = surprise;
+for (const [id,g] of Object.entries(glasses)) { const b = button($(".glasses"),id,g.name[0].toUpperCase()+g.name.slice(1)); b.innerHTML = icon(id); b.onclick = () => { if (id !== glass) { glass = id; render(1); } }; }
+const setLook = i => { look = i; all(".looks button").forEach((b,n) => b.setAttribute("aria-pressed",n === i)); };
+all(".looks button").forEach((b,i) => b.onclick = () => { setLook(i); render(); });
+$("#ice").onclick = () => bar?.add("ice");
 $("#unit").onclick = () => { unit = unit === "ml" ? "oz" : "ml"; render(); };
-// An embedded preview cannot see its real address.
-$("#copy").hidden = self !== top;
-$("#copy").onclick = async e => {
-  const b = e.currentTarget, label = b.querySelector("span");
-  try { await navigator.clipboard.writeText(location.href); label.textContent = "Copied"; }
-  catch { label.textContent = "Copy failed"; }
-  b.classList.add("said");
-  clearTimeout(b.timer);
-  b.timer = setTimeout(() => { label.textContent = "Copy link"; b.classList.remove("said"); },1600);
-};
+const size = n => { batch = {glasses:min(50,max(1,n))}; render(); };
+$("#less").onclick = () => size(round(times())-1); $("#more").onclick = () => size(round(times())+1);
+all("[data-litres]").forEach(b => b.onclick = () => { batch = batch.litres === +b.dataset.litres ? {glasses:1} : {litres:+b.dataset.litres}; render(); });
+for (const row of [$(".picker"),$(".shelf")]) row.addEventListener("wheel",e => { if (row.scrollWidth > row.clientWidth && abs(e.deltaY) > abs(e.deltaX)) { e.preventDefault(); row.scrollLeft += e.deltaY; } },{passive:false});
 addEventListener("keydown",e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const custom = document.body.classList.contains("custom");
-  if (e.key.toLowerCase() === "s" && !e.repeat) { if (!custom) customize(true); surprise(); }
-  else if (e.key === "Escape" && custom) customize(false);
-  else if (!custom && /^Arrow(Left|Right|Up|Down)$/.test(e.key)) {
-    e.preventDefault();
-    const back = e.key === "ArrowLeft" || e.key === "ArrowUp", at = place();
-    choose(at < 0 ? 0 : at+(back ? -1 : 1));
-  }
+  if (e.key === "Escape" && view !== "story") show("story");
+  else if (e.key === " " && document.activeElement === canvas) { e.preventDefault(); const b = $(".stage").getBoundingClientRect(); bar?.poke(b.left+b.width/2,b.top+b.height*.4); }
+  else if (/^Arrow(Left|Right)$/.test(e.key)) { const way = e.key === "ArrowLeft" ? -1 : 1; if (view === "story") choose(place0() < 0 ? 0 : place0()+way); else if (view === "make" && at+way >= 0 && at+way < stepsNow().length) goTo(at+way); }
 });
 
-// ---- Turning the glass ----
+// ---- Spinning, tilting and poking ----
 let drag = null;
 canvas.addEventListener("pointerdown",e => {
   if (!e.isPrimary || e.button !== 0) return;
   canvas.setPointerCapture(e.pointerId);
-  drag = {id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,v:0};
+  drag = {id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,x0:e.clientX,y0:e.clientY,t0:e.timeStamp,v:0,far:0};
   bar?.hold(true);
 });
 canvas.addEventListener("pointermove",e => {
   if (drag?.id !== e.pointerId) return;
-  const dx = (e.clientX-drag.x)*.0085, dt = max(1,e.timeStamp-drag.time)/1000;
-  bar?.turn(dx,(e.clientY-drag.y)*.005);
-  drag.v += (dx/dt-drag.v)*(1-Math.exp(-dt/.04));
-  Object.assign(drag,{x:e.clientX,y:e.clientY,time:e.timeStamp});
+  const dx = (e.clientX-drag.x)*.011, dt = max(1,e.timeStamp-drag.t)/1000;
+  drag.v += (dx/dt-drag.v)*(1-Math.exp(-dt/.045)); drag.far = max(drag.far,Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0));
+  bar?.drag(dx,(e.clientY-drag.y)*.006,drag.v,e.clientX-drag.x0);
+  Object.assign(drag,{x:e.clientX,y:e.clientY,t:e.timeStamp});
 });
-for (const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type,e => {
+for (const type of ["pointerup","pointercancel"]) canvas.addEventListener(type,e => {
   if (drag?.id !== e.pointerId) return;
   bar?.hold(false);
-  if (e.timeStamp-drag.time < 90) bar?.flick(drag.v);
+  if (type === "pointerup" && drag.far < 8 && e.timeStamp-drag.t0 < 350) bar?.poke(e.clientX,e.clientY);
+  else bar?.release(e.timeStamp-drag.t < 90 ? drag.v : 0);
   drag = null;
 });
-function place3d() { bar?.setView(innerWidth,innerHeight,$(".stage").getBoundingClientRect(),min(1.75,devicePixelRatio)); }
+function place() {
+  const b = $(".stage").getBoundingClientRect();
+  root.style.setProperty("--x",`${b.left+b.width/2}px`); root.style.setProperty("--y",`${b.top+b.height/2}px`);
+  bar?.setView(innerWidth,innerHeight,b,min(3,devicePixelRatio));
+}
 
-// ---- Start: a shared link wins, then the last drink, then a Manhattan ----
+// ---- Start: a shared link wins, then the last drink, then a Negroni ----
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
 if (saved?.unit === "oz") unit = "oz";
+setLook([0,1,2].includes(saved?.look) ? saved.look : 0);
 const kept = saved && Object.hasOwn(glasses,saved.glass) ? {items:clean(saved.items),glass:saved.glass} : null;
-wear(classics[0].look);
-bar?.setStill(reduced.matches);
-reduced.addEventListener("change",() => bar?.setStill(reduced.matches));
-serve(fromHash() ?? (kept && Object.keys(kept.items).length ? kept : {items:classics[0].mix,glass:classics[0].glass}));
-follow();
-place3d();
-addEventListener("hashchange",() => { const next = fromHash(); if (next) serve(next); });
-const sizer = new ResizeObserver(place3d);
-sizer.observe($(".stage"));
-addEventListener("resize",place3d);
-requestAnimationFrame(() => root.classList.add("ready"));
+bar?.setStill(still.matches);
+still.addEventListener("change",() => bar?.setStill(still.matches));
+serve(fromHash() ?? (kept && Object.keys(kept.items).length ? kept : {items:home.mix,glass:home.glass}));
+centre();
+addEventListener("hashchange",() => { const next = fromHash(); if (next) { serve(next); centre(); } });
+new ResizeObserver(place).observe($(".stage"));
+addEventListener("resize",fit);
+if (["localhost","127.0.0.1"].includes(location.hostname)) window.bar = bar; // For checks on this computer.
 </script>
 </body>
 </html>

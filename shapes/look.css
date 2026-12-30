@@ -1,4 +1,4 @@
-/* Theme colours and background textures shared by SHAPES and MIX & MATCH. */
+/* Theme colours and background textures for SHAPES. */
 /* Registered colours can be transitioned, so a theme change fades the page and particles together. */
 @property --ground { syntax:"<color>"; inherits:true; initial-value:#1a1a1a; }
 @property --ink { syntax:"<color>"; inherits:true; initial-value:#dedede; }
