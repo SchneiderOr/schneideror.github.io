@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shapes</title>
+<meta name="claude:search" content="Shapes is a one-page generative art toy. Shuffle or pick from 25 particle sculptures, 24 colour themes and 4 background patterns, then drag to spin the result. A large glowing sculpture fills the screen above a strip of shape thumbnails and theme dots. Also: particle generator, 3D parametric surfaces, wallpaper maker.">
+<meta name="description" content="Particle sculptures you can shuffle, recolour and spin.">
+<link rel="canonical" href="https://schneideror.com/shapes/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://schneideror.com/shapes/">
+<meta property="og:title" content="Shapes">
+<meta property="og:description" content="Particle sculptures you can shuffle, recolour and spin.">
+<meta property="og:image" content="https://schneideror.com/shapes/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23e0637c' stroke-width='3'%3E%3Cellipse cx='16' cy='16' rx='13' ry='6'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='6' transform='rotate(60 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='6' transform='rotate(120 16 16)'/%3E%3C/svg%3E">
+<style>
+/* Registered colours can be transitioned, so a theme change fades the page and particles together. */
+@property --ground { syntax:"<color>"; inherits:true; initial-value:#1a1a1a; }
+@property --ink { syntax:"<color>"; inherits:true; initial-value:#dedede; }
+@property --soft { syntax:"<color>"; inherits:true; initial-value:#b0b0b0; }
+@property --glint { syntax:"<color>"; inherits:true; initial-value:#fd8ea1; }
+@property --rose { syntax:"<color>"; inherits:true; initial-value:#fd8ea1; }
+
+[data-theme="light"] {
+  color-scheme:light;
+  --base:#ffffff; --text:#242424; --accent:#b11f4b;
+  --success:#16a34a; --danger:#dc2626; --warning:#f59e0b; --link:#0078d4;
+}
+[data-theme="dark"] {
+  color-scheme:dark;
+  --base:#1a1a1a; --text:#dedede; --accent:#fd8ea1;
+  --success:#4ade80; --danger:#f87171; --warning:#fbbf24; --link:#4da6ff;
+}
+[data-theme] {
+  --ground:color-mix(in srgb,var(--tint,var(--accent)) var(--weight,16%),var(--base));
+  --ink:var(--text);
+  --soft:color-mix(in srgb,var(--text) 83%,var(--ground));
+  --glint:color-mix(in srgb,var(--tint,var(--accent)) 74%,var(--text));
+  --rose:var(--accent);
+}
+html.ready { transition:--ground 1.05s ease-in-out, --ink 1.05s ease-in-out, --soft 1.05s ease-in-out, --glint 1.05s ease-in-out, --rose 1.05s ease-in-out; }
+
+* { box-sizing:border-box; min-width:0; }
+html, body { height:100%; }
+body {
+  margin:0; overflow:hidden; background:var(--ground); color:var(--ink);
+  font:1rem/1.5 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+h1, p { margin:0; }
+a { color:inherit; text-decoration:none; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+:focus-visible { outline:2px solid var(--glint); outline-offset:2px; }
+svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+[hidden] { display:none !important; }
+
+.texture, .texture i, #art { position:fixed; inset:0; }
+.texture i { opacity:0; transition:opacity 1.05s ease-in-out; }
+.texture i.on { opacity:1; }
+[data-weave="dots"] { background:radial-gradient(color-mix(in srgb,var(--glint) 35%,transparent) .75px,transparent 1px) 0 0/18px 18px; }
+[data-weave="lines"] { background:linear-gradient(135deg,transparent 47%,var(--hair) 48% 52%,transparent 53%) 0 0/14px 14px; }
+[data-weave="grid"] { background:linear-gradient(var(--hair) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,var(--hair) 1px,transparent 1px) 0 0/32px 32px; }
+[data-weave="weave"] { background:linear-gradient(45deg,transparent 48%,var(--hair) 49% 51%,transparent 52%) 0 0/24px 24px,linear-gradient(-45deg,transparent 48%,var(--hair) 49% 51%,transparent 52%) 0 0/24px 24px; }
+[data-weave] { --hair:color-mix(in srgb,var(--glint) 11%,transparent); }
+#art { width:100%; height:100%; display:block; cursor:grab; touch-action:pinch-zoom; }
+#art:active { cursor:grabbing; }
+#art:focus-visible { outline:none; }
+
+/* The canvas lies underneath, so only real controls catch the pointer. */
+main {
+  position:relative; height:100%; height:100dvh; pointer-events:none;
+  display:grid; grid-template:auto minmax(0,1fr) auto auto / minmax(0,1fr);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+main :is(a,button,.strip,.themes) { pointer-events:auto; }
+header, .caption, .looks { padding-inline:clamp(16px,3vw,40px); }
+header { grid-area:1/1; display:flex; align-items:center; justify-content:space-between; padding-block:12px; }
+.brand { font-weight:700; font-size:1.15rem; letter-spacing:-.03em; }
+.links { display:flex; align-items:center; gap:4px; }
+.links > * { display:flex; align-items:center; gap:8px; min-width:44px; min-height:44px; padding-inline:12px; border-radius:10px; font-size:.9rem; color:var(--soft); }
+.links > :hover { color:var(--ink); background:color-mix(in srgb,var(--glint) 14%,transparent); }
+.stage { grid-area:1/1/4/2; }
+.caption { grid-area:3/1; display:flex; align-items:flex-end; justify-content:space-between; gap:16px; padding-bottom:20px; }
+h1 { width:min-content; font-size:clamp(3.2rem,8.4vw,7.4rem); line-height:.88; letter-spacing:-.06em; font-weight:800; }
+.look { margin-top:14px; color:var(--soft); font-size:.95rem; }
+.make { display:flex; gap:8px; flex:none; }
+.make button { display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding-inline:18px; border-radius:12px; font-weight:650; }
+#shuffle { background:var(--ink); color:var(--ground); }
+#shuffle:hover { background:color-mix(in srgb,var(--ink) 88%,var(--glint)); }
+#shuffle:active svg { transform:rotate(-12deg) scale(.92); }
+#twist { background:color-mix(in srgb,var(--glint) 14%,var(--ground)); }
+#twist[aria-pressed="true"] { background:var(--glint); color:var(--ground); }
+kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px solid currentColor; border-radius:4px; opacity:.75; }
+
+.dock { grid-area:4/1; padding-bottom:10px; background:linear-gradient(transparent,color-mix(in srgb,var(--ground) 82%,transparent) 24%); }
+.strip, .themes { display:flex; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; }
+.strip::-webkit-scrollbar, .themes::-webkit-scrollbar { display:none; }
+.strip { padding:4px clamp(10px,2.6vw,34px); gap:2px; mask:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent); -webkit-mask:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent); }
+.strip button { flex:none; width:68px; height:68px; border-radius:14px; opacity:.55; transition:opacity .2s,background-color .2s; }
+.strip button:hover, .strip button:focus-visible { opacity:1; }
+.strip button:focus-visible, .themes button:focus-visible { outline-offset:-3px; }
+.strip button[aria-pressed="true"] { opacity:1; background:color-mix(in srgb,var(--glint) 20%,transparent); }
+.strip i { display:block; width:56px; height:56px; margin:6px; background:var(--glint); mask:var(--thumb) center/contain no-repeat; -webkit-mask:var(--thumb) center/contain no-repeat; }
+.looks { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:4px; }
+.themes { margin-left:-8px; }
+.themes button { flex:none; width:36px; height:44px; display:grid; place-items:center; }
+/* Each dot carries its own theme, so these colours are that theme's rather than the page's. */
+.themes i { grid-area:1/1; width:22px; height:22px; border-radius:50%; background:linear-gradient(135deg,var(--ground) 50%,var(--glint) 50%); transition:transform .2s; }
+.themes button:hover i { transform:scale(1.15); }
+.themes button::before { content:""; grid-area:1/1; width:24px; height:24px; border-radius:50%; background:color-mix(in srgb,var(--glint) 55%,transparent); }
+.themes button[aria-pressed="true"]::before { width:32px; height:32px; background:none; border:2px solid var(--ink); }
+.patterns { display:flex; flex:none; }
+.patterns button { width:40px; height:44px; display:grid; place-items:center; }
+.patterns i { width:28px; height:28px; border-radius:8px; border:1px solid color-mix(in srgb,var(--glint) 45%,transparent); --hair:var(--glint); }
+.patterns i[data-weave="dots"] { background-image:radial-gradient(var(--glint) 1px,transparent 1.5px); background-size:7px 7px; }
+.patterns i[data-weave="lines"] { background-size:7px 7px; }
+.patterns i[data-weave="grid"] { background-size:9px 9px; }
+.patterns i[data-weave="weave"] { background-size:9px 9px; }
+.patterns button[aria-pressed="true"] i { outline:2px solid var(--ink); outline-offset:2px; }
+
+@media (max-width:760px) {
+  .stage { grid-area:2/1; }
+  .caption { padding-bottom:10px; gap:10px; }
+  h1 { width:auto; font-size:clamp(2rem,9.5vw,3.6rem); line-height:.95; }
+  .look { margin-top:6px; font-size:.875rem; }
+  .links :not(.said) > span, #twist span { display:none; }
+  .make button { padding-inline:15px; }
+  .looks { gap:8px; }
+  .themes { mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent); -webkit-mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent); padding-right:20px; }
+  .patterns button { width:34px; }
+  .patterns i { width:24px; height:24px; border-radius:7px; }
+}
+@media (max-height:520px) and (orientation:landscape) {
+  main { grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) minmax(0,1fr); }
+  header { grid-area:1/1/2/3; padding-block:4px; }
+  .stage { grid-area:1/1/4/2; }
+  .caption { grid-area:2/2; align-items:center; }
+  .dock { grid-area:3/2; background:none; }
+  h1 { font-size:2rem; }
+  .strip button { width:56px; height:56px; } .strip i { width:46px; height:46px; margin:5px; }
+}
+@media (hover:none) { kbd { display:none; } }
+@media (prefers-reduced-motion:reduce) { html.ready, .texture i, .strip button, .themes i { transition:none; } }
+</style>
+</head>
+<body>
+<div class="texture" aria-hidden="true"></div>
+<canvas id="art" tabindex="0" role="img" aria-label="Particle sculpture. Drag, or use the arrow keys, to rotate."></canvas>
+<main>
+  <header>
+    <span class="brand">Shapes</span>
+    <div class="links">
+      <button id="copy" type="button" aria-label="Copy link to this look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 6m2 4a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7L12 18"/></svg><span>Copy link</span></button>
+      <button id="save" type="button" aria-label="Save as image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-4 5 5 5-5M5 20h14"/></svg><span>Save image</span></button>
+    </div>
+  </header>
+  <div class="stage"></div>
+  <div class="caption">
+    <div aria-live="polite"><h1></h1><p class="look"></p></div>
+    <div class="make">
+      <button id="twist" type="button" aria-pressed="false" aria-label="Twist" title="Twist (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3c0 9 10 9 10 18M17 3c0 9-10 9-10 18M8.500 7h7m-7 10h7"/></svg><span>Twist</span><kbd aria-hidden="true">T</kbd></button>
+      <button id="shuffle" type="button" title="Shuffle (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c5 0 7 10 12 10h3m-3-3 3 3-3 3M3 17h3c2 0 3.500-1.500 5-3.500M14 9c1-1.200 2.300-2 4-2h3m-3-3 3 3-3 3"/></svg>Shuffle<kbd aria-hidden="true">S</kbd></button>
+    </div>
+  </div>
+  <div class="dock">
+    <div class="strip" role="group" aria-label="Shape"></div>
+    <div class="looks">
+      <div class="themes" role="group" aria-label="Theme"></div>
+      <div class="patterns" role="group" aria-label="Pattern"></div>
+    </div>
+  </div>
+</main>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const {PI,sin,cos,hypot,min,max,abs,random} = Math;
+  const root = document.documentElement;
+  const canvas = $("#art"), ctx = canvas.getContext("2d");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const storageKey = "or-schneider.shapes.v1";
+
+  // ---- Looks ----
+  const patterns = ["dots","lines","grid","weave"];
+  const finishes = [
+    ["Bloom","Blush","accent","accent",16],
+    ["Ember","Paprika","danger","danger",21],
+    ["Amber","Marigold","warning","warning",17],
+    ["Orchard","Pistachio","success","warning",20],
+    ["Pine","Meadow","success","success",16],
+    ["Midnight","Porcelain","link","text",22],
+    ["Aubergine","Iris","accent","link",22],
+    ["Copper","Apricot","warning","danger",23],
+    ["Graphite","Ink","text","text",10],
+    ["Rosewood","Sorbet","accent","warning",24],
+    ["Cinder","Parchment","text","warning",13],
+    ["Mulberry","Petal","danger","accent",25]
+  ].flatMap(([dark,day,a,b,weight]) => [dark,day].map((name,j) => ({
+    name, theme:j ? "light" : "dark", weight,
+    tint:`color-mix(in srgb,var(--${a}) 66%,var(--${b}))`
+  }))).sort((a,b) => (a.theme === "light")-(b.theme === "light"));
+  function wear(element,name) {
+    const finish = finishes.find(f => f.name === name);
+    element.dataset.theme = finish.theme;
+    element.style.setProperty("--tint",finish.tint);
+    element.style.setProperty("--weight",`${finish.weight}%`);
+  }
+
+  // ---- Shapes: each maps a ring angle t and a strand angle v to a point ----
+  const polar = (r,t,z) => [r*cos(t),r*sin(t),z];
+  const knot = (loops,lobes) => (t,v) => {
+    const u = lobes*t;
+    return polar(2+.76*cos(u)+.44*cos(v),loops*t,1.23*sin(u)+.44*sin(v));
+  };
+  const flower = petals => (t,v) => {
+    const r = .22+.78*(v+PI)/(2*PI);
+    const wave = cos(petals*t+1.7*r);
+    return polar(r*(2.3+.68*wave),t,1.6*r*r+.68*r*wave);
+  };
+  const pieces = {
+    "Trefoil":(t,v) => {
+      const a = Math.atan2(-sin(t)+4*sin(2*t),cos(t)+4*cos(2*t)), w = .6;
+      return [sin(t)+2*sin(2*t)-w*cos(v)*sin(a),cos(t)-2*cos(2*t)+w*cos(v)*cos(a),-sin(3*t)+w*sin(v)];
+    },
+    "Silk orbit":knot(2,3), "Fivefold":knot(2,5), "Spindle":knot(3,4),
+    "Solar flare":knot(3,7), "Tidal bloom":knot(1,6),
+    "Anemone":flower(5), "Lotus":flower(8), "Dahlia":flower(13),
+    "Möbius":(t,v)=>polar(2+.45*v*cos(t/2),t,.45*v*sin(t/2)),
+    "Ripple":(t,v)=>polar(2+.85*cos(v),t,.75*sin(v)+.75*cos(6*t)),
+    "Helix":(t,v)=>[1.2*cos(3*t)+.42*cos(v),t-PI,1.2*sin(3*t)+.42*sin(v)],
+    "Infinity":(t,v)=>[2.7*cos(t),1.46*sin(2*t)+.52*cos(v),sin(t)+.52*sin(v)],
+    "Lantern":(t,v)=>polar((2.2+.3*cos(12*t))*cos(v/2),t,2.6*sin(v/2)),
+    "Nautilus":(t,v)=>polar((.48+.72*cos(v))*(t+.3),2.4*t,.68*(t+.3)*sin(v)),
+    "Pulse":(t,v)=>[16*sin(t)**3,-13*cos(t)+5*cos(2*t)+2*cos(3*t)+cos(4*t),2*v*cos(t/2)],
+    "Saddle":(t,v)=>[t-PI,v,1.1*sin(t*2)+1.2*sin(v*2)],
+    "Fountain":(t,v)=>polar(.5+.23*v*v,t,v+.25*sin(7*t)),
+    "Pinwheel":(t,v)=>polar(2+.85*cos(4*t+v),t+v*.34,1.5*sin(v)),
+    "Supernova":(t,v)=>polar((2.2+.7*sin(8*t)*cos(3*v))*cos(v/2),t,2*sin(v/2)),
+    "Vortex":(t,v)=>polar(1.9+.92*sin(3*t+v),t,1.3*cos(3*t+v)+.45*sin(5*t)),
+    "Saturn":(t,v)=>abs(v)<2 ? polar(1.55*cos(v*.8),t,1.55*sin(v*.8)) : polar(abs(v),t,.4*sin(t)),
+    "Crown":(t,v)=>polar(2+.15*v,t,.42*v*(1+.55*cos(6*t))+.5*cos(6*t)),
+    "Echo":(t,v)=>polar(2+.44*cos(v),3*t,1.5*cos(t)+.38*sin(v)),
+    "Hourglass":(t,v)=>polar(.32+.74*abs(v),t+.2*v,v)
+  };
+  const names = Object.keys(pieces);
+  const RINGS = 252, STRANDS = 38, COUNT = RINGS*STRANDS;
+  function sampleSurface(surface) {
+    const points = new Float32Array(COUNT*3);
+    let radius = 0;
+    for (let i=0,n=0;i<RINGS;i++) for (let j=0;j<STRANDS;j++) {
+      const p = surface(i/RINGS*2*PI,j/STRANDS*2*PI-PI);
+      radius = max(radius,hypot(...p));
+      for (const value of p) points[n++] = value;
+    }
+    // Fit the full rotation envelope, even for asymmetric shapes.
+    return points.map(value => value*3.55/radius);
+  }
+
+  // ---- Drawing ----
+  let points, morph = null, fadingUntil = 0;
+  let colors = {rose:"#fd8ea1",ink:"#dedede",glint:"#fd8ea1",ground:"#1a1a1a"};
+  let time = 0, yaw = 0, pitch = 0, target = 0, mix = 0;
+  const view = {x:0,y:0,s:1};
+  const shown = new Float32Array(COUNT*3);
+  function readColors() {
+    const style = getComputedStyle(root);
+    for (const key in colors) colors[key] = style.getPropertyValue(`--${key}`);
+  }
+  // Rotate, twist and morph the grid, then paint it. `shown` keeps the pose for the next morph.
+  function paint(ctx,cx,cy,s) {
+    const blend = mix*mix*(3-2*mix);
+    const a = yaw+.27, b = pitch+.15*blend, roll = -.21*blend;
+    const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b), cr = cos(roll), sr = sin(roll);
+    const progress = morph ? min(1,(performance.now()-morph.start)/morph.duration) : 1;
+    if (progress >= 1) morph = null;
+    for (let i=0,n=0;i<RINGS;i++) {
+      const t = i/RINGS*2*PI;
+      const glow = (.5+.5*cos(t*3-time*2))**12;
+      const breath = 1+.035*sin(3*t+time);
+      const u = min(1,max(0,(progress-.06*(1-cos(t)))/.88)), travel = u*u*(3-2*u);
+      for (let j=0;j<STRANDS;j++,n+=3) {
+        const v = j*2*PI/STRANDS, phase = v+2*t+time*.36;
+        const twist = blend*(points[n+1]*.53+.24*sin(3*t+v));
+        const flute = blend*.08*(1-cos(4*t-v)), scale = breath*(1-flute);
+        const ct = cos(twist), st = sin(twist);
+        const dx = scale*(points[n]*ct-points[n+2]*st);
+        const dy = scale*points[n+1]+flute*sin(3*t+v);
+        const dz = scale*(points[n+2]*ct+points[n]*st);
+        const kz = dx*sa+dz*ca, px = dx*ca-dz*sa, py = dy*cb-kz*sb;
+        let x = px*cr-py*sr, y = px*sr+py*cr, depth = (kz*cb+dy*sb)/3.6;
+        if (morph) {
+          x = morph.from[n]*(1-travel)+x*travel;
+          y = morph.from[n+1]*(1-travel)+y*travel;
+          depth = morph.from[n+2]*(1-travel)+depth*travel;
+        }
+        shown[n] = x; shown[n+1] = y; shown[n+2] = depth;
+        const size = max(.6,1.85+.9*depth+.65*glow)*s;
+        ctx.globalAlpha = min(1,max(.08,.54+.32*depth+.22*glow));
+        ctx.fillStyle = glow>.76 && sin(phase)>.15 ? colors.ink : sin(phase)>.05 ? colors.glint : colors.rose;
+        ctx.fillRect(cx+72*x*s-size/2,cy+72*y*s-size/2,size,size);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function halo(ctx,cx,cy,r) {
+    const glow = ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+    for (const [stop,weight] of [[0,20],[.45,10],[1,0]]) {
+      glow.addColorStop(stop,`color-mix(in srgb,${colors.glint} ${weight}%,transparent)`);
+    }
+    ctx.fillStyle = glow;
+    ctx.fillRect(cx-r,cy-r,2*r,2*r);
+  }
+  function draw() {
+    if (fadingUntil) {
+      readColors();
+      if (performance.now() > fadingUntil) {
+        fadingUntil = 0;
+        $("meta[name=theme-color]").content = getComputedStyle(document.body).backgroundColor;
+      }
+    }
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    halo(ctx,view.x,view.y,view.s*430);
+    paint(ctx,view.x,view.y,view.s);
+  }
+  function resize() {
+    const ratio = min(2,devicePixelRatio);
+    const stage = $(".stage").getBoundingClientRect();
+    canvas.width = Math.round(innerWidth*ratio);
+    canvas.height = Math.round(innerHeight*ratio);
+    view.x = (stage.left+stage.width/2)*ratio;
+    view.y = (stage.top+stage.height/2+(stage.top < 20 ? 14 : 0))*ratio;
+    view.s = max(80,min(stage.width,stage.height*1.02))/540*ratio;
+    draw();
+  }
+
+  // ---- Motion ----
+  let frame = 0, last = 0, drag = null, hover = null, drift = null;
+  let spinYaw = 0, spinPitch = 0, coast = .4;
+  const keys = new Set();
+  const directions = {ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+  let keyYaw = 0, keyPitch = 0;
+  function driftWhileIdle(dt) {
+    if (!drift || drift.elapsed >= drift.duration) {
+      const angle = random()*2*PI, speed = .08+random()*.1;
+      drift = {elapsed:0,duration:2.5+random()*2.5,yaw:cos(angle)*speed,pitch:sin(angle)*speed};
+    }
+    drift.elapsed += dt;
+    const step = dt*sin(PI*min(1,drift.elapsed/drift.duration))**2;
+    yaw += drift.yaw*step;
+    pitch += drift.pitch*step;
+  }
+  function tick(now) {
+    frame = requestAnimationFrame(tick);
+    if (!last) last = now;
+    const spinning = spinYaw !== 0 || spinPitch !== 0;
+    const busy = morph || fadingUntil || spinning || keys.size || mix !== target;
+    // Idle drift needs only half the frames.
+    if (!busy && now-last < 30) return;
+    const dt = max(0,min(.06,(now-last)/1000));
+    last = now;
+    if (!drag) {
+      time += dt*.45;
+      if (keys.size) {
+        let x = 0, y = 0;
+        for (const key of keys) { x += directions[key][0]; y += directions[key][1]; }
+        const speed = 3.6/max(1,hypot(x,y)), ease = 1-Math.exp(-dt*14);
+        keyYaw += (x*speed-keyYaw)*ease;
+        keyPitch += (y*speed-keyPitch)*ease;
+        yaw += keyYaw*dt;
+        pitch += keyPitch*dt;
+      } else if (spinning) {
+        const decay = Math.exp(-dt/coast), travel = (1-decay)*coast;
+        yaw += spinYaw*travel;
+        pitch += spinPitch*travel;
+        spinYaw *= decay;
+        spinPitch *= decay;
+        if (hypot(spinYaw,spinPitch) < .02) spinYaw = spinPitch = 0;
+      } else if (!morph) driftWhileIdle(dt);
+    }
+    mix += Math.sign(target-mix)*min(abs(target-mix),dt*1.4);
+    draw();
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    last = 0;
+    if (reduced.matches) {
+      mix = target;
+      morph = null;
+      stop();
+      draw();
+    } else frame = requestAnimationFrame(tick);
+  }
+  function setSpin(x,y,limit,seconds) {
+    const scale = limit/max(limit,hypot(x,y));
+    spinYaw = x*scale;
+    spinPitch = y*scale;
+    coast = seconds;
+  }
+  function stop() {
+    keys.clear();
+    keyYaw = keyPitch = spinYaw = spinPitch = 0;
+    drag = hover = drift = null;
+  }
+  function track(point,e) {
+    const reach = 540*view.s/min(2,devicePixelRatio);
+    const dx = (point.x-e.clientX)/reach, dy = (point.y-e.clientY)/reach;
+    const dt = max(1,e.timeStamp-point.time)/1000, weight = 1-Math.exp(-dt/.032);
+    point.vx += (dx*2*PI/dt-point.vx)*weight;
+    point.vy += (dy*2*PI/dt-point.vy)*weight;
+    point.x = e.clientX; point.y = e.clientY; point.time = e.timeStamp;
+    return [dx,dy];
+  }
+  canvas.addEventListener("pointerdown",e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    stop();
+    canvas.setPointerCapture(e.pointerId);
+    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,vx:0,vy:0};
+  });
+  canvas.addEventListener("pointermove",e => {
+    if (drag) {
+      if (drag.id !== e.pointerId) return;
+      const [dx,dy] = track(drag,e);
+      yaw += dx*2*PI;
+      pitch += dy*2*PI;
+      draw();
+    } else if (e.pointerType === "mouse" && !keys.size && !reduced.matches && !e.buttons) {
+      // Passing the mouse over the sculpture nudges it along.
+      if (!hover) { hover = {x:e.clientX,y:e.clientY,time:e.timeStamp,vx:0,vy:0}; return; }
+      const [dx,dy] = track(hover,e);
+      const x = spinYaw+dx*4, y = spinPitch+dy*3.2, speed = hypot(spinYaw,spinPitch);
+      const seconds = .4+.7*min(1,hypot(x,y)/6)**2;
+      setSpin(x,y,max(7,speed),speed ? max(seconds,coast) : seconds);
+    }
+  });
+  canvas.addEventListener("pointerleave",() => { hover = null; });
+  for (const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type,e => {
+    if (drag?.id !== e.pointerId) return;
+    const speed = hypot(drag.vx,drag.vy);
+    if (type === "pointerup" && !reduced.matches && e.timeStamp-drag.time < 90 && speed > .45) {
+      setSpin(drag.vx,drag.vy,14,.5+1.25*speed/(speed+9));
+    }
+    drag = null;
+    remember();
+  });
+  addEventListener("keydown",e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (key === "s" && !e.repeat) shuffle();
+    else if (key === "t" && !e.repeat) $("#twist").click();
+    else if (Object.hasOwn(directions,e.key)) {
+      e.preventDefault();
+      if (drag) return;
+      const [x,y] = directions[e.key];
+      if (reduced.matches) { yaw += x*.12; pitch += y*.12; draw(); return; }
+      if (!keys.size) { keyYaw = spinYaw; keyPitch = spinPitch; }
+      spinYaw = spinPitch = 0;
+      keys.add(e.key);
+    }
+  });
+  addEventListener("keyup",e => {
+    if (!keys.delete(e.key) || keys.size) return;
+    setSpin(keyYaw,keyPitch,4.6,.5);
+    keyYaw = keyPitch = 0;
+  });
+  addEventListener("blur",stop);
+  reduced.addEventListener("change",sync);
+
+  // ---- Choosing ----
+  const slug = name => name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replaceAll(" ","-");
+  let look = {};
+  function fromHash() {
+    const hash = location.hash.slice(1);
+    for (const finish of finishes) for (const pattern of patterns) {
+      const tail = `-${slug(finish.name)}-${pattern}`;
+      const name = hash.endsWith(tail) && names.find(n => slug(n) === hash.slice(0,-tail.length));
+      if (name) return {name,finish:finish.name,pattern};
+    }
+    return null;
+  }
+  const hashOf = l => `#${slug(l.name)}-${slug(l.finish)}-${l.pattern}`;
+  const known = l => l && names.includes(l.name) && finishes.some(f => f.name === l.finish) && patterns.includes(l.pattern);
+  function remember() {
+    try { localStorage.setItem(storageKey,JSON.stringify({...look,yaw,pitch,target})); } catch {}
+  }
+  function press(group,value) {
+    for (const button of $(group).children) {
+      const on = button.dataset.value === value;
+      button.setAttribute("aria-pressed",on);
+      // Scroll the row itself, never the page.
+      if (on) $(group).scrollTo({
+        left:button.offsetLeft-$(group).offsetLeft-($(group).clientWidth-button.clientWidth)/2,
+        behavior:reduced.matches || !root.classList.contains("ready") ? "auto" : "smooth"
+      });
+    }
+  }
+  function show(next,pose) {
+    const before = look;
+    look = {name:next.name,finish:next.finish,pattern:next.pattern};
+    if (look.name !== before.name || pose) {
+      if (!reduced.matches) morph = {from:shown.slice(),start:performance.now(),duration:1200};
+      points = sampleSurface(pieces[look.name]);
+      if (pose) ({yaw,pitch} = pose);
+      $("h1").textContent = look.name;
+    }
+    wear(root,look.finish);
+    fadingUntil = performance.now()+(reduced.matches ? 0 : 1150);
+    document.querySelectorAll(".texture i").forEach(i => i.classList.toggle("on",i.dataset.weave === look.pattern));
+    $(".look").textContent = `${look.finish}, ${look.pattern}`;
+    press(".strip",look.name);
+    press(".themes",look.finish);
+    press(".patterns",look.pattern);
+    if (reduced.matches) requestAnimationFrame(draw);
+    try { history.replaceState(null,"",hashOf(look)); } catch {}
+    remember();
+  }
+  // Draw from a bag, so every option comes up once before any repeats.
+  function picker(choices,current) {
+    let bag = [];
+    return () => {
+      if (!bag.length) bag = [...choices];
+      const fresh = bag.filter(choice => choice !== current());
+      const pick = fresh[Math.floor(random()*fresh.length)] ?? choices.find(c => c !== current());
+      bag = bag.filter(choice => choice !== pick);
+      return pick;
+    };
+  }
+  const nextName = picker(names,() => look.name);
+  const nextFinish = picker(finishes.map(f => f.name),() => look.finish);
+  const nextPattern = picker(patterns,() => look.pattern);
+  function shuffle() {
+    show({name:nextName(),finish:nextFinish(),pattern:nextPattern()},
+      {yaw:(random()-.5)*.9,pitch:(random()-.5)*1.15});
+  }
+  function setTwist(on) {
+    target = on ? 1 : 0;
+    $("#twist").setAttribute("aria-pressed",on);
+  }
+
+  // ---- Controls ----
+  function thumbnail(name) {
+    const c = document.createElement("canvas"), g = c.getContext("2d"), p = sampleSurface(pieces[name]);
+    c.width = c.height = 112;
+    for (let i=0;i<RINGS;i+=2) for (let j=0;j<STRANDS;j+=2) {
+      const n = (i*STRANDS+j)*3, z = p[n+2]*cos(.27)+p[n]*sin(.27);
+      const x = p[n]*cos(.27)-p[n+2]*sin(.27), y = p[n+1]*cos(.5)-z*sin(.5);
+      g.globalAlpha = .45+.12*(z*cos(.5)+p[n+1]*sin(.5));
+      g.fillRect(56+x*15,56+y*15,1.5,1.5);
+    }
+    return c.toDataURL();
+  }
+  const option = (group,value,label,inner) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.value = value;
+    button.title = label;
+    button.setAttribute("aria-label",label);
+    button.append(inner);
+    $(group).append(button);
+    return button;
+  };
+  for (const name of names) {
+    const i = document.createElement("i");
+    i.style.setProperty("--thumb",`url(${thumbnail(name)})`);
+    option(".strip",name,name,i).onclick = () => { if (name !== look.name) show({...look,name}); };
+  }
+  for (const {name} of finishes) {
+    const i = document.createElement("i");
+    wear(i,name);
+    option(".themes",name,name,i).onclick = () => show({...look,finish:name});
+  }
+  for (const pattern of patterns) {
+    const i = document.createElement("i"), layer = document.createElement("i");
+    i.dataset.weave = layer.dataset.weave = pattern;
+    $(".texture").append(layer);
+    option(".patterns",pattern,pattern[0].toUpperCase()+pattern.slice(1),i).onclick = () => show({...look,pattern});
+  }
+  $("#shuffle").onclick = shuffle;
+  $("#twist").onclick = () => { setTwist(!target); remember(); if (reduced.matches) sync(); };
+  // A mouse wheel only scrolls vertically, so let it move the shape strip sideways.
+  $(".strip").addEventListener("wheel",e => {
+    if (abs(e.deltaY) > abs(e.deltaX)) { e.preventDefault(); $(".strip").scrollLeft += e.deltaY; }
+  },{passive:false});
+
+  // ---- Sharing. An embedded preview can neither download nor see its real address. ----
+  $("#copy").hidden = $("#save").hidden = self !== top;
+  function announce(button,text) {
+    const label = button.querySelector("span"), before = label.dataset.label ??= label.textContent;
+    label.textContent = text;
+    button.classList.add("said");
+    clearTimeout(button.timer);
+    button.timer = setTimeout(() => { label.textContent = before; button.classList.remove("said"); },1600);
+  }
+  $("#copy").onclick = async e => {
+    const button = e.currentTarget;
+    try { await navigator.clipboard.writeText(location.href); announce(button,"Copied"); }
+    catch { announce(button,"Copy failed"); }
+  };
+  function texture(g,size,unit) {
+    const line = (x1,y1,x2,y2) => { g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); };
+    g.fillStyle = g.strokeStyle = colors.glint;
+    g.lineWidth = unit;
+    g.globalAlpha = look.pattern === "dots" ? .35 : .11;
+    if (look.pattern === "dots") {
+      for (let x=9*unit;x<size;x+=18*unit) for (let y=9*unit;y<size;y+=18*unit) {
+        g.beginPath(); g.arc(x,y,.9*unit,0,2*PI); g.fill();
+      }
+    } else if (look.pattern === "grid") {
+      for (let x=0;x<size;x+=32*unit) { line(x,0,x,size); line(0,x,size,x); }
+    } else {
+      const step = (look.pattern === "lines" ? 14 : 24)*unit;
+      for (let x=-size;x<size;x+=step) {
+        line(x+size,0,x,size);
+        if (look.pattern === "weave") line(x,0,x+size,size);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  $("#save").onclick = e => {
+    const button = e.currentTarget, size = 2400, c = document.createElement("canvas"), g = c.getContext("2d");
+    c.width = c.height = size;
+    readColors();
+    g.fillStyle = colors.ground;
+    g.fillRect(0,0,size,size);
+    texture(g,size,3);
+    halo(g,size/2,size/2,size*.62);
+    paint(g,size/2,size/2,size/620);
+    c.toBlob(blob => {
+      if (!blob) return announce(button,"Save failed");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${hashOf(look).slice(1)}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href),10000);
+      announce(button,"Saved");
+    },"image/png");
+  };
+
+  // ---- Start: a shared link wins, then the last look, then a default ----
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+  const linked = fromHash();
+  const kept = !linked && known(saved) ? saved : null;
+  if (kept?.target === 1) { setTwist(true); mix = 1; }
+  // The first shape gathers from a loose cloud of particles.
+  for (let i=0;i<shown.length;i+=3) {
+    const angle = random()*2*PI, r = 2+random()*5;
+    shown[i] = r*cos(angle); shown[i+1] = r*sin(angle); shown[i+2] = random()*2-1.6;
+  }
+  show(linked ?? kept ?? {name:"Tidal bloom",finish:"Aubergine",pattern:"dots"},{
+    yaw:Number.isFinite(kept?.yaw) ? kept.yaw : .25, pitch:Number.isFinite(kept?.pitch) ? kept.pitch : .6
+  });
+  addEventListener("hashchange",() => { const next = fromHash(); if (next) show(next); });
+  addEventListener("pagehide",remember);
+  readColors();
+  resize();
+  const sizer = new ResizeObserver(resize);
+  sizer.observe($(".stage"));
+  addEventListener("resize",resize);
+  requestAnimationFrame(() => root.classList.add("ready"));
+  sync();
+}
+</script>
+</body>
+</html>
