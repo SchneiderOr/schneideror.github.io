@@ -157,5 +157,13 @@ const Bar = (() => {
     steps.push(["Garnish and serve.","","garnish"]);
     return steps;
   }
-  return {shelf,ingredients,glasses,vessels,classics,method};
+  // What people see when a drink is shared: "Let's make a Negroni!" and "30 ml Gin | 30 ml Campari".
+  const invite = name => `Let's make ${classics.some(c => c.name === name) ? (/^[aeiou]/i.test(name) ? "an " : "a ") : ""}${name.replace(/^My drink( \d+)?$/,"my drink")}!`;
+  const one = {leaves:"leaf",dashes:"dash",slices:"slice",cups:"cup"};
+  const pours = mix => Object.entries(mix).map(([id,n]) => {
+    const {name,unit} = ingredients[id], u = n === 1 && one[unit] || unit;
+    return unit === "leaves" || unit === "slices" ? `${n} ${name.toLowerCase()} ${u}` : `${n} ${u} ${name}`;
+  }).join(" | ");
+
+  return {shelf,ingredients,glasses,vessels,classics,method,invite,pours};
 })();

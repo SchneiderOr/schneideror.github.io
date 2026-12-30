@@ -22,12 +22,10 @@
 // Some apps run the page before they make a link preview, so its title and picture follow the drink from the start.
 {
   const plain = {}, tags = document.querySelectorAll('meta[property^="og:"], meta[name=description]'), key = t => (t.getAttribute("property") ?? t.name).replace("og:","");
-  const one = {leaves:"leaf",dashes:"dash",slices:"slice",cups:"cup"};
   for (const t of tags) plain[key(t)] = t.content;
   Bar.preview = c => {
     const url = c && `https://schneideror.com/drink/${c.name.toLowerCase().replace(/[^a-z]+/g,"-")}/`;
-    const text = c && `${c.taste} ${Object.entries(c.mix).map(([id,n]) => { const {name,unit} = Bar.ingredients[id]; return `${name} ${n} ${n === 1 && one[unit] || unit}`; }).join(", ")}.`;
-    const now = c ? {...plain,url,title:c.name,description:text,image:`${url}preview.jpg`} : plain;
+    const now = c ? {...plain,url,title:Bar.invite(c.name),description:Bar.pours(c.mix),image:`${url}preview.jpg`} : plain;
     for (const t of tags) t.content = now[key(t)];
     document.title = c ? `${c.name} | Let's have a drink` : "Let's have a drink";
   };
@@ -498,9 +496,8 @@ function drawSaved() {
 }
 // Sends the recipe as text, with a link that opens the drink. An embedded preview has no address to link to.
 async function send(drinks) {
-  const pour = (id,n) => { const u = ingredients[id].unit; return `${n} ${u === "ml" ? u : n === 1 ? one[u] : u} ${ingredients[id].name}`; };
-  const text = drinks.map(d => [nameOf(d),...Object.entries(d.items).map(([id,n]) => pour(id,n)),...(self === top ? [location.origin+linkTo(d.items,d.glass,classicOf(d) ? "" : nameOf(d))] : [])].join("\n")).join("\n\n");
-  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { return await navigator.share({title:"Let's have a drink",text}); } catch (error) { if (error.name === "AbortError") return; } }
+  const text = drinks.map(d => [Bar.invite(nameOf(d)),Bar.pours(d.items),...(self === top ? [location.origin+linkTo(d.items,d.glass,classicOf(d) ? "" : nameOf(d))] : [])].join("\n")).join("\n\n");
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { return await navigator.share({text}); } catch (error) { if (error.name === "AbortError") return; } }
   let done = false;
   try { await navigator.clipboard.writeText(text); done = true; }
   catch { const t = node("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); try { done = document.execCommand("copy"); } catch {} t.remove(); }
