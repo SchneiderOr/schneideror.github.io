@@ -41,7 +41,7 @@ main {
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 main > * { position:relative; z-index:2; }
-main :is(a,button), .panel, .picker { pointer-events:auto; }
+main :is(a,button,input), .panel, .picker { pointer-events:auto; }
 header { grid-area:1/1; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 16px; }
 .brand { display:flex; align-items:center; gap:4px; min-height:44px; font-weight:800; white-space:nowrap; } .brand svg { width:18px; margin-left:-5px; }
 .looks { display:flex; padding:3px; border-radius:22px; background:var(--plate); font-size:.8125rem; font-weight:650; }
@@ -52,12 +52,15 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
 
 .panel { grid-area:4/1; display:flex; flex-direction:column; max-height:64dvh; padding:0 18px 4px; }
 .card { margin:0 -18px; padding:0 18px; overflow-y:auto; scrollbar-width:none; } .card::-webkit-scrollbar { display:none; }
+.head { display:flex; align-items:center; gap:2px; margin-right:-12px; } .head .taste { flex:1; } .head button, .saved .tool { width:44px; height:44px; display:grid; place-items:center; flex:none; border-radius:22px; } .head button:active { scale:.85; }
+[aria-pressed=true] .heart { fill:currentColor; }
 .taste { font-size:1.15rem; font-weight:750; line-height:1.25; letter-spacing:-.015em; }
-.story { margin-top:5px; font-size:.95rem; line-height:1.42; }
+.story { margin-top:1px; font-size:.95rem; line-height:1.42; }
 .brief { display:flex; flex-wrap:wrap; gap:2px 14px; margin-top:12px; padding-top:10px; border-top:1.5px solid var(--hair); font-size:.875rem; font-weight:650; } .brief span { font-weight:500; margin-left:.3em; }
 .actions { display:flex; gap:8px; margin-top:12px; flex:none; }
 .actions button { min-height:48px; padding:0 18px; border-radius:24px; font-weight:700; background:var(--plate); white-space:nowrap; } .actions .main { flex:1; background:var(--ink); color:var(--edge); } .actions button:active { scale:.97; }
-.actions .icon { width:48px; padding:0; display:grid; place-items:center; flex:none; }
+.saved li { display:flex; align-items:center; min-height:58px; border-bottom:1.5px solid var(--hair); } .saved .open { flex:none; width:46px; height:52px; display:grid; place-items:center start; } .saved .open svg { width:34px; height:36px; stroke-width:.13; }
+.saved .what { flex:1; text-align:left; } .saved .what > * { display:block; width:100%; } .saved strong, .saved input { font:inherit; font-weight:750; color:inherit; } .saved input { padding:4px 0; background:none; border:0; border-bottom:1.5px dashed var(--hair); border-radius:0; font-size:1rem; } .saved small, .saved strong { display:block; text-align:left; } .saved small { font-size:.8125rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; } .saved .tool:last-child { margin-right:-12px; }
 .recipe { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:18px; }
 .recipe li { display:flex; justify-content:space-between; align-items:center; gap:6px; min-height:32px; border-bottom:1.5px solid var(--hair); font-size:.875rem; font-weight:600; line-height:1.1; }
 .recipe b { font-weight:inherit; } .recipe .amount { flex:none; font-weight:750; white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -78,12 +81,14 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
 .dot { width:12px; height:12px; border-radius:50%; background:var(--dot); box-shadow:0 0 0 1px color-mix(in srgb,currentColor 40%,transparent); }
 
 /* Every drink as a small filled glass. */
-.picker { grid-area:5/1; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; padding:8px 12px 10px; overscroll-behavior-x:contain; } .picker::-webkit-scrollbar { display:none; }
+.dock { grid-area:5/1; display:flex; align-items:center; } #saved { flex:none; display:flex; align-items:center; gap:5px; min-height:44px; margin-left:12px; padding:0 12px; border-radius:22px; background:var(--plate); font-size:.875rem; font-weight:750; }
+.picker { flex:1; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; padding:8px 12px 10px; overscroll-behavior-x:contain; } .picker::-webkit-scrollbar { display:none; }
 .picker button { flex:none; width:46px; height:50px; display:grid; place-items:center; border-radius:16px; transition:background .2s; } .picker button:first-child { margin-left:auto; } .picker button:last-child { margin-right:auto; }
 .picker svg { width:34px; height:36px; stroke-width:.13; } .picker .plus svg { width:22px; stroke-width:2.4; } .picker [aria-pressed=true] { background:var(--plate); box-shadow:inset 0 0 0 2px currentColor; }
 
-[data-view]:not([data-view=story]) .picker, [data-view]:not([data-view=story]) #how { display:none; }
-[data-view]:not([data-view=make]) .make, [data-view]:not([data-view=custom]) .own, [data-view=story] .recipe { display:none; }
+[data-view]:not([data-view=story]) .dock, [data-view]:not([data-view=story]) #how { display:none; }
+[data-view]:not([data-view=make]) .make, [data-view]:not([data-view=custom]) .own, [data-view=story] .recipe, [data-view=saved] .recipe, [data-view]:not([data-view=saved]) .saved, [data-view=make] .head { display:none; }
+[data-view=saved] .head button { display:none; }
 .fade { animation:fade .4s ease-out; } @keyframes fade { from { opacity:0; translate:0 10px; } }
 
 @media (min-width:860px) and (min-height:521px) {
@@ -91,17 +96,17 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
   header { grid-area:1/1/2/3; padding:14px 32px; } h1 { grid-area:2/1; }
   .stage, .spill { grid-area:3/1; }
   .panel { grid-area:2/2/4/3; align-self:center; max-height:100%; padding:0 6vw 0 12px; }
-  .picker { grid-area:4/1/5/3; padding-bottom:18px; gap:8px; }
+  .dock { grid-area:4/1/5/3; padding:0 20px 10px; } .picker { gap:8px; }
   .taste { font-size:1.6rem; } .story { font-size:1.1rem; margin-top:10px; } .brief { font-size:1rem; margin-top:22px; padding-top:18px; } .actions { margin-top:24px; }
   .recipe li { min-height:42px; font-size:1rem; } [data-view=custom] .recipe { grid-template-columns:1fr; } [data-view=custom] .recipe li { min-height:40px; } .steps { gap:6px; margin-top:16px; } .steps button { font-size:1.05rem; }
   .shelf { display:block; margin:0; padding:0; } .shelf section { display:block; margin-top:14px; } .shelf div { flex-wrap:wrap; margin-top:6px; } .shelf button { min-height:36px; }
 }
 @media (max-height:520px) and (orientation:landscape) {
   main { grid-template:auto auto minmax(0,1fr) auto / minmax(0,1fr) minmax(0,1.2fr); }
-  header { grid-area:1/1/2/3; } h1 { grid-area:2/1; } .stage, .spill { grid-area:3/1/5/2; } .panel { grid-area:2/2/4/3; max-height:100%; } .actions { margin-top:6px; } .picker { grid-area:4/2; padding:2px 12px 4px; }
+  header { grid-area:1/1/2/3; } h1 { grid-area:2/1; } .stage, .spill { grid-area:3/1/5/2; } .panel { grid-area:2/2/4/3; max-height:100%; } .actions { margin-top:6px; } .dock { grid-area:4/2; } .picker { padding:2px 12px 4px; }
 }
 @media (max-height:620px) and (orientation:portrait) { .panel { max-height:52dvh; } .taste { font-size:1rem; } .brief { margin-top:8px; padding-top:8px; } .actions { margin-top:8px; } }
-@media (max-width:374px) { [data-view=custom] .recipe { grid-template-columns:1fr; } .actions button { font-size:.875rem; } .batch { gap:4px; } header { padding-inline:12px; } .brand { font-size:.875rem; } .looks button { padding:0 9px; } .story { font-size:.875rem; } .batch output { min-width:4.6em; } .batch [data-litres], #unit { padding:0 8px; } .actions button { padding:0 13px; } }
+@media (max-width:374px) { [data-view=custom] .recipe { grid-template-columns:1fr; } .actions button { font-size:.875rem; } .batch { gap:4px; } header { padding-inline:12px; } .brand { font-size:.875rem; } .looks button { padding:0 9px; } .story { font-size:.875rem; } .batch output { min-width:4.6em; } #saved { margin-left:8px; padding:0 9px; } .batch [data-litres], #unit { padding:0 8px; } .actions button { padding:0 13px; } }
 @media (prefers-reduced-motion:reduce) { .wash, .spill { transition:none; } .fade { animation:none; } }
 </style>
 </head>
@@ -117,15 +122,17 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
   <div class="stage"></div>
   <p class="spill" role="status"></p>
   <div class="panel"><div class="card">
-    <div id="how"><p class="taste"></p><p class="story"></p><ul class="brief" aria-label="Ingredients"></ul></div>
+    <div class="head"><p class="taste" id="verdict" aria-live="polite"></p><button id="heart" type="button"></button><button id="share" type="button" aria-label="Share this drink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>
+    <div id="how"><p class="story"></p><ul class="brief" aria-label="Ingredients"></ul></div>
     <div class="batch make" role="group" aria-label="How much to make"><button id="less" type="button" aria-label="Fewer glasses">−</button><output></output><button id="more" type="button" aria-label="More glasses">+</button><button type="button" data-litres="1">1 L</button><button type="button" data-litres="2">2 L</button><button id="unit" type="button"></button></div>
-    <div class="own"><p class="taste" id="verdict" aria-live="polite"></p><p class="note" id="hint"></p><div class="glasses" role="group" aria-label="Glass"></div></div>
+    <div class="own"><p class="note" id="hint"></p><div class="glasses" role="group" aria-label="Glass"></div></div>
     <ul class="recipe" aria-label="Ingredients"></ul>
     <p class="note make" id="batchnote"></p>
     <ol class="steps make"></ol>
+    <ul class="saved" aria-label="Saved drinks"></ul>
     <div class="shelf own" role="group" aria-label="Add an ingredient"><section><h2>Drop in</h2><div><button id="ice" type="button">+ Ice</button><button id="garnish" type="button"></button></div></section></div>
   </div><div class="actions"></div></div>
-  <nav class="picker" aria-label="Cocktails"></nav>
+  <div class="dock"><button id="saved" type="button"></button><nav class="picker" aria-label="Cocktails"></nav></div>
 </main>
 <script src="recipes.js"></script>
 <script type="module">
@@ -134,7 +141,7 @@ import {createBar,profile} from "./glass.js";
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
 const {min,max,abs,random,floor,round} = Math;
 const root = document.documentElement, canvas = $("#art"), still = matchMedia("(prefers-reduced-motion: reduce)");
-const storageKey = "mix-and-match.v1", MOST = 8;
+const storageKey = "mix-and-match.v1", savedKey = "mix-and-match.saved.v1", MOST = 8;
 const {shelf,ingredients,glasses,classics,method} = Bar;
 const slug = name => name.toLowerCase().replace(/[^a-z]+/g,"-");
 
@@ -144,7 +151,7 @@ try { bar = createBar(canvas,{onSpill:spilled}); } catch (error) { console.warn(
 
 // ---- State ----
 let items = {}, glass = "coupe", unit = "ml", look = 0, view = "story", at = -1, verdict = {}, home = classics[6];
-let batch = {glasses:1};
+let batch = {glasses:1}, title = "", saved = [];
 const volume = (id,n) => ingredients[id].unit === "ml" ? n : ingredients[id].volume*n;
 const total = mix => Object.entries(mix).reduce((sum,[id,n]) => sum+volume(id,n),0);
 
@@ -171,6 +178,10 @@ function judge() {
 }
 const list = ids => ids.map(id => ingredients[id].name.toLowerCase().replace("angostura","Angostura")).join(" and ");
 function describe() {
+  const words = say0(); if (title && !known()) words[0] = title;
+  return words;
+}
+function say0() {
   const {kind,classic,missing,extra,off} = verdict;
   if (kind === "empty") return ["Your drink","An empty glass.","Pour in anything from the shelf below."];
   if (kind === "classic") return [classic.name,classic.taste,classic.story];
@@ -247,10 +258,9 @@ function spilled(share) {
 }
 
 // ---- Keeping page, link and storage in step with the drink ----
-function toHash() {
-  const c = verdict.classic;
-  if (verdict.kind === "classic" && glass === c.glass && Object.entries(c.mix).every(([id,n]) => items[id] === n)) return `#${slug(c.name)}`;
-  return `#mix-${[glass,...Object.entries(items).map(([id,n]) => id+n)].join("-")}`;
+function toHash(items0 = items,glass0 = glass,name = title) {
+  const c = classics.find(c => c.glass === glass0 && Object.keys(c.mix).length === Object.keys(items0).length && Object.entries(c.mix).every(([id,n]) => items0[id] === n));
+  return c ? `#${slug(c.name)}` : `#mix-${[glass0,...Object.entries(items0).map(([id,n]) => id+n)].join("-")}${name ? `=${encodeURIComponent(name)}` : ""}`;
 }
 function clean(mix) {
   const kept = {};
@@ -260,11 +270,12 @@ function clean(mix) {
   return kept;
 }
 function fromHash() {
-  const hash = location.hash.slice(1), classic = classics.find(c => slug(c.name) === hash);
+  const [hash,label = ""] = location.hash.slice(1).split("="), classic = classics.find(c => slug(c.name) === hash);
   if (classic) return {items:{...classic.mix},glass:classic.glass};
   const [word,g,...parts] = hash.split("-");
   if (word !== "mix" || !Object.hasOwn(glasses,g)) return null;
-  return {glass:g,items:clean(Object.fromEntries(parts.map(p => p.match(/^([a-z]+)(\d{1,3})$/)).filter(Boolean).map(([,id,n]) => [id,+n])))};
+  let name = ""; try { name = decodeURIComponent(label).slice(0,24); } catch {}
+  return {glass:g,name,items:clean(Object.fromEntries(parts.map(p => p.match(/^([a-z]+)(\d{1,3})$/)).filter(Boolean).map(([,id,n]) => [id,+n])))};
 }
 // How many times the one-glass recipe we are making.
 const poured = () => Object.entries(items).reduce((sum,[id,n]) => sum+(ingredients[id].unit === "ml" ? n : 0),0);
@@ -285,7 +296,7 @@ function render(way = 0) {
   verdict = judge();
   const classic = known(), [name,taste,story] = describe(), ids = Object.keys(items), steps = stepsNow();
   if (classic) home = classic;
-  $("h1").textContent = name; $("#how .taste").textContent = $("#verdict").textContent = taste; $(".story").textContent = $("#hint").textContent = story;
+  $("h1").textContent = name; $("#verdict").textContent = view === "saved" ? (saved.length ? "Saved for later" : "Nothing saved yet.") : taste; $(".story").textContent = $("#hint").textContent = story;
   if (verdict.kind === "classic") $("#hint").textContent = "That's the classic recipe. Change anything you like.";
   $(".brief").replaceChildren(...ids.map(id => { const li = node("li",ingredients[id].name); li.append(node("span",amount(id))); return li; }));
 
@@ -309,15 +320,17 @@ function render(way = 0) {
   $("#unit").textContent = unit === "ml" ? "in oz" : "in ml";
 
   const end = at >= steps.length-1;
-  $(".actions").replaceChildren(...(view === "story" ? [action("How to make it",() => show("make"),1),action("Customize",() => show("custom")),share()]
+  $(".actions").replaceChildren(...(view === "story" ? [action("How to make it",() => show("make"),1),action("Customize",() => show("custom"))]
+    : view === "saved" ? [action("Back",() => show("story"),1),...(saved.length > 1 ? [action("Share all",() => send(saved))] : [])]
     : view === "make" ? [action(end ? "Start again" : at < 0 ? "Start" : "Next step",() => end ? goTo(0,1) : goTo(at+1),1),action("The story",() => show("story"))]
     : [action("Done",() => show("story"),1),action("Surprise me",surprise),action("Empty",() => serve({items:{},glass},1))]));
+  drawSaved();
   const extra = garnishOf(items,classic)[0];
   $("#garnish").hidden = !extra; $("#garnish").textContent = `+ ${names[extra]}`; $("#garnish").onclick = () => bar?.add(extra);
   mark(".picker",v => v === (verdict.kind === "classic" ? classic.name : "")); mark(".shelf",v => !!items[v]); mark(".glasses",v => v === glass);
   paint(); fit(); bar?.setDrink(drink(),way);
   try { history.replaceState(null,"",toHash()); } catch {}
-  try { localStorage.setItem(storageKey,JSON.stringify({items,glass,unit,look})); } catch {}
+  try { localStorage.setItem(storageKey,JSON.stringify({items,glass,unit,look,title})); } catch {}
 }
 // The name is as big as it can be on one line.
 function fit() {
@@ -327,7 +340,7 @@ function fit() {
   place();
 }
 const refade = () => { const c = $(".card"); c.scrollTop = 0; c.classList.remove("fade"); void c.offsetWidth; c.classList.add("fade"); };
-function serve(next,way = 1) { items = {...next.items}; glass = next.glass; at = -1; render(way); refade(); }
+function serve(next,way = 1) { title = next.name ?? ""; items = {...next.items}; glass = next.glass; at = -1; render(way); refade(); }
 function show(next) {
   const from = view; view = next; document.body.dataset.view = next; at = next === "make" ? -1 : at; batch = {glasses:1};
   // Making starts from a fresh, empty glass. Leaving early brings the finished drink back.
@@ -369,14 +382,49 @@ function invent() {
 }
 
 function surprise() { home = pick(classics.filter(c => c !== home)); serve(invent()); }
-function share() {
-  const b = action("",async () => {
-    try { if (navigator.share && matchMedia("(pointer:coarse)").matches) await navigator.share({title:$("h1").textContent,url:location.href}); else { await navigator.clipboard.writeText(location.href); say("Link copied"); } }
-    catch (error) { if (error.name !== "AbortError") say("Couldn't copy the link"); }
-  });
-  b.className = "icon"; b.setAttribute("aria-label","Share this drink"); b.hidden = self !== top; // A preview cannot see its real address.
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
-  return b;
+
+// ---- Favourites, kept on this device ----
+const keyOf = d => toHash(d.items,d.glass,""), heart = '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.500 15.500 3.500 9.300A4.600 4.600 0 0 1 12 6.800a4.600 4.600 0 0 1 8.500 2.500c0 6.200-8.500 11.200-8.500 11.200z"/></svg>';
+const classicOf = d => classics.find(c => `#${slug(c.name)}` === keyOf(d));
+const nameOf = d => classicOf(d)?.name ?? (d.name || "My drink");
+function store() { try { localStorage.setItem(savedKey,JSON.stringify(saved)); } catch {} }
+function favour() {
+  if (!Object.keys(items).length) return say("Pour something first");
+  const key = toHash(items,glass,""), had = saved.some(d => keyOf(d) === key);
+  if (had) saved = saved.filter(d => keyOf(d) !== key);
+  else {
+    const mine = {items:{...items},glass}; let n = 1;
+    if (!classicOf(mine)) { while (saved.some(d => d.name === `My drink ${n}`)) n++; title = mine.name = title || `My drink ${n}`; }
+    saved = [mine,...saved];
+  }
+  store(); render(); say(had ? "Removed" : "Saved");
+}
+function drawSaved() {
+  const on = Object.keys(items).length > 0 && saved.some(d => keyOf(d) === toHash(items,glass,"")), h = $("#heart");
+  h.innerHTML = heart; h.setAttribute("aria-pressed",on); h.setAttribute("aria-label","Save for later");
+  $("#saved").hidden = !saved.length; $("#saved").innerHTML = heart+saved.length; $("#saved svg").style.fill = "currentColor"; $("#saved").setAttribute("aria-label",`Saved drinks: ${saved.length}`);
+  if (view !== "saved") return;
+  $(".saved").replaceChildren(...saved.map(d => {
+    const li = node("li"), c = classicOf(d), go = () => { view = "story"; document.body.dataset.view = view; serve(d); centre(); }, open = action("",go), what = node("div","","what"), more = action("",go);
+    open.className = "open"; open.innerHTML = icon(d.glass,.7,c?.tone[0] ?? toneOf(d.items)[0]); open.setAttribute("aria-label",`Open ${nameOf(d)}`);
+    if (c) { const b = action("",go); b.append(node("strong",c.name)); b.style.textAlign = "left"; what.append(b); }
+    else { const input = node("input"); input.value = nameOf(d); input.maxLength = 24; input.setAttribute("aria-label","Name this drink"); input.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") input.blur(); }; input.onchange = () => { const mine = keyOf(d) === toHash(items,glass,""); d.name = input.value.trim() || "My drink"; if (mine) title = d.name; store(); render(); }; what.append(input); }
+    more.append(node("small",Object.keys(d.items).map(id => ingredients[id].name).join(", "))); what.append(more);
+    const out = action("",() => send([d])), off = action("",() => { saved = saved.filter(x => x !== d); store(); render(); });
+    out.className = off.className = "tool"; out.innerHTML = $("#share").innerHTML; out.setAttribute("aria-label",`Share ${nameOf(d)}`); off.innerHTML = heart; off.setAttribute("aria-pressed",true); off.setAttribute("aria-label",`Remove ${nameOf(d)}`);
+    li.append(open,what,out,off); return li;
+  }));
+  $(".story").textContent = "";
+}
+// Sends the recipe as text, with a link that opens the drink. An embedded preview has no address to link to.
+async function send(drinks) {
+  const pour = (id,n) => { const u = ingredients[id].unit; return `${n} ${u === "ml" ? u : n === 1 ? one[u] : u} ${ingredients[id].name}`; };
+  const text = drinks.map(d => [nameOf(d),...Object.entries(d.items).map(([id,n]) => pour(id,n)),...(self === top ? [location.href.split("#")[0]+toHash(d.items,d.glass,classicOf(d) ? "" : nameOf(d))] : [])].join("\n")).join("\n\n");
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { return await navigator.share({title:"MIX & MATCH",text}); } catch (error) { if (error.name === "AbortError") return; } }
+  let done = false;
+  try { await navigator.clipboard.writeText(text); done = true; }
+  catch { const t = node("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); try { done = document.execCommand("copy"); } catch {} t.remove(); }
+  say(done ? `Copied ${drinks.length > 1 ? `${drinks.length} recipes` : "the recipe"}` : "Couldn't share from here");
 }
 function say(text) { const p = $(".spill"); p.textContent = text; p.classList.add("on"); clearTimeout(quiet); quiet = setTimeout(() => p.classList.remove("on"),1800); }
 
@@ -396,6 +444,7 @@ for (const [group,entries] of Object.entries(shelf)) {
 for (const [id,g] of Object.entries(glasses)) { const b = button($(".glasses"),id,g.name[0].toUpperCase()+g.name.slice(1)); b.innerHTML = icon(id); b.onclick = () => { if (id !== glass) { glass = id; render(1); } }; }
 const setLook = i => { look = i; all(".looks button").forEach((b,n) => b.setAttribute("aria-pressed",n === i)); };
 all(".looks button").forEach((b,i) => b.onclick = () => { setLook(i); render(); });
+$("#heart").onclick = favour; $("#share").onclick = () => Object.keys(items).length ? send([{items,glass,name:title || "My drink"}]) : say("Pour something first"); $("#saved").onclick = () => show("saved");
 $("#ice").onclick = () => bar?.add("ice");
 $("#unit").onclick = () => { unit = unit === "ml" ? "oz" : "ml"; render(); };
 const size = n => { batch = {glasses:min(50,max(1,n))}; render(); };
@@ -403,7 +452,7 @@ $("#less").onclick = () => size(round(times())-1); $("#more").onclick = () => si
 all("[data-litres]").forEach(b => b.onclick = () => { batch = batch.litres === +b.dataset.litres ? {glasses:1} : {litres:+b.dataset.litres}; render(); });
 for (const row of [$(".picker"),$(".shelf")]) row.addEventListener("wheel",e => { if (row.scrollWidth > row.clientWidth && abs(e.deltaY) > abs(e.deltaX)) { e.preventDefault(); row.scrollLeft += e.deltaY; } },{passive:false});
 addEventListener("keydown",e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.matches?.("input") || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "Escape" && view !== "story") show("story");
   else if (e.key === " " && document.activeElement === canvas) { e.preventDefault(); const b = $(".stage").getBoundingClientRect(); bar?.poke(b.left+b.width/2,b.top+b.height*.4); }
   else if (/^Arrow(Left|Right)$/.test(e.key)) { const way = e.key === "ArrowLeft" ? -1 : 1; if (view === "story") choose(place0() < 0 ? 0 : place0()+way); else if (view === "make" && at+way >= 0 && at+way < stepsNow().length) goTo(at+way); }
@@ -438,11 +487,12 @@ function place() {
 }
 
 // ---- Start: a shared link wins, then the last drink, then a Negroni ----
-let saved = null;
-try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
-if (saved?.unit === "oz") unit = "oz";
-setLook([0,1,2].includes(saved?.look) ? saved.look : 0);
-const kept = saved && Object.hasOwn(glasses,saved.glass) ? {items:clean(saved.items),glass:saved.glass} : null;
+let last = null;
+try { last = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+try { saved = JSON.parse(localStorage.getItem(savedKey)).filter(d => Object.hasOwn(glasses,d.glass)).map(d => ({items:clean(d.items),glass:d.glass,name:String(d.name ?? "").slice(0,24)})).filter(d => Object.keys(d.items).length); } catch {}
+if (last?.unit === "oz") unit = "oz";
+setLook([0,1,2].includes(last?.look) ? last.look : 0);
+const kept = last && Object.hasOwn(glasses,last.glass) ? {items:clean(last.items),glass:last.glass,name:String(last.title ?? "").slice(0,24)} : null;
 bar?.setStill(still.matches);
 still.addEventListener("change",() => bar?.setStill(still.matches));
 serve(fromHash() ?? (kept && Object.keys(kept.items).length ? kept : {items:home.mix,glass:home.glass}));
