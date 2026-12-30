@@ -43,7 +43,7 @@ main {
 main > * { position:relative; z-index:2; }
 main :is(a,button,input), .panel, .picker { pointer-events:auto; }
 header { grid-area:1/1; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 16px; }
-.brand { display:flex; align-items:center; gap:4px; min-height:44px; font-weight:800; letter-spacing:-.02em; white-space:nowrap; } .brand svg { width:18px; margin-left:-5px; }
+.brand { display:flex; align-items:center; gap:4px; min-height:44px; font-weight:800; letter-spacing:-.02em; white-space:nowrap; } .brand svg { width:18px; margin-left:-5px; } .brand .short { display:none; } @media (max-width:640px) { .brand .long { display:none; } .brand .short { display:inline; font-size:1.05rem; } }
 .looks { display:flex; padding:3px; border-radius:22px; background:var(--plate); font-size:.8125rem; font-weight:650; }
 .looks button { min-height:38px; padding:0 12px; border-radius:19px; } .looks [aria-pressed=true] { background:#fff; color:#22101c; }
 h1 { grid-area:2/1; z-index:0; text-align:center; white-space:nowrap; letter-spacing:-.065em; font-weight:850; user-select:none; -webkit-user-select:none; }
@@ -124,7 +124,7 @@ main:is(.full *) > .spill { grid-area:1/1/-1/-1; margin-bottom:80px; }
 <canvas id="art" tabindex="0" role="img" aria-label="The drink. Drag to spin and tilt it, tap to splash."></canvas>
 <main>
   <header>
-    <a class="brand" href="https://schneideror.com/" aria-label="Let's have a drink. Back to the portfolio" title="Portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Let's have a drink</a>
+    <a class="brand" href="https://schneideror.com/" aria-label="Let's have a drink. Back to the portfolio" title="Portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="long">Let's have a drink</span><span class="short">Drinks</span></a>
     <div class="looks" role="group" aria-label="Style"><button type="button">Glossy</button><button type="button">Pop</button><button type="button">Neon</button></div>
   </header>
   <h1></h1>
@@ -300,7 +300,7 @@ function fromHash() {
   return {glass:g,name,items:clean(Object.fromEntries(parts.map(p => p.match(/^([a-z]+)(\d{1,3})$/)).filter(Boolean).map(([,id,n]) => [id,+n])))};
 }
 // How many times the one-glass recipe we are making.
-const poured = () => Object.entries(items).reduce((sum,[id,n]) => sum+(ingredients[id].unit === "ml" ? n : 0),0);
+const poured = () => total(items);
 const times = () => view !== "make" ? 1 : batch.litres ? batch.litres*1000/max(1,poured()) : batch.glasses;
 const quarters = ["","¼","½","¾"], one = {leaves:"leaf",dashes:"dash",slices:"slice",cups:"cup"};
 function amount(id) {

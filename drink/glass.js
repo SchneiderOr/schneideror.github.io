@@ -264,10 +264,10 @@ export function createBar(canvas,{onSpill} = {}) {
     { const k = shape.mini*(b.ice ? min(1,shape.r(level < shape.low+.3 ? want : level)/1.1) : 1); b.view.scale.setScalar(k); b.size *= k; b.wide *= k; b.drop *= k; }
     const wide = max(.02,shape.r(level)-b.wide), a = random()*7, r = wide*.7*random(); b.p = V(cos(a)*r,high ? shape.high+1.6+random()*.5 : level,sin(a)*r+(kind === "orange" || kind === "lime" ? wide*.4 : 0)); b.v = V(0,high ? -2 : 0,0); b.turn = random()*(b.ice ? 6 : .8)-.4; b.w = 0; b.lean = V(b.ice ? random() : 0,0,b.ice ? random() : 0); b.wet = !high; b.age = 0; rig.add(b.view); bodies.push(b); return b;
   }
-  function spray(x,y,z,vx,vy,vz,size) { const d = flying[nextDrop++%flying.length]; d.life = 1.6; d.s = size; d.p.set(slide+x,y,z); d.v.set(vx,vy,vz); }
+  function spray(x,y,z,vx,vy,vz,size) { const d = flying[nextDrop++%flying.length]; d.life = 1.6; d.over = y > shape.high; d.s = size; d.p.set(slide+x,y,z); d.v.set(vx,vy,vz); }
   function splash(x,z,power) {
     push(x,z,-power*2.4,.3); const y = surface(x,z);
-    for (let i=0;i<min(16,4+power*7);i++) { const d = flying[nextDrop++%flying.length], a = random()*2*PI, s = .5+random()*power*.9; d.life = 1.4; d.s = .03+random()*.05; d.p.set(rig.position.x+x+cos(a)*.15,y+.05,z+sin(a)*.15); d.v.set(cos(a)*s*.55,1.8+random()*power*2.3,sin(a)*s*.55); }
+    for (let i=0;i<min(16,4+power*7);i++) { const d = flying[nextDrop++%flying.length], a = random()*2*PI, s = .5+random()*power*.9; d.life = 1.4; d.over = false; d.s = .03+random()*.05; d.p.set(rig.position.x+x+cos(a)*.15,y+.05,z+sin(a)*.15); d.v.set(cos(a)*s*.55,1.8+random()*power*2.3,sin(a)*s*.55); }
   }
   let yaw = .5, spin = 0, pitch = .24, pitchTo = .24, held = false, still = false, squash = 0, squashV = 0, lean = 0, leanV = 0, tilt = 0, tiltMax = .3, slide = 0, serving = 0, lost = 0, told = 0, shaking = -1, swap = null, lastSpin = 0;
   const tones = {liquid:[new THREE.Color(),new THREE.Color()],foam:[new THREE.Color(),new THREE.Color()]}, white = new THREE.Color("#fff");
@@ -303,7 +303,7 @@ export function createBar(canvas,{onSpill} = {}) {
   }
   const drop = b => { rig.remove(b.view); bodies.splice(bodies.indexOf(b),1); };
   function pourIn(next) {
-    drink = next; shape = shapes[drink.glass]; serving++; lost = told = 0; h.fill(0); hv.fill(0); [...bodies].forEach(drop); dress(true);
+    drink = next; shape = shapes[drink.glass]; serving++; lost = told = 0; flying.forEach(d => d.life = 0); h.fill(0); hv.fill(0); [...bodies].forEach(drop); dress(true);
     level = still ? want : shape.low+.08;
     for (let i=0;i<drink.ice;i++) add("ice",false).p.y = shape.low+.5+i*.5;
     garnish(drink.garnish);
@@ -344,7 +344,7 @@ export function createBar(canvas,{onSpill} = {}) {
     liquidM.uniforms.low.value = shape.low; liquidM.uniforms.top.value = iceM.uniforms.top.value = level;
     for (const b of bodies) { b.view.position.copy(b.p); b.view.position.y -= b.flat ? 0 : 0; b.view.rotation.set(b.lean.x,b.turn,b.lean.z,"YXZ"); if (b.flat) b.view.position.y += b.drop; }
     const n = drink.fizz ?? 10; for (let i=0;i<80;i++) { const b = bubble[i]; b.u += dt*b.v; if (b.u > 1) { b.u = 0; b.a = random()*7; b.r = random(); } const t = surface(0,0)-thick-.03, y = shape.low+.06+(t-shape.low-.06)*b.u, r = shape.r(y)*.93*sqrt(b.r), a = b.a+yaw*.9+sin(time.value*3+i)*.06, s = i < n && drink.share > .02 ? .013+.02*b.s*(.4+b.u) : 0; matrix.compose(V(cos(a)*r,y,-sin(a)*r),q0,unit.setScalar(s)); fizz.setMatrixAt(i,matrix); } fizz.instanceMatrix.needsUpdate = true;
-    flying.forEach((d,i) => { if (d.life > 0) { d.life -= dt; d.v.y -= 11*dt; d.p.addScaledVector(d.v,dt); const x = d.p.x-rig.position.x; if (d.v.y < 0 && hypot(x,d.p.z) < R && d.p.y < surface(x,d.p.z)) { d.life = 0; push(x,d.p.z,-.5,.12); } if (d.p.y < 0) d.life = 0; } matrix.compose(d.p,q0,unit.setScalar(d.life > 0 ? d.s : 0)); drops.setMatrixAt(i,matrix); }); drops.instanceMatrix.needsUpdate = true;
+    flying.forEach((d,i) => { if (d.life > 0) { d.life -= dt; d.v.y -= 11*dt; d.p.addScaledVector(d.v,dt); const x = d.p.x-rig.position.x; if (d.v.y < 0 && hypot(x,d.p.z) < R && d.p.y < surface(x,d.p.z)) { d.life = 0; push(x,d.p.z,-.5,.12); } if (d.p.y < 0) d.life = 0; if (!d.over && d.life > 0) { const e = hypot(x,d.p.z), most = shape.r(min(d.p.y,shape.high))-d.s; if (e > most) { d.p.x = rig.position.x+x*most/e; d.p.z *= most/e; d.v.x *= -.3; d.v.z *= -.3; } if (d.v.y > 0) d.v.y = min(d.v.y,sqrt(22*max(0,shape.high+.1-d.p.y))); } } matrix.compose(d.p,q0,unit.setScalar(d.life > 0 ? d.s : 0)); drops.setMatrixAt(i,matrix); }); drops.instanceMatrix.needsUpdate = true;
     const pouring = !still && !swap && want-level > .05 && lost === 0 && drink.share > .02; stream.visible = pouring;
     if (pouring) { const y = surface(.15,.1); stream.position.set(.15,y,.1); stream.scale.set(1,shape.high+3-y,1); push(.15,.1,-dt*9,.2); }
     { const to = lost > .003 ? shape.out[1][0]*(1.05+min(.5,lost*1.4)) : 0, q = puddle.scale.x+(to-puddle.scale.x)*(1-exp(-dt*3)); puddle.scale.set(max(.001,q),max(.001,q*.94),1); puddle.visible = q > .05; puddle.position.x = slide; puddle.material.color.copy(dropM.uniforms.color.value); }
@@ -359,12 +359,17 @@ export function createBar(canvas,{onSpill} = {}) {
     camera.aspect = box.w/box.h; const mid = tall/2, off = (up-down)/2, cy = mid+off*cos(pitch), cz = -off*sin(pitch); camera.position.set(0,cy+sin(pitch)*far,cz+cos(pitch)*far); camera.lookAt(0,cy,cz); camera.setViewOffset(box.w,box.h,(.5-box.x)*box.w,(.5-box.y)*box.h,box.w,box.h);
     renderer.render(scene,camera);
   }
-  let last = 0, slow = 0, ratio = 1;
+  let last = 0, pace = .016, since = 0, before = 0, settled = false, ratio = 1;
   function frame(t) {
     requestAnimationFrame(frame); if (!drink || document.hidden) { last = t; return; }
     const raw = (t-(last || t))/1000, dt = clamp(raw,0,.04); last = t; time.value += dt; { const k = still ? 1 : 1-exp(-dt*9); for (const n in boxTo) box[n] += (boxTo[n]-box[n])*k; }
-    // Drop resolution rather than frames on a slow phone.
-    slow = slow*.96+(raw > .024 ? .04 : 0); if (slow > .65 && ratio > 1.5) { ratio = max(1.5,ratio-.5); slow = 0; renderer.setPixelRatio(ratio); renderer.setSize(box.w,box.h,false); }
+    // Trade sharpness for speed only if that really helps. A phone that caps its frame rate to save power stays sharp.
+    pace += (min(raw,.1)-pace)*.05; since += raw;
+    if (since > 2 && !settled) {
+      const set = r => { ratio = r; renderer.setPixelRatio(r); renderer.setSize(box.w,box.h,false); since = 0; };
+      if (before) { settled = pace > before*.85; if (settled) set(ratio+.5); before = 0; }
+      else if (pace > .024 && ratio >= 2) { before = pace; set(ratio-.5); }
+    }
     if (!held) { spin += ((still ? 0 : .35)*sign(spin || 1)-spin)*(1-exp(-dt*1.1)); pitch += (pitchTo-pitch)*(1-exp(-dt*3)); yaw += spin*dt; }
     if (shaking > -.3) shaking -= dt; if (shaking > 0 && shaking < 1.45) { leanV += sin(time.value*34)*42*dt; squashV += sin(time.value*41)*20*dt; if (random() < .3) push((random()-.5)*R,(random()-.5)*R,(random()-.5)*2.5,.25); }
     leanV += (-120*(lean-tilt)-9*leanV+(spin-lastSpin)*.5)*dt; lean = clamp(lean+leanV*dt,-tiltMax,tiltMax); lastSpin = spin;
