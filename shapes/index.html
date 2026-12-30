@@ -120,6 +120,26 @@ kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px
 .patterns i[data-weave="weave"] { background-size:9px 9px; }
 .patterns button[aria-pressed="true"] i { outline:2px solid var(--ink); outline-offset:2px; }
 
+#why {
+  position:fixed; inset:0 0 0 auto; width:min(400px,100%); height:100%; max-width:none; max-height:none; margin:0; overflow-y:auto;
+  padding:max(20px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) 28px;
+  border:0; border-left:1px solid color-mix(in srgb,var(--glint) 24%,transparent);
+  background:var(--ground); color:var(--ink);
+}
+#why[open] { animation:why-in .4s cubic-bezier(.2,.8,.2,1); }
+#why::backdrop { background:none; }
+@keyframes why-in { from { opacity:0; translate:32px 0; } }
+.why-head { display:flex; align-items:center; justify-content:space-between; }
+#why h2 { margin:0; font-size:2rem; line-height:1.05; letter-spacing:-.045em; font-weight:800; }
+#why h3 { margin:26px 0 4px; font-size:1.05rem; letter-spacing:-.015em; }
+#why p { color:var(--soft); }
+#close { display:grid; place-items:center; width:44px; height:44px; margin-right:-12px; border-radius:10px; }
+#close:hover { background:color-mix(in srgb,var(--glint) 14%,transparent); }
+@media (max-width:760px) and (orientation:portrait) {
+  #why { inset:auto 0 0; width:100%; height:auto; max-height:58dvh; padding-top:14px; border-left:0; border-top:1px solid color-mix(in srgb,var(--glint) 24%,transparent); border-radius:20px 20px 0 0; }
+  #why h3 { margin-top:16px; }
+  @keyframes why-in { from { opacity:0; translate:0 32px; } }
+}
 @media (max-width:760px) {
   .stage { grid-area:2/1; }
   .caption { padding-bottom:10px; gap:10px; }
@@ -142,7 +162,7 @@ kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px
   .strip button { width:56px; height:56px; } .strip i { width:46px; height:46px; margin:5px; }
 }
 @media (hover:none) { kbd { display:none; } }
-@media (prefers-reduced-motion:reduce) { html.ready, .texture i, .strip button, .themes i { transition:none; } }
+@media (prefers-reduced-motion:reduce) { html.ready, .texture i, .strip button, .themes i { transition:none; } #why[open] { animation:none; } }
 </style>
 </head>
 <body>
@@ -152,6 +172,7 @@ kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px
   <header>
     <span class="brand">Shapes</span>
     <div class="links">
+      <button id="ask" type="button" aria-haspopup="dialog">Why?</button>
       <button id="copy" type="button" aria-label="Copy link to this look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 6m2 4a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7L12 18"/></svg><span>Copy link</span></button>
       <button id="save" type="button" aria-label="Save as image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-4 5 5 5-5M5 20h14"/></svg><span>Save image</span></button>
     </div>
@@ -172,6 +193,20 @@ kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px
     </div>
   </div>
 </main>
+<dialog id="why" aria-labelledby="why-title">
+  <div class="why-head">
+    <h2 id="why-title">Why I like it</h2>
+    <button id="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <h3>The movement</h3>
+  <p>It never sits still. It drifts when you leave it alone, carries on when you flick it, and melts from one shape into the next.</p>
+  <h3>Simple and complex at once</h3>
+  <p>Every shape is a line or two of math and the same 9,576 dots. Turn it a little and something intricate appears.</p>
+  <h3>The colour combos</h3>
+  <p>Each theme is only a few colours, but they change the whole mood. The same shape feels different in Midnight than it does in Marigold.</p>
+  <h3>The textures</h3>
+  <p>Dots, lines, grid or weave. They’re quiet, but they give the shape somewhere to float.</p>
+</dialog>
 <script src="shapes.js"></script>
 <script>
 {
@@ -391,7 +426,7 @@ kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px
     remember();
   });
   addEventListener("keydown",e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || $("#why").open) return;
     const key = e.key.toLowerCase();
     if (key === "s" && !e.repeat) shuffle();
     else if (key === "t" && !e.repeat) $("#twist").click();
@@ -517,6 +552,14 @@ kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px
   $(".strip").addEventListener("wheel",e => {
     if (abs(e.deltaY) > abs(e.deltaX)) { e.preventDefault(); $(".strip").scrollLeft += e.deltaY; }
   },{passive:false});
+
+  $("#ask").onclick = () => { stop(); $("#why").showModal(); };
+  $("#close").onclick = () => $("#why").close();
+  // Clicking the sculpture, outside the panel, closes it.
+  $("#why").onclick = e => {
+    const box = $("#why").getBoundingClientRect();
+    if (e.target === $("#why") && (e.clientX < box.left || e.clientY < box.top)) $("#why").close();
+  };
 
   // ---- Sharing. An embedded preview can neither download nor see its real address. ----
   $("#copy").hidden = $("#save").hidden = self !== top;
