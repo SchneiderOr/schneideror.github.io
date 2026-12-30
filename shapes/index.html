@@ -17,6 +17,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23e0637c' stroke-width='3'%3E%3Cellipse cx='16' cy='16' rx='13' ry='6'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='6' transform='rotate(60 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='13' ry='6' transform='rotate(120 16 16)'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="look.css">
 <style>
+/* It is something to play with, so holding or double-tapping never selects it. Text fields still work. */
+html { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+input, textarea { -webkit-user-select:text; user-select:text; }
 * { box-sizing:border-box; min-width:0; }
 html, body { height:100%; }
 body {
