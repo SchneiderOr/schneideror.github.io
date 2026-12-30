@@ -219,7 +219,8 @@ h1 span { display: block; color: var(--cp-accent); }
 .primary:hover { background: var(--cp-accent-hover); }
 .board { margin:0; min-width:0; position:relative; }
 .art-stage { display:contents; }
-canvas { width:100%; aspect-ratio:1.15; display:block; touch-action:pinch-zoom; cursor:grab; user-select:none; }
+canvas { width:100%; aspect-ratio:1.15; display:block; touch-action:pinch-zoom; cursor:grab; }
+.board, .gallery-stage, canvas { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 canvas:active { cursor:grabbing; }
 /* Mark keyboard focus with the rotation hint rather than boxing in the artwork. */
 canvas:focus-visible { outline:none; }
