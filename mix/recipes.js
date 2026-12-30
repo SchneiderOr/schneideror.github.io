@@ -1,4 +1,4 @@
-// Everything MIX & MATCH pours. To add a classic, add one entry to `classics`.
+// Everything the bar pours. To add a classic, add one entry to `classics`.
 // A step is [text, ingredients it adds, what else happens]: ice, garnish, salt, foam, stir, shake, blend.
 const Bar = (() => {
   // id: name, colour, usual measure, colour strength (clear things barely tint a drink), unit.

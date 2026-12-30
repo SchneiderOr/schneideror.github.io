@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MIX &amp; MATCH</title>
-<meta name="claude:search" content="MIX &amp; MATCH is a playful cocktail page. Spin, tilt and splash ten classics in live 3D, read the story behind each, build one step by step, scale it for a group, or create your own. Also: drink mixer, cocktail recipes, party batch calculator.">
+<title>Let's have a drink</title>
+<meta name="claude:search" content="Let's have a drink is a playful cocktail page. Spin, tilt and splash ten classics in live 3D, read the story behind each, build one step by step, scale it for a group, or create your own. Also: drink mixer, cocktail recipes, party batch calculator.">
 <meta name="description" content="Pour a classic cocktail, change it, and see what you've made.">
 <link rel="canonical" href="https://schneideror.com/mix/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://schneideror.com/mix/">
-<meta property="og:title" content="MIX &amp; MATCH">
+<meta property="og:title" content="Let's have a drink">
 <meta property="og:description" content="Pour a classic cocktail, change it, and see what you've made.">
 <meta property="og:image" content="https://schneideror.com/mix/preview.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -43,7 +43,7 @@ main {
 main > * { position:relative; z-index:2; }
 main :is(a,button,input), .panel, .picker { pointer-events:auto; }
 header { grid-area:1/1; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 16px; }
-.brand { display:flex; align-items:center; gap:4px; min-height:44px; font-weight:800; white-space:nowrap; } .brand svg { width:18px; margin-left:-5px; }
+.brand { display:flex; align-items:center; gap:4px; min-height:44px; font-weight:800; letter-spacing:-.02em; white-space:nowrap; } .brand svg { width:18px; margin-left:-5px; }
 .looks { display:flex; padding:3px; border-radius:22px; background:var(--plate); font-size:.8125rem; font-weight:650; }
 .looks button { min-height:38px; padding:0 12px; border-radius:19px; } .looks [aria-pressed=true] { background:#fff; color:#22101c; }
 h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap; line-height:.95; letter-spacing:-.065em; font-weight:850; user-select:none; -webkit-user-select:none; }
@@ -113,7 +113,7 @@ main:is(.full *) > .spill { grid-area:1/1/-1/-1; margin-bottom:80px; }
   header { grid-area:1/1/2/3; } h1 { grid-area:2/1; } .stage, .spill, #full { grid-area:3/1/5/2; } .panel { grid-area:2/2/4/3; max-height:100%; } .actions { margin-top:6px; } .dock { grid-area:4/2; } .picker { padding:2px 12px 4px; }
 }
 @media (max-height:620px) and (orientation:portrait) { .panel { max-height:52dvh; } .taste { font-size:1rem; } .brief { margin-top:8px; padding-top:8px; } .actions { margin-top:8px; } }
-@media (max-width:374px) { [data-view=custom] .recipe { grid-template-columns:1fr; } .actions button { font-size:.875rem; } .batch { gap:4px; } header { padding-inline:12px; } .brand { font-size:.875rem; } .looks button { padding:0 9px; } .story { font-size:.875rem; } .batch output { min-width:4.6em; } #saved { margin-left:8px; padding:0 9px; } .batch [data-litres], #unit { padding:0 8px; } .actions button { padding:0 13px; } }
+@media (max-width:374px) { [data-view=custom] .recipe { grid-template-columns:1fr; } .actions button { font-size:.875rem; } .batch { gap:4px; } header { padding-inline:12px; } .brand { font-size:.8125rem; } .looks button { padding:0 9px; } .story { font-size:.875rem; } .batch output { min-width:4.6em; } #saved { margin-left:8px; padding:0 9px; } .batch [data-litres], #unit { padding:0 8px; } .actions button { padding:0 13px; } }
 @media (prefers-reduced-motion:reduce) { .wash, .spill { transition:none; } .fade { animation:none; } }
 </style>
 </head>
@@ -122,7 +122,7 @@ main:is(.full *) > .spill { grid-area:1/1/-1/-1; margin-bottom:80px; }
 <canvas id="art" tabindex="0" role="img" aria-label="The drink. Drag to spin and tilt it, tap to splash."></canvas>
 <main>
   <header>
-    <a class="brand" href="https://schneideror.com/" aria-label="MIX &amp; MATCH. Back to the portfolio" title="Portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>MIX &amp; MATCH</a>
+    <a class="brand" href="https://schneideror.com/" aria-label="Let's have a drink. Back to the portfolio" title="Portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Let's have a drink</a>
     <div class="looks" role="group" aria-label="Style"><button type="button">Glossy</button><button type="button">Pop</button><button type="button">Neon</button></div>
   </header>
   <h1></h1>
@@ -439,7 +439,7 @@ function drawSaved() {
 async function send(drinks) {
   const pour = (id,n) => { const u = ingredients[id].unit; return `${n} ${u === "ml" ? u : n === 1 ? one[u] : u} ${ingredients[id].name}`; };
   const text = drinks.map(d => [nameOf(d),...Object.entries(d.items).map(([id,n]) => pour(id,n)),...(self === top ? [location.href.split("#")[0]+toHash(d.items,d.glass,classicOf(d) ? "" : nameOf(d))] : [])].join("\n")).join("\n\n");
-  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { return await navigator.share({title:"MIX & MATCH",text}); } catch (error) { if (error.name === "AbortError") return; } }
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { return await navigator.share({title:"Let's have a drink",text}); } catch (error) { if (error.name === "AbortError") return; } }
   let done = false;
   try { await navigator.clipboard.writeText(text); done = true; }
   catch { const t = node("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); try { done = document.execCommand("copy"); } catch {} t.remove(); }
