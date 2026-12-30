@@ -422,7 +422,7 @@ details p { padding-top:8px; max-width:60ch; }
 .pager .restart { color:var(--cp-accent); padding:0; border-color:var(--cp-accent); }
 .pager .restart > * { display:none; }
 .pager .restart::before { content:"↺"; line-height:1; }
-.surprise, .remix, .dismiss, .reset-theme {
+.surprise, .remix, .dismiss, .reset-theme, .open-shapes {
   display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px;
   padding:0; border:0; border-radius:.625rem; cursor:pointer; background:none;
 }
@@ -434,7 +434,7 @@ details p { padding-top:8px; max-width:60ch; }
 }
 .surprise svg { color:var(--cp-accent); transition:transform .4s; }
 .surprise:hover svg { transform:rotate(30deg) scale(1.1); }
-.surprise:hover, .reset-theme:hover, .dismiss:hover { color:var(--cp-accent); }
+.surprise:hover, .reset-theme:hover, .open-shapes:hover, .dismiss:hover { color:var(--cp-accent); }
 .contact-links { position:relative; }
 .home-hint {
   position:absolute; right:0; bottom:calc(100% + 16px); z-index:3;
@@ -589,7 +589,9 @@ html:has(#gallery[open]) { overflow:hidden; }
 .gallery-actions { margin-top:16px; border-top:1px solid var(--cp-border); }
 .remix { gap:8px; padding:0 16px; background:var(--cp-accent); color:var(--cp-accent-fg); font-weight:600; }
 .remix:hover { background:var(--cp-accent-hover); }
-.reset-theme { color:var(--cp-text-soft); font-size:.9rem; }
+.reset-theme, .open-shapes { color:var(--cp-text-soft); font-size:.9rem; white-space:nowrap; }
+.open-shapes { gap:5px; margin-left:auto; margin-right:12px; }
+@media (max-width:540px), (max-height:460px) and (orientation:landscape) { .gallery-actions .long { display:none; } }
 @media (max-height:460px) and (orientation:landscape) {
   #gallery[open] { display:grid; grid-template-columns:1fr 1fr; align-items:center; }
   .gallery-stage { grid-column:1; grid-row:1/4; }
@@ -1297,7 +1299,8 @@ html:has(#gallery[open]) { overflow:hidden; }
   <div class="gallery-stage"></div>
   <p id="gallery-hint" class="gallery-hint">Drag<span class="keyboard-hint"> or use the arrow keys</span> to rotate. Close to keep this look.</p>
   <div class="gallery-actions">
-    <button class="reset-theme" type="button">Reset to default</button>
+    <button class="reset-theme" type="button" aria-label="Reset to default">Reset<span class="long">&nbsp;to default</span></button>
+    <a class="open-shapes" href="shapes/" target="_blank" rel="noopener" title="Open this look in Shapes" aria-label="Open in Shapes"><span class="long">Open in</span> Shapes <span aria-hidden="true">&#8599;</span></a>
     <button class="remix" type="button" aria-keyshortcuts="S T" title="Shuffle (S or T)">
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h2c5 0 7 10 12 10h2m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-5q2-2 4-2h2m-3-3 3 3-3 3"/></svg>
       Shuffle <kbd aria-hidden="true">S</kbd>
@@ -2215,6 +2218,7 @@ html:has(#gallery[open]) { overflow:hidden; }
     if (surface === gallery) {
       gallery.querySelector("#finish-name").textContent = `${choice.finish} / ${choice.pattern}`;
       gallery.querySelector("#piece-name").textContent = choice.name;
+      gallery.querySelector(".open-shapes").href = `shapes/#${Shapes.slug(choice.name,choice.finish,choice.pattern)}`;
     }
     spinYaw = spinPitch = 0;
     drag = hoverPoint = null;
