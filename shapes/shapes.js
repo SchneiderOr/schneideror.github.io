@@ -29,6 +29,10 @@ const Shapes = (() => {
   const tint = ({from,to},prefix = "") =>
     `color-mix(in srgb,var(--${prefix}${from}) 66%,var(--${prefix}${to}))`;
 
+  // A look's address on the Shapes page, such as "mobius-iris-grid".
+  const slug = (...words) => words.join("-").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase().replaceAll(" ","-");
+
   // A surface maps a ring angle t (0 to 2π) and a strand angle v (-π to π) to [x,y,z].
   const polar = (r,t,z) => [r*cos(t),r*sin(t),z];
   const knot = (loops,lobes) => (t,v) => {
@@ -88,5 +92,5 @@ const Shapes = (() => {
     };
   }
 
-  return {patterns,themes,tint,surfaces,sample,picker};
+  return {patterns,themes,tint,slug,surfaces,sample,picker};
 })();

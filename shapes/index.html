@@ -444,7 +444,7 @@ body:has(#why[open]) main { opacity:0; }
   reduced.addEventListener("change",sync);
 
   // ---- Choosing ----
-  const slug = name => name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replaceAll(" ","-");
+  const {slug} = Shapes;
   let look = {};
   function fromHash() {
     const hash = location.hash.slice(1);
@@ -455,7 +455,7 @@ body:has(#why[open]) main { opacity:0; }
     }
     return null;
   }
-  const hashOf = l => `#${slug(l.name)}-${slug(l.finish)}-${l.pattern}`;
+  const hashOf = l => `#${slug(l.name,l.finish,l.pattern)}`;
   const known = l => l && names.includes(l.name) && finishes.some(f => f.name === l.finish) && patterns.includes(l.pattern);
   function remember() {
     try { localStorage.setItem(storageKey,JSON.stringify({...look,yaw,pitch,target})); } catch {}
