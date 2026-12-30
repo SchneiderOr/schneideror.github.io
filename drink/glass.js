@@ -11,11 +11,17 @@ const shapes = {
   rocks:{out:[[0,0],[1.0,0],[1.1,.04],[1.15,.14],[1.3,2.45]],in:[[0,.36],[.85,.36],[1.0,.42],[1.05,.55],[1.2,2.45]],cuts:14,cutTop:1.25},
   coupe:{out:[...foot(1.55),...curve([[.22,1.58],[.78,1.72],[1.28,1.98],[1.52,2.32],[1.58,2.72]])],in:curve([[0,1.68],[.55,1.74],[1.1,1.96],[1.4,2.28],[1.5,2.72]])},
   martini:{out:[...foot(1.45),...curve([[.2,1.5],[.95,2.2],[1.7,2.95]])],in:[[0,1.62],[.1,1.66],[1.62,2.95]]},
-  highball:{out:[[0,0],[.78,0],[.87,.04],[.9,.14],[1.0,3.3]],in:[[0,.34],[.66,.34],[.78,.4],[.82,.52],[.92,3.3]],cuts:12,cutTop:1.7},
-  margarita:{out:[...foot(1.25),...curve([[.22,1.28],[.66,1.4],[.85,1.68],[.92,1.92],[1.1,2.04],[1.46,2.2],[1.66,2.48],[1.72,2.8]])],in:curve([[0,1.38],[.5,1.45],[.75,1.7],[.82,1.96],[1.02,2.13],[1.38,2.28],[1.57,2.52],[1.63,2.8]])}
+  highball:{out:[[0,0],[.78,0],[.87,.04],[.9,.14],[1.0,3.05]],in:[[0,.34],[.66,.34],[.78,.4],[.82,.52],[.92,3.05]],cuts:12,cutTop:1.6},
+  margarita:{out:[...foot(1.25),...curve([[.22,1.28],[.66,1.4],[.85,1.68],[.92,1.92],[1.1,2.04],[1.46,2.2],[1.66,2.48],[1.72,2.8]])],in:curve([[0,1.38],[.5,1.45],[.75,1.7],[.82,1.96],[1.02,2.13],[1.38,2.28],[1.57,2.52],[1.63,2.8]])},
+  // What a drink is made in. Jugs are far bigger than they look, so what floats in them is drawn smaller.
+  mixing:{out:[[0,0],[1.05,0],[1.16,.05],[1.2,.16],[1.22,2.85]],in:[[0,.3],[.95,.3],[1.07,.36],[1.1,.48],[1.12,2.85]],spout:.3,mini:.85},
+  shaker:{out:[[0,0],[.8,0],[.86,.04],[.88,.12],[1.2,2.5]],in:[[0,.2],[.7,.2],[.79,.26],[.81,.36],[1.12,2.5]],mini:.8,lid:true},
+  blender:{out:[[0,.62],[.8,.62],[.84,.66],[.88,.78],[1.22,3]],in:[[0,.78],[.7,.78],[.78,.84],[.81,.94],[1.14,3]],mini:.8,motor:true},
+  jug:{out:[[0,0],[.98,0],[1.08,.05],[1.11,.16],[1.0,2.75]],in:[[0,.26],[.88,.26],[.99,.32],[1.02,.44],[.92,2.75]],spout:.32,handle:true,mini:.6},
+  bigjug:{out:[[0,0],[1.28,0],[1.39,.06],[1.43,.18],[1.27,3.2]],in:[[0,.28],[1.16,.28],[1.29,.35],[1.33,.48],[1.18,3.2]],spout:.38,handle:true,mini:.58}
 };
 for (const s of Object.values(shapes)) {
-  s.low = s.in[0][1]; s.tall = s.high = s.in.at(-1)[1];
+  s.mini ??= 1; s.wide = max(...s.out.map(p => p[0]))+(s.handle ? .6 : 0); s.low = s.in[0][1]; s.tall = s.high = s.in.at(-1)[1];
   s.r = y => {
     for (let i=1;i<s.in.length;i++) { const [a,b] = s.in[i-1],[c,d] = s.in[i]; if (y <= d && d > b) return a+(c-a)*clamp((y-b)/(d-b),0,1); }
     return s.in.at(-1)[0];
@@ -207,11 +213,34 @@ export function createBar(canvas,{onSpill} = {}) {
   const liquidM = material("liquid"), foamM = material("foam"), iceM = material("ice"), liquid = new THREE.Mesh(skin(),liquidM), foam = new THREE.Mesh(skin(),foamM);
   liquid.renderOrder = 3; foam.renderOrder = 2; rig.add(liquid,foam);
   // ---- Glass ----
+  const steel = material("solid","#c3ccd6","#4f5966",{gloss:.8}), dark = material("solid","#4a4f5c","#1c1f28",{gloss:.8});
+  function fittings(group,s) {
+    if (s.handle) {
+      const y = s.tall, r = s.out.at(-1)[0], c = new THREE.CatmullRomCurve3([V(r-.03,y*.86,0),V(r+.4,y*.88,0),V(r+.56,y*.68,0),V(r+.48,y*.42,0),V(r+.12,y*.24,0),V(r+.05,y*.23,0)]);
+      const h = new THREE.Mesh(new THREE.TubeGeometry(c,40,.1,14),material("glass","#fff","#fff",{front:2.2})); h.renderOrder = 5; group.add(h);
+    }
+    if (s.motor) group.add(part(new THREE.LatheGeometry([[0,0],[1.05,0],[1.1,.05],[1.02,.52],[.92,.62],[0,.62]].map(([x,y]) => new THREE.Vector2(x,y)),48),dark),part(new THREE.CylinderGeometry(.13,.13,.08,28).rotateX(PI/2).translate(0,.3,1.05),steel));
+    if (s.lid) {
+      const t = s.tall, r = s.out.at(-1)[0]+.05, lid = part(new THREE.LatheGeometry([[r,t-.22],[r+.03,t-.18],[r+.02,t+.05],[r*.86,t+.3],[r*.5,t+.5],[r*.42,t+.56],[r*.44,t+.86],[r*.34,t+.94],[0,t+.95]].map(([x,y]) => new THREE.Vector2(x,y)),56),steel);
+      lid.visible = false; group.userData.lid = lid; group.add(lid);
+    }
+  }
+  // Measuring marks, printed on opposite sides of the glass.
+  function scale(group,s,{holds,every,label}) {
+    if (group.userData.marks) return; group.userData.marks = true;
+    const c = document.createElement("canvas"), g = c.getContext("2d"), y0 = s.low, y1 = s.high; c.width = 384; c.height = 1024; g.fillStyle = "#fff"; g.font = "700 62px 'Segoe UI',-apple-system,sans-serif"; g.textBaseline = "middle";
+    for (let ml=every/2;ml<holds*.93;ml+=every/2) { const y = 1024*(1-(s.level(ml/holds)-y0)/(y1-y0)), whole = Math.round(ml/every)*every === ml; g.fillRect(20,y-4,whole ? 110 : 56,8); if (whole) g.fillText(label(ml),146,y); }
+    const map = new THREE.CanvasTexture(c); map.anisotropy = 4; map.colorSpace = THREE.SRGBColorSpace;
+    const at = y => { for (let i=1;i<s.out.length;i++) { const [a,b] = s.out[i-1],[q,d] = s.out[i]; if (y <= d && d > b) return a+(q-a)*(y-b)/(d-b); } return s.out.at(-1)[0]; }, span = .95;
+    for (const turn of [0,PI]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(at(y1)+.015,at(y0)+.015,y1-y0,24,1,true,turn-span/2,span).translate(0,(y0+y1)/2,0),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:.95})); m.renderOrder = 7; group.add(m); }
+  }
   const shells = {}, saltM = material("solid","#ffffff","#dfe6ee",{gloss:.6});
   for (const [id,s] of Object.entries(shapes)) {
     const [r,y] = s.out.at(-1), [r2] = s.in.at(-1), pts = [...s.out,[r-.01,y+.035],[(r+r2)/2,y+.05],[r2+.01,y+.035],...[...s.in].reverse()].map(([a,b]) => new THREE.Vector2(a,b));
-    const g = new THREE.LatheGeometry(pts,72), o = {cuts:s.cuts ?? 0,cutTop:s.cutTop ?? 0}, a = new THREE.Mesh(g,material("glass","#fff","#fff",{...o,side:THREE.BackSide,front:.35})), b = new THREE.Mesh(g,material("glass","#fff","#fff",o)); a.renderOrder = 1; b.renderOrder = 5;
-    shells[id] = new THREE.Group(); shells[id].add(a,b);
+    const g = new THREE.LatheGeometry(pts,72);
+    if (s.spout) { const p = g.attributes.position; for (let i=0;i<p.count;i++) { const x = p.getX(i), z = p.getZ(i), q = hypot(x,z), k = max(0,p.getY(i)/s.tall-.8)/.2, f = 1+k*k*exp(-((Math.atan2(z,-x)/.3)**2))*s.spout/max(q,.1); if (q > .5) p.setXYZ(i,x*f,p.getY(i)+(f-1)*.12,z*f); } g.computeVertexNormals(); }
+    const o = {cuts:s.cuts ?? 0,cutTop:s.cutTop ?? 0}, a = new THREE.Mesh(g,material("glass","#fff","#fff",{...o,side:THREE.BackSide,front:.35})), b = new THREE.Mesh(g,material("glass","#fff","#fff",o)); a.renderOrder = 1; b.renderOrder = 5;
+    shells[id] = new THREE.Group(); shells[id].add(a,b); fittings(shells[id],s);
     const salt = new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),saltM,260), m = new THREE.Object3D();
     for (let i=0;i<260;i++) { const t = i*2.39996, q = r+.03+(random()-.6)*.09; m.position.set(cos(t)*q,y+.05-random()**2*.22,sin(t)*q); m.rotation.set(random()*3,random()*3,0); m.scale.setScalar(.025+random()*.035); m.updateMatrix(); salt.setMatrixAt(i,m.matrix); }
     salt.renderOrder = 6; salt.frustumCulled = false; shells[id].userData.salt = salt; shells[id].add(salt); shells[id].visible = false; spinner.add(shells[id]);
@@ -230,8 +259,9 @@ export function createBar(canvas,{onSpill} = {}) {
   // ---- Things in the drink ----
   let bodies = [];
   function add(kind,high = true) {
-    if (bodies.filter(b => b.kind === kind).length >= (kind === "ice" ? 9 : 3)) { const old = bodies.find(b => b.kind === kind); rig.remove(old.view); bodies.splice(bodies.indexOf(old),1); }
-    const b = {kind,...fruits[kind]()}; if (b.ice) { b.view.material = iceM; const k = min(1,shape.r(level < shape.low+.3 ? want : level)/1.1); b.view.scale.setScalar(k); b.size *= k; b.wide *= k; }
+    if (bodies.filter(b => b.kind === kind).length >= (kind === "ice" ? drink.ice+7 : 3)) { const old = bodies.find(b => b.kind === kind); rig.remove(old.view); bodies.splice(bodies.indexOf(old),1); }
+    const b = {kind,...fruits[kind]()}; if (b.ice) b.view.material = iceM;
+    { const k = shape.mini*(b.ice ? min(1,shape.r(level < shape.low+.3 ? want : level)/1.1) : 1); b.view.scale.setScalar(k); b.size *= k; b.wide *= k; b.drop *= k; }
     const wide = max(.02,shape.r(level)-b.wide), a = random()*7, r = wide*.7*random(); b.p = V(cos(a)*r,high ? shape.high+1.6+random()*.5 : level,sin(a)*r+(kind === "orange" || kind === "lime" ? wide*.4 : 0)); b.v = V(0,high ? -2 : 0,0); b.turn = random()*(b.ice ? 6 : .8)-.4; b.w = 0; b.lean = V(b.ice ? random() : 0,0,b.ice ? random() : 0); b.wet = !high; b.age = 0; rig.add(b.view); bodies.push(b); return b;
   }
   function spray(x,y,z,vx,vy,vz,size) { const d = flying[nextDrop++%flying.length]; d.life = 1.6; d.s = size; d.p.set(slide+x,y,z); d.v.set(vx,vy,vz); }
@@ -239,7 +269,7 @@ export function createBar(canvas,{onSpill} = {}) {
     push(x,z,-power*2.4,.3); const y = surface(x,z);
     for (let i=0;i<min(16,4+power*7);i++) { const d = flying[nextDrop++%flying.length], a = random()*2*PI, s = .5+random()*power*.9; d.life = 1.4; d.s = .03+random()*.05; d.p.set(rig.position.x+x+cos(a)*.15,y+.05,z+sin(a)*.15); d.v.set(cos(a)*s*.55,1.8+random()*power*2.3,sin(a)*s*.55); }
   }
-  let yaw = .5, spin = 0, pitch = .24, pitchTo = .24, held = false, still = false, squash = 0, squashV = 0, lean = 0, leanV = 0, tilt = 0, tiltMax = .3, slide = 0, serving = 0, lost = 0, told = 0, shaking = 0, swap = null, lastSpin = 0;
+  let yaw = .5, spin = 0, pitch = .24, pitchTo = .24, held = false, still = false, squash = 0, squashV = 0, lean = 0, leanV = 0, tilt = 0, tiltMax = .3, slide = 0, serving = 0, lost = 0, told = 0, shaking = -1, swap = null, lastSpin = 0;
   const tones = {liquid:[new THREE.Color(),new THREE.Color()],foam:[new THREE.Color(),new THREE.Color()]}, white = new THREE.Color("#fff");
   function dress(now) {
     const {color,deep,foam:head,slush} = drink, [a,b] = tones.liquid, [c,d] = tones.foam;
@@ -247,7 +277,7 @@ export function createBar(canvas,{onSpill} = {}) {
     want = shape.level(clamp(drink.share,.004,1)); mound = slush ? .34 : 0;
     tiltMax = clamp(Math.atan((shape.high-want)/shape.r(want))*.95+.05,.12,.42);
     foam.visible = !!(head || slush) && drink.share > .02; liquid.visible = drink.share > .02;
-    for (const [k,s] of Object.entries(shells)) { s.visible = shapes[k] === shape; s.userData.salt.visible = !!drink.salt; }
+    for (const [k,s] of Object.entries(shells)) { s.visible = shapes[k] === shape; s.userData.salt.visible = !!drink.salt; if (s.visible && drink.marks) scale(s,shape,drink.marks); }
     tint(now ? 1 : 0);
   }
   function tint(k) {
@@ -259,7 +289,7 @@ export function createBar(canvas,{onSpill} = {}) {
   // Anything dropped in beyond the recipe pushes the drink up. Past the rim it runs over, and what's left settles level.
   const bulk = b => (b.ice ? 1.7*(2*.4*b.size/.44)**3 : b.size**2)*.95/shape.volume;
   function fillUp(dt) {
-    let share = drink.share; const spare = {ice:drink.ice}; for (const k of drink.garnish) spare[k] = 1;
+    let share = drink.share; const spare = {ice:drink.ice}; for (const k of drink.garnish) spare[k] = (spare[k] ?? 0)+1;
     for (const b of bodies) if (spare[b.kind] > 0) spare[b.kind]--; else if (b.wet) share += bulk(b);
     const over = share-lost-1; let top = clamp(share-lost,.004,1);
     want = shape.level(top);
@@ -320,12 +350,13 @@ export function createBar(canvas,{onSpill} = {}) {
     { const to = lost > .003 ? shape.out[1][0]*(1.05+min(.5,lost*1.4)) : 0, q = puddle.scale.x+(to-puddle.scale.x)*(1-exp(-dt*3)); puddle.scale.set(max(.001,q),max(.001,q*.94),1); puddle.visible = q > .05; puddle.position.x = slide; puddle.material.color.copy(dropM.uniforms.color.value); }
     spinner.rotation.y = yaw; rig.rotation.z = lean; { const m = shape.tall*.5; rig.position.set(slide+sin(lean)*m,m*(1-cos(lean))+abs(lean)*.25,0); } rig.updateMatrixWorld(); rig.scale.set(1-squash*.5,1+squash,1-squash*.5);
     for (const m of glints) { const {a,u,k} = m.userData, y = k < 4 ? shape.high+.03 : shape.low*.3+(shape.high-.2)*u, r = k < 4 ? shape.out.at(-1)[0] : shape.r(max(shape.low,y))+.09, t = a+yaw, f = max(0,sin(t*2+k)*cos(t-.6))**7*(.7+.3*sin(time.value*9+k)); m.position.set(sin(t)*r,y,cos(t)*r); m.quaternion.copy(rig.quaternion).invert().multiply(camera.quaternion); m.scale.setScalar(max(.0001,f*(k < 4 ? .34 : .22))*(cos(t) > -.2 ? 1 : 0)); }
-    // Fit the whole glass at any viewing angle, foot and rim included, with clear space around it.
-    const wide = shape.out.reduce((m,p) => max(m,p[0]),0), T = Math.tan(camera.fov*PI/360), rim = shape.out.at(-1)[0], base = shape.out.reduce((m,p) => p[1] < .2 ? max(m,p[0]) : m,0);
-    const up = shape.tall/2*cos(pitch)+rim*sin(pitch)+.12, down = shape.tall/2*cos(pitch)+base*sin(pitch)+.12, half = (up+down)/2;
-    const far = max(half/T/box.bh*box.h,(wide+.15)/T/(box.bw/box.h))*1.03+wide*.6;
+    // One camera for every drink: the same ground line and the same scale, whatever is being shown.
+    const T = Math.tan(camera.fov*PI/360), rim = 1.45, base = 1.1, tall = 3.05;
+    const up = tall/2*cos(pitch)+rim*sin(pitch)+.12, down = tall/2*cos(pitch)+base*sin(pitch)+.12, half = (up+down)/2;
+    const far = max(half/T/box.bh*box.h,(max(1.72,shape.wide)+.15)/T/(box.bw/box.h))*1.02+1;
+    { const lid = shells[drink.glass].userData.lid; if (lid) { const on = shaking > -.25; lid.visible = on; lid.position.y = shaking > 0 ? max(0,(shaking-1.45)*7) : -shaking*9; } }
     shade.scale.set((shape.out[1][0]+.25)*1.5,(shape.out[1][0]+.25)*1.5,1); shade.position.x = slide;
-    camera.aspect = box.w/box.h; const mid = shape.tall/2, off = (up-down)/2, cy = mid+off*cos(pitch), cz = -off*sin(pitch); camera.position.set(0,cy+sin(pitch)*far,cz+cos(pitch)*far); camera.lookAt(0,cy,cz); camera.setViewOffset(box.w,box.h,(.5-box.x)*box.w,(.5-box.y)*box.h,box.w,box.h);
+    camera.aspect = box.w/box.h; const mid = tall/2, off = (up-down)/2, cy = mid+off*cos(pitch), cz = -off*sin(pitch); camera.position.set(0,cy+sin(pitch)*far,cz+cos(pitch)*far); camera.lookAt(0,cy,cz); camera.setViewOffset(box.w,box.h,(.5-box.x)*box.w,(.5-box.y)*box.h,box.w,box.h);
     renderer.render(scene,camera);
   }
   let last = 0, slow = 0, ratio = 1;
@@ -335,7 +366,7 @@ export function createBar(canvas,{onSpill} = {}) {
     // Drop resolution rather than frames on a slow phone.
     slow = slow*.96+(raw > .024 ? .04 : 0); if (slow > .65 && ratio > 1.5) { ratio = max(1.5,ratio-.5); slow = 0; renderer.setPixelRatio(ratio); renderer.setSize(box.w,box.h,false); }
     if (!held) { spin += ((still ? 0 : .35)*sign(spin || 1)-spin)*(1-exp(-dt*1.1)); pitch += (pitchTo-pitch)*(1-exp(-dt*3)); yaw += spin*dt; }
-    if (shaking > 0) { shaking -= dt; leanV += sin(time.value*34)*42*dt; squashV += sin(time.value*41)*20*dt; if (random() < .3) push((random()-.5)*R,(random()-.5)*R,(random()-.5)*2.5,.25); }
+    if (shaking > -.3) shaking -= dt; if (shaking > 0 && shaking < 1.45) { leanV += sin(time.value*34)*42*dt; squashV += sin(time.value*41)*20*dt; if (random() < .3) push((random()-.5)*R,(random()-.5)*R,(random()-.5)*2.5,.25); }
     leanV += (-120*(lean-tilt)-9*leanV+(spin-lastSpin)*.5)*dt; lean = clamp(lean+leanV*dt,-tiltMax,tiltMax); lastSpin = spin;
     squashV += (-260*squash-11*squashV)*dt; squash = clamp(squash+squashV*dt,-.14,.14);
     if (swap) { swap.t += dt; const u = swap.t/.32; if (!swap.done && u >= 1) { swap.done = true; pourIn(swap.next); spin = 9*swap.way; } const x = swap.done ? max(0,2-u)**3*swap.way : -(min(1,u)**3)*swap.way; slide = x*5; if (u > 2) { swap = null; slide = 0; } }
@@ -352,7 +383,7 @@ export function createBar(canvas,{onSpill} = {}) {
       else if (way || shapes[next.glass] !== shape) swap = {next,way:way || 1,t:0,done:false};
       else amend(next);
     },
-    act(kind) { if (still) return; if (kind === "shake") shaking = 1.3; else spin = kind === "blend" ? 18 : 9; },
+    act(kind) { if (still) return; if (kind === "shake") shaking = 1.7; else spin = kind === "blend" ? 18 : 9; },
     add,setLook(n) { look.value = n; },
     // Where the glass should sit, as a rectangle in page pixels. It glides there.
     setView(w,hh,b,r) {

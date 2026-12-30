@@ -422,7 +422,7 @@ details p { padding-top:8px; max-width:60ch; }
 .pager .restart { color:var(--cp-accent); padding:0; border-color:var(--cp-accent); }
 .pager .restart > * { display:none; }
 .pager .restart::before { content:"↺"; line-height:1; }
-.surprise, .remix, .dismiss, .reset-theme, .open-shapes {
+.surprise, .remix, .dismiss, .reset-theme, .open-shapes, .open-drinks {
   display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px;
   padding:0; border:0; border-radius:.625rem; cursor:pointer; background:none;
 }
@@ -434,7 +434,7 @@ details p { padding-top:8px; max-width:60ch; }
 }
 .surprise svg { color:var(--cp-accent); transition:transform .4s; }
 .surprise:hover svg { transform:rotate(30deg) scale(1.1); }
-.surprise:hover, .reset-theme:hover, .open-shapes:hover, .dismiss:hover { color:var(--cp-accent); }
+.surprise:hover, .reset-theme:hover, .open-shapes:hover, .open-drinks:hover, .dismiss:hover { color:var(--cp-accent); }
 .contact-links { position:relative; }
 .home-hint {
   position:absolute; right:0; bottom:calc(100% + 16px); z-index:3;
@@ -589,9 +589,14 @@ html:has(#gallery[open]) { overflow:hidden; }
 .gallery-actions { margin-top:16px; border-top:1px solid var(--cp-border); }
 .remix { gap:8px; padding:0 16px; background:var(--cp-accent); color:var(--cp-accent-fg); font-weight:600; }
 .remix:hover { background:var(--cp-accent-hover); }
-.reset-theme, .open-shapes { color:var(--cp-text-soft); font-size:.9rem; white-space:nowrap; }
-.open-shapes { gap:5px; margin-left:auto; margin-right:12px; }
-@media (max-width:540px), (max-height:460px) and (orientation:landscape) { .gallery-actions .long { display:none; } }
+.reset-theme, .open-shapes, .open-drinks { color:var(--cp-text-soft); font-size:.9rem; white-space:nowrap; }
+.open-shapes, .open-drinks { gap:5px; margin-right:12px; }
+.open-shapes { margin-left:auto; }
+@media (max-width:540px), (max-height:460px) and (orientation:landscape) {
+  .gallery-actions { flex-wrap:wrap; row-gap:4px; }
+  .gallery-actions::after { content:""; order:1; flex-basis:100%; }
+  .open-shapes, .open-drinks { order:2; margin:0; }
+}
 @media (max-height:460px) and (orientation:landscape) {
   #gallery[open] { display:grid; grid-template-columns:1fr 1fr; align-items:center; }
   .gallery-stage { grid-column:1; grid-row:1/4; }
@@ -716,7 +721,7 @@ html:has(#gallery[open]) { overflow:hidden; }
 @media (max-width: 440px) {
   .social-link { justify-content:center; min-width:36px; font-size:0; }
   .social-icon { display:block; }
-  .topbar nav { gap:clamp(6px,calc(12vw - 32px),16px); }
+  .topbar nav { gap:clamp(4px,calc(8vw - 22px),12px); }
   .pager [role="status"] { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
   .transport { gap:4px; padding-inline:0; }
   .deck .project a { flex-wrap:wrap; gap:4px 12px; padding-block:12px; }
@@ -726,6 +731,8 @@ html:has(#gallery[open]) { overflow:hidden; }
   .transport span { display:none; }
   nav { gap:6px; }
   nav a { font-size:.74rem; }
+  .social-link { min-width:30px; }
+  nav .email-link { width:32px; }
   .topbar { gap:4px; width:calc(100% - 24px); }
   .deck footer .wrap { width:calc(100% - 20px); }
   .modes svg { display:none; }
@@ -836,6 +843,7 @@ html:has(#gallery[open]) { overflow:hidden; }
       <a href="#work" aria-label="Now: current work">Now</a>
       <a href="#experience" aria-label="Before: past experience">Before</a>
       <a class="after-link" href="#interests" aria-label="Always: personal interests">Always</a>
+      <a class="drinks-link" href="drink/" aria-label="Drinks: Let's have a drink">Drinks</a>
       <a class="social-link" aria-label="GitHub" href="https://github.com/SchneiderOr" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">&#8599;</span>
         <svg class="social-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21v-3c-4 1-4-2-6-2m12 5v-3c0-1-.3-1.7-1-2 4-.5 7-2 7-7 0-1.4-.6-2.5-1.5-3.4.4-1.2.4-2.2 0-3.6-1.6 0-3.1.8-4.3 1.7a15 15 0 0 0-6.4 0C7.6 2.8 6.1 2 4.5 2c-.4 1.4-.4 2.4 0 3.6C3.6 6.5 3 7.6 3 9c0 5 3 6.5 7 7-.7.3-1 1-1 2"/></svg>
       </a>
@@ -1301,6 +1309,7 @@ html:has(#gallery[open]) { overflow:hidden; }
   <div class="gallery-actions">
     <button class="reset-theme" type="button" aria-label="Reset to default">Reset<span class="long">&nbsp;to default</span></button>
     <a class="open-shapes" href="shapes/" target="_blank" rel="noopener" title="Open this look in SHAPES">SHAPES <span aria-hidden="true">&#8599;</span></a>
+    <a class="open-drinks" href="drink/" target="_blank" rel="noopener">Let's have a drink <span aria-hidden="true">&#8599;</span></a>
     <button class="remix" type="button" aria-keyshortcuts="S T" title="Shuffle (S or T)">
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h2c5 0 7 10 12 10h2m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-5q2-2 4-2h2m-3-3 3 3-3 3"/></svg>
       Shuffle <kbd aria-hidden="true">S</kbd>
