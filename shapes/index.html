@@ -172,6 +172,7 @@ kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px
     </div>
   </div>
 </main>
+<script src="shapes.js"></script>
 <script>
 {
   const $ = s => document.querySelector(s);
@@ -179,83 +180,29 @@ kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px
   const root = document.documentElement;
   const canvas = $("#art"), ctx = canvas.getContext("2d");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const storageKey = "or-schneider.shapes.v1";
+  const storageKey = "shapes.v1";
 
   // ---- Looks ----
-  const patterns = ["dots","lines","grid","weave"];
-  const finishes = [
-    ["Bloom","Blush","accent","accent",16],
-    ["Ember","Paprika","danger","danger",21],
-    ["Amber","Marigold","warning","warning",17],
-    ["Orchard","Pistachio","success","warning",20],
-    ["Pine","Meadow","success","success",16],
-    ["Midnight","Porcelain","link","text",22],
-    ["Aubergine","Iris","accent","link",22],
-    ["Copper","Apricot","warning","danger",23],
-    ["Graphite","Ink","text","text",10],
-    ["Rosewood","Sorbet","accent","warning",24],
-    ["Cinder","Parchment","text","warning",13],
-    ["Mulberry","Petal","danger","accent",25]
-  ].flatMap(([dark,day,a,b,weight]) => [dark,day].map((name,j) => ({
-    name, theme:j ? "light" : "dark", weight,
-    tint:`color-mix(in srgb,var(--${a}) 66%,var(--${b}))`
-  }))).sort((a,b) => (a.theme === "light")-(b.theme === "light"));
+  const {patterns} = Shapes;
+  const finishes = [...Shapes.themes].sort((a,b) => (a.theme === "light")-(b.theme === "light"));
   function wear(element,name) {
     const finish = finishes.find(f => f.name === name);
     element.dataset.theme = finish.theme;
-    element.style.setProperty("--tint",finish.tint);
+    element.style.setProperty("--tint",Shapes.tint(finish));
     element.style.setProperty("--weight",`${finish.weight}%`);
   }
 
-  // ---- Shapes: each maps a ring angle t and a strand angle v to a point ----
-  const polar = (r,t,z) => [r*cos(t),r*sin(t),z];
-  const knot = (loops,lobes) => (t,v) => {
-    const u = lobes*t;
-    return polar(2+.76*cos(u)+.44*cos(v),loops*t,1.23*sin(u)+.44*sin(v));
-  };
-  const flower = petals => (t,v) => {
-    const r = .22+.78*(v+PI)/(2*PI);
-    const wave = cos(petals*t+1.7*r);
-    return polar(r*(2.3+.68*wave),t,1.6*r*r+.68*r*wave);
-  };
+  // ---- Shapes ----
   const pieces = {
     "Trefoil":(t,v) => {
       const a = Math.atan2(-sin(t)+4*sin(2*t),cos(t)+4*cos(2*t)), w = .6;
       return [sin(t)+2*sin(2*t)-w*cos(v)*sin(a),cos(t)-2*cos(2*t)+w*cos(v)*cos(a),-sin(3*t)+w*sin(v)];
     },
-    "Silk orbit":knot(2,3), "Fivefold":knot(2,5), "Spindle":knot(3,4),
-    "Solar flare":knot(3,7), "Tidal bloom":knot(1,6),
-    "Anemone":flower(5), "Lotus":flower(8), "Dahlia":flower(13),
-    "Möbius":(t,v)=>polar(2+.45*v*cos(t/2),t,.45*v*sin(t/2)),
-    "Ripple":(t,v)=>polar(2+.85*cos(v),t,.75*sin(v)+.75*cos(6*t)),
-    "Helix":(t,v)=>[1.2*cos(3*t)+.42*cos(v),t-PI,1.2*sin(3*t)+.42*sin(v)],
-    "Infinity":(t,v)=>[2.7*cos(t),1.46*sin(2*t)+.52*cos(v),sin(t)+.52*sin(v)],
-    "Lantern":(t,v)=>polar((2.2+.3*cos(12*t))*cos(v/2),t,2.6*sin(v/2)),
-    "Nautilus":(t,v)=>polar((.48+.72*cos(v))*(t+.3),2.4*t,.68*(t+.3)*sin(v)),
-    "Pulse":(t,v)=>[16*sin(t)**3,-13*cos(t)+5*cos(2*t)+2*cos(3*t)+cos(4*t),2*v*cos(t/2)],
-    "Saddle":(t,v)=>[t-PI,v,1.1*sin(t*2)+1.2*sin(v*2)],
-    "Fountain":(t,v)=>polar(.5+.23*v*v,t,v+.25*sin(7*t)),
-    "Pinwheel":(t,v)=>polar(2+.85*cos(4*t+v),t+v*.34,1.5*sin(v)),
-    "Supernova":(t,v)=>polar((2.2+.7*sin(8*t)*cos(3*v))*cos(v/2),t,2*sin(v/2)),
-    "Vortex":(t,v)=>polar(1.9+.92*sin(3*t+v),t,1.3*cos(3*t+v)+.45*sin(5*t)),
-    "Saturn":(t,v)=>abs(v)<2 ? polar(1.55*cos(v*.8),t,1.55*sin(v*.8)) : polar(abs(v),t,.4*sin(t)),
-    "Crown":(t,v)=>polar(2+.15*v,t,.42*v*(1+.55*cos(6*t))+.5*cos(6*t)),
-    "Echo":(t,v)=>polar(2+.44*cos(v),3*t,1.5*cos(t)+.38*sin(v)),
-    "Hourglass":(t,v)=>polar(.32+.74*abs(v),t+.2*v,v)
+    ...Shapes.surfaces
   };
   const names = Object.keys(pieces);
   const RINGS = 252, STRANDS = 38, COUNT = RINGS*STRANDS;
-  function sampleSurface(surface) {
-    const points = new Float32Array(COUNT*3);
-    let radius = 0;
-    for (let i=0,n=0;i<RINGS;i++) for (let j=0;j<STRANDS;j++) {
-      const p = surface(i/RINGS*2*PI,j/STRANDS*2*PI-PI);
-      radius = max(radius,hypot(...p));
-      for (const value of p) points[n++] = value;
-    }
-    // Fit the full rotation envelope, even for asymmetric shapes.
-    return points.map(value => value*3.55/radius);
-  }
+  const sampleSurface = surface => Shapes.sample(surface,RINGS,STRANDS);
 
   // ---- Drawing ----
   let points, morph = null, fadingUntil = 0;
@@ -514,20 +461,9 @@ kbd { font:.72rem/1.5 Consolas,ui-monospace,monospace; padding:0 6px; border:1px
     try { history.replaceState(null,"",hashOf(look)); } catch {}
     remember();
   }
-  // Draw from a bag, so every option comes up once before any repeats.
-  function picker(choices,current) {
-    let bag = [];
-    return () => {
-      if (!bag.length) bag = [...choices];
-      const fresh = bag.filter(choice => choice !== current());
-      const pick = fresh[Math.floor(random()*fresh.length)] ?? choices.find(c => c !== current());
-      bag = bag.filter(choice => choice !== pick);
-      return pick;
-    };
-  }
-  const nextName = picker(names,() => look.name);
-  const nextFinish = picker(finishes.map(f => f.name),() => look.finish);
-  const nextPattern = picker(patterns,() => look.pattern);
+  const nextName = Shapes.picker(names,() => look.name);
+  const nextFinish = Shapes.picker(finishes.map(f => f.name),() => look.finish);
+  const nextPattern = Shapes.picker(patterns,() => look.pattern);
   function shuffle() {
     show({name:nextName(),finish:nextFinish(),pattern:nextPattern()},
       {yaw:(random()-.5)*.9,pitch:(random()-.5)*1.15});

@@ -39,6 +39,7 @@
   }
 }
 </script>
+<script src="shapes/shapes.js"></script>
 <script>
   if (!["light", "dark"].includes(new URLSearchParams(location.search).get("clawpilotTheme"))) {
     document.documentElement.dataset.theme = "dark";
@@ -52,31 +53,14 @@
   }
   const originalTheme = document.documentElement.dataset.theme;
   const storageKey = "or-schneider.surprise.v1";
-  const patterns = ["dots","lines","grid","weave"];
-  const finishes = [
-    ["Bloom","Blush","accent","accent",16],
-    ["Ember","Paprika","danger","danger",21],
-    ["Amber","Marigold","warning","warning",17],
-    ["Orchard","Pistachio","success","warning",20],
-    ["Pine","Meadow","success","success",16],
-    ["Midnight","Porcelain","link","text",22],
-    ["Aubergine","Iris","accent","link",22],
-    ["Copper","Apricot","warning","danger",23],
-    ["Graphite","Ink","text","text",10],
-    ["Rosewood","Sorbet","accent","warning",24],
-    ["Cinder","Parchment","text","warning",13],
-    ["Mulberry","Petal","danger","accent",25]
-  ].flatMap(([dark,day,a,b,weight]) => [dark,day].map((name,j) => ({
-    name, theme:j ? "light" : "dark", weight,
-    tint:`color-mix(in srgb,var(--cp-${a}) 66%,var(--cp-${b}))`
-  })));
+  const {patterns, themes:finishes} = Shapes;
   function applyFinish(html,choice) {
     const finish = finishes.find(item => item.name === choice?.finish);
     if (finish && patterns.includes(choice.pattern)) {
       html.dataset.finish = finish.name;
       html.dataset.theme = finish.theme;
       html.dataset.pattern = choice.pattern;
-      html.style.setProperty("--cp-tint",finish.tint);
+      html.style.setProperty("--cp-tint",Shapes.tint(finish,"cp-"));
       html.style.setProperty("--tint-weight",`${finish.weight}%`);
     } else {
       html.dataset.theme = originalTheme;
@@ -2167,65 +2151,19 @@ html:has(#gallery[open]) { overflow:hidden; }
   const placeholder = document.createElement("canvas");
   placeholder.setAttribute("aria-hidden","true");
   const stage = gallery.querySelector(".gallery-stage");
-  const polar = (r,t,z) => [r*cos(t),r*sin(t),z];
-  const knot = (loops,lobes) => (t,v) => {
-    const u = lobes*t;
-    return polar(2+.76*cos(u)+.44*cos(v),loops*t,1.23*sin(u)+.44*sin(v));
-  };
-  const flower = petals => (t,v) => {
-    const r = .22+.78*(v+PI)/(2*PI);
-    const wave = cos(petals*t+1.7*r);
-    return polar(r*(2.3+.68*wave),t,1.6*r*r+.68*r*wave);
-  };
-  const pieces = {
-    "Silk orbit":knot(2,3), "Fivefold":knot(2,5), "Spindle":knot(3,4),
-    "Solar flare":knot(3,7), "Tidal bloom":knot(1,6),
-    "Anemone":flower(5), "Lotus":flower(8), "Dahlia":flower(13),
-    "Möbius":(t,v)=>polar(2+.45*v*cos(t/2),t,.45*v*sin(t/2)),
-    "Ripple":(t,v)=>polar(2+.85*cos(v),t,.75*sin(v)+.75*cos(6*t)),
-    "Helix":(t,v)=>[1.2*cos(3*t)+.42*cos(v),t-PI,1.2*sin(3*t)+.42*sin(v)],
-    "Infinity":(t,v)=>[2.7*cos(t),1.46*sin(2*t)+.52*cos(v),sin(t)+.52*sin(v)],
-    "Lantern":(t,v)=>polar((2.2+.3*cos(12*t))*cos(v/2),t,2.6*sin(v/2)),
-    "Nautilus":(t,v)=>polar((.48+.72*cos(v))*(t+.3),2.4*t,.68*(t+.3)*sin(v)),
-    "Pulse":(t,v)=>[16*sin(t)**3,-13*cos(t)+5*cos(2*t)+2*cos(3*t)+cos(4*t),2*v*cos(t/2)],
-    "Saddle":(t,v)=>[t-PI,v,1.1*sin(t*2)+1.2*sin(v*2)],
-    "Fountain":(t,v)=>polar(.5+.23*v*v,t,v+.25*sin(7*t)),
-    "Pinwheel":(t,v)=>polar(2+.85*cos(4*t+v),t+v*.34,1.5*sin(v)),
-    "Supernova":(t,v)=>polar((2.2+.7*sin(8*t)*cos(3*v))*cos(v/2),t,2*sin(v/2)),
-    "Vortex":(t,v)=>polar(1.9+.92*sin(3*t+v),t,1.3*cos(3*t+v)+.45*sin(5*t)),
-    "Saturn":(t,v)=>Math.abs(v)<2 ? polar(1.55*cos(v*.8),t,1.55*sin(v*.8)) : polar(Math.abs(v),t,.4*sin(t)),
-    "Crown":(t,v)=>polar(2+.15*v,t,.42*v*(1+.55*cos(6*t))+.5*cos(6*t)),
-    "Echo":(t,v)=>polar(2+.44*cos(v),3*t,1.5*cos(t)+.38*sin(v)),
-    "Hourglass":(t,v)=>polar(.32+.74*Math.abs(v),t+.2*v,v)
-  };
-  function shuffledPicker(choices,previous) {
-    let bag = [];
-    return () => {
-      if (!bag.length) bag = [...choices];
-      const candidates = bag.filter(choice => choice !== previous);
-      previous = candidates[Math.floor(Math.random()*candidates.length)];
-      bag.splice(bag.indexOf(previous),1);
-      return previous;
-    };
-  }
-  const nextPiece = shuffledPicker(Object.keys(pieces),selection?.name);
-  const nextFinish = shuffledPicker(finishes.map(f=>f.name),selection?.finish);
-  const nextPattern = shuffledPicker(patterns,selection?.pattern);
+  const pieces = Shapes.surfaces;
+  const nextPiece = Shapes.picker(Object.keys(pieces),() => (preview ?? selection)?.name);
+  const nextFinish = Shapes.picker(finishes.map(f=>f.name),() => (preview ?? selection)?.finish);
+  const nextPattern = Shapes.picker(patterns,() => (preview ?? selection)?.pattern);
   function sampleSurface(surface) {
-    const points = heroRings.map(({t,strands}) => ({
-      t, strands:strands.map(({v}) => ({v,point:surface(t,v-PI)}))
+    const count = heroRings[0].strands.length;
+    const points = Shapes.sample(surface,heroRings.length,count);
+    return heroRings.map(({t,strands},i) => ({
+      t, strands:strands.map(({v},j) => {
+        const start = (i*count+j)*3;
+        return {v,point:points.subarray(start,start+3)};
+      })
     }));
-    // Fit the full rotation envelope inside the canvas, even for asymmetric shapes.
-    let radius = 0;
-    for (const ring of points) {
-      for (const {point} of ring.strands) radius = Math.max(radius,Math.hypot(...point));
-    }
-    for (const ring of points) {
-      for (const {point} of ring.strands) {
-        for (let i=0;i<3;i++) point[i] *= 3.55/radius;
-      }
-    }
-    return points;
   }
   function currentPose() {
     return {yaw,pitch,time,target,mix,poseVersion:2};
