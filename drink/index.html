@@ -11,13 +11,31 @@
 <meta property="og:url" content="https://schneideror.com/drink/">
 <meta property="og:title" content="Let's have a drink">
 <meta property="og:description" content="Pour a classic cocktail, change it, and see what you've made.">
-<meta property="og:image" content="https://schneideror.com/drink/preview.jpg">
+<meta property="og:image" content="https://schneideror.com/drink/drinks.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:site_name" content="Let's have a drink">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#cf341b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23e0637c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h24L16 18zM16 18v9M10 27h12'/%3E%3C/svg%3E">
+<script src="recipes.js"></script>
+<script>
+// Some apps run the page before they make a link preview, so its title and picture follow the drink from the start.
+{
+  const plain = {}, tags = document.querySelectorAll('meta[property^="og:"], meta[name=description], link[rel=canonical]'), key = t => t.rel || (t.getAttribute("property") ?? t.name).replace("og:","");
+  const one = {leaves:"leaf",dashes:"dash",slices:"slice",cups:"cup"};
+  for (const t of tags) plain[key(t)] = t.content ?? t.href;
+  Bar.preview = c => {
+    const url = c && `https://schneideror.com/drink/${c.name.toLowerCase().replace(/[^a-z]+/g,"-")}/`;
+    const text = c && `${c.taste} ${Object.entries(c.mix).map(([id,n]) => { const {name,unit} = Bar.ingredients[id]; return `${name} ${n} ${n === 1 && one[unit] || unit}`; }).join(", ")}.`;
+    const now = c ? {...plain,url,canonical:url,title:c.name,description:text,image:`${url}preview.jpg`} : plain;
+    for (const t of tags) t[t.rel ? "href" : "content"] = now[key(t)];
+    document.title = c ? `${c.name} | Let's have a drink` : "Let's have a drink";
+  };
+  const c = Bar.classics.find(c => `#${c.name.toLowerCase().replace(/[^a-z]+/g,"-")}` === location.hash);
+  if (c) Bar.preview(c);
+}
+</script>
 <style>
 * { box-sizing:border-box; min-width:0; }
 /* It is something to play with, so holding or double-tapping never selects it. Text fields still work. */
@@ -151,7 +169,6 @@ main:is(.full *) > .spill { grid-area:1/1/-1/-1; margin-bottom:80px; }
   </div><div class="actions"></div></div>
   <div class="dock"><button id="saved" type="button"></button><nav class="picker" aria-label="Cocktails"></nav></div>
 </main>
-<script src="recipes.js"></script>
 <script type="module">
 import {createBar,profile} from "./glass.js";
 
@@ -288,6 +305,7 @@ function spilled(share) {
 // ---- Keeping page, link and storage in step with the drink ----
 // Each classic has a small page of its own, /drink/negroni/, so shared links preview that drink. It opens this page.
 const folder = location.pathname.replace(/[^/]*$/,""), paged = self === top && folder.endsWith("/drink/");
+let arrived;
 function linkTo(items,glass,name) { const hash = toHash(items,glass,name); return folder+(paged && classics.some(c => `#${slug(c.name)}` === hash) ? `${hash.slice(1)}/` : hash); }
 function toHash(items0 = items,glass0 = glass,name = title) {
   const c = classics.find(c => c.glass === glass0 && Object.keys(c.mix).length === Object.keys(items0).length && Object.entries(c.mix).every(([id,n]) => items0[id] === n));
@@ -363,7 +381,9 @@ function render(way = 0) {
   all(".garnish").forEach(b => { b.hidden = !extra; b.textContent = `+ ${names[extra]}`; b.onclick = () => bar?.add(extra); });
   mark(".picker",v => v === (verdict.kind === "classic" ? classic.name : "")); mark(".shelf",v => !!items[v]); mark(".glasses",v => v === glass);
   paint(); fit(); bar?.setDrink(drink(),way);
-  try { history.replaceState(null,"",linkTo(items,glass,title)); } catch {}
+  // The plain address stays as it is until someone picks or changes a drink.
+  const here = toHash(); arrived ??= location.hash ? "" : here;
+  if (here !== arrived) { arrived = ""; Bar.preview(classics.find(c => `#${slug(c.name)}` === here)); try { history.replaceState(null,"",linkTo(items,glass,title)); } catch {} }
   try { localStorage.setItem(storageKey,JSON.stringify({items,glass,unit,look,title})); } catch {}
 }
 // Every classic leaves the same room for the glass, so it never moves when the words below it change.
