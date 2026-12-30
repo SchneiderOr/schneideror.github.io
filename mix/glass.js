@@ -71,7 +71,7 @@ function material(kind,color = "#fff",deep = color,options = {}) {
       vec3 c; float a = mix(.7+.25*f,.93,vMark);
       if (look < .5) { c = base*(.86+.3*h)+color*f*.5+lamps(reflect(-v,n))*mix(.12,.65,vMark); c = mix(c,mix(color,vec3(1.),.3),vMark*.35); }
       else if (look < 1.5) { c = mix(deep,color,smoothstep(.0,.02,h-.34+.05*sin(atan(vP.z,vP.x)*5.+time))); c = mix(c,mix(color,vec3(1.),.42),vMark); c = mix(c,vec3(1.),vMark*smoothstep(.5,.55,lamps(reflect(-v,n)))); a = mix(.66,.94,vMark); }
-      else { c = base*(.3+.75*h)+mix(color,vec3(1.),.4)*(f*1.1+vMark*.35)+lamps(reflect(-v,n))*.4*vMark; a = .42+.35*f+.3*vMark; }
+      else { c = base*(.3+.75*h)+mix(color,vec3(1.),.12)*(f*.9+vMark*.3)+lamps(reflect(-v,n))*.4*vMark; a = .42+.35*f+.3*vMark; }
       float lip = smoothstep(.93,.985,h)*(1.-vMark)*(look < 1.5 && look > .5 ? 0. : 1.); c = mix(c,mix(color,vec3(1.),.55),lip*.55);
       finish(c,a);`,
     foam:`vec3 n = normalize(vN), v = normalize(cameraPosition-vP); vec2 q = vMark > .5 ? vP.xz*19. : vec2(atan(vP.z,vP.x)*19.,vP.y*19.);
@@ -320,8 +320,12 @@ export function createBar(canvas,{onSpill} = {}) {
     { const to = lost > .003 ? shape.out[1][0]*(1.05+min(.5,lost*1.4)) : 0, q = puddle.scale.x+(to-puddle.scale.x)*(1-exp(-dt*3)); puddle.scale.set(max(.001,q),max(.001,q*.94),1); puddle.visible = q > .05; puddle.position.x = slide; puddle.material.color.copy(dropM.uniforms.color.value); }
     spinner.rotation.y = yaw; rig.rotation.z = lean; { const m = shape.tall*.5; rig.position.set(slide+sin(lean)*m,m*(1-cos(lean))+abs(lean)*.25,0); } rig.updateMatrixWorld(); rig.scale.set(1-squash*.5,1+squash,1-squash*.5);
     for (const m of glints) { const {a,u,k} = m.userData, y = k < 4 ? shape.high+.03 : shape.low*.3+(shape.high-.2)*u, r = k < 4 ? shape.out.at(-1)[0] : shape.r(max(shape.low,y))+.09, t = a+yaw, f = max(0,sin(t*2+k)*cos(t-.6))**7*(.7+.3*sin(time.value*9+k)); m.position.set(sin(t)*r,y,cos(t)*r); m.quaternion.copy(rig.quaternion).invert().multiply(camera.quaternion); m.scale.setScalar(max(.0001,f*(k < 4 ? .34 : .22))*(cos(t) > -.2 ? 1 : 0)); }
-    const wide = shape.out.reduce((m,p) => max(m,p[0]),0), tall = shape.tall+.35, T = Math.tan(camera.fov*PI/360), far = max(tall/2/T/box.bh*box.h*1.1,(wide+.2)/T/(box.bw/box.h)); shade.scale.set((shape.out[1][0]+.25)*1.5,(shape.out[1][0]+.25)*1.5,1); shade.position.x = slide;
-    camera.aspect = box.w/box.h; const mid = shape.tall/2+.1; camera.position.set(0,mid+sin(pitch)*far,cos(pitch)*far); camera.lookAt(0,mid,0); camera.setViewOffset(box.w,box.h,(.5-box.x)*box.w,(.5-box.y)*box.h,box.w,box.h);
+    // Fit the whole glass at any viewing angle, foot and rim included, with clear space around it.
+    const wide = shape.out.reduce((m,p) => max(m,p[0]),0), T = Math.tan(camera.fov*PI/360), rim = shape.out.at(-1)[0], base = shape.out.reduce((m,p) => p[1] < .2 ? max(m,p[0]) : m,0);
+    const up = shape.tall/2*cos(pitch)+rim*sin(pitch)+.12, down = shape.tall/2*cos(pitch)+base*sin(pitch)+.12, half = (up+down)/2;
+    const far = max(half/T/box.bh*box.h,(wide+.15)/T/(box.bw/box.h))*1.03+wide*.6;
+    shade.scale.set((shape.out[1][0]+.25)*1.5,(shape.out[1][0]+.25)*1.5,1); shade.position.x = slide;
+    camera.aspect = box.w/box.h; const mid = shape.tall/2, off = (up-down)/2, cy = mid+off*cos(pitch), cz = -off*sin(pitch); camera.position.set(0,cy+sin(pitch)*far,cz+cos(pitch)*far); camera.lookAt(0,cy,cz); camera.setViewOffset(box.w,box.h,(.5-box.x)*box.w,(.5-box.y)*box.h,box.w,box.h);
     renderer.render(scene,camera);
   }
   let last = 0, slow = 0, ratio = 1;

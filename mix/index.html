@@ -47,14 +47,21 @@ header { grid-area:1/1; display:flex; align-items:center; justify-content:space-
 .looks { display:flex; padding:3px; border-radius:22px; background:var(--plate); font-size:.8125rem; font-weight:650; }
 .looks button { min-height:38px; padding:0 12px; border-radius:19px; } .looks [aria-pressed=true] { background:#fff; color:#22101c; }
 h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap; line-height:.95; letter-spacing:-.065em; font-weight:850; user-select:none; -webkit-user-select:none; }
-.stage { grid-area:3/1; }
+.stage { grid-area:3/1; margin:6px 0 10px; }
 .spill { grid-area:3/1; align-self:end; justify-self:center; margin-bottom:10px; pointer-events:none; padding:8px 14px; border-radius:18px; background:#fff; color:#22101c; font-size:.875rem; font-weight:700; opacity:0; transition:opacity .3s; } .spill.on { opacity:1; }
 
+#full { grid-area:3/1; align-self:end; justify-self:end; width:44px; height:44px; margin:0 8px 2px; display:grid; place-items:center; border-radius:22px; }
+.toys { display:none; }
+.full :is(header,h1,.panel,.dock) { display:none; }
+main:is(.full *) > .stage { grid-area:1/1/-1/-1; margin:64px 12px 84px; }
+main:is(.full *) > #full { grid-area:1/1/-1/-1; align-self:start; margin:10px; background:var(--plate); }
+main:is(.full *) > .toys { grid-area:1/1/-1/-1; align-self:end; justify-self:center; display:flex; gap:10px; margin-bottom:20px; } .toys button { min-height:48px; padding:0 18px; border-radius:24px; background:var(--plate); font-weight:700; }
+main:is(.full *) > .spill { grid-area:1/1/-1/-1; margin-bottom:80px; }
 .panel { grid-area:4/1; display:flex; flex-direction:column; max-height:64dvh; padding:0 18px 4px; }
 .card { margin:0 -18px; padding:0 18px; overflow-y:auto; scrollbar-width:none; } .card::-webkit-scrollbar { display:none; }
 .head { display:flex; align-items:center; gap:2px; margin-right:-12px; } .head .taste { flex:1; } .head button, .saved .tool { width:44px; height:44px; display:grid; place-items:center; flex:none; border-radius:22px; } .head button:active { scale:.85; }
 [aria-pressed=true] .heart { fill:currentColor; }
-.taste { font-size:1.15rem; font-weight:750; line-height:1.25; letter-spacing:-.015em; }
+.taste { text-wrap:balance; font-size:1.15rem; font-weight:750; line-height:1.25; letter-spacing:-.015em; }
 .story { margin-top:1px; font-size:.95rem; line-height:1.42; }
 .brief { display:flex; flex-wrap:wrap; gap:2px 14px; margin-top:12px; padding-top:10px; border-top:1.5px solid var(--hair); font-size:.875rem; font-weight:650; } .brief span { font-weight:500; margin-left:.3em; }
 .actions { display:flex; gap:8px; margin-top:12px; flex:none; }
@@ -94,7 +101,7 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
 @media (min-width:860px) and (min-height:521px) {
   main { grid-template:auto auto minmax(0,1fr) auto / minmax(0,1.45fr) minmax(360px,1fr); }
   header { grid-area:1/1/2/3; padding:14px 32px; } h1 { grid-area:2/1; }
-  .stage, .spill { grid-area:3/1; }
+  .stage, .spill, #full { grid-area:3/1; }
   .panel { grid-area:2/2/4/3; align-self:center; max-height:100%; padding:0 6vw 0 12px; }
   .dock { grid-area:4/1/5/3; padding:0 20px 10px; } .picker { gap:8px; }
   .taste { font-size:1.6rem; } .story { font-size:1.1rem; margin-top:10px; } .brief { font-size:1rem; margin-top:22px; padding-top:18px; } .actions { margin-top:24px; }
@@ -103,7 +110,7 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
 }
 @media (max-height:520px) and (orientation:landscape) {
   main { grid-template:auto auto minmax(0,1fr) auto / minmax(0,1fr) minmax(0,1.2fr); }
-  header { grid-area:1/1/2/3; } h1 { grid-area:2/1; } .stage, .spill { grid-area:3/1/5/2; } .panel { grid-area:2/2/4/3; max-height:100%; } .actions { margin-top:6px; } .dock { grid-area:4/2; } .picker { padding:2px 12px 4px; }
+  header { grid-area:1/1/2/3; } h1 { grid-area:2/1; } .stage, .spill, #full { grid-area:3/1/5/2; } .panel { grid-area:2/2/4/3; max-height:100%; } .actions { margin-top:6px; } .dock { grid-area:4/2; } .picker { padding:2px 12px 4px; }
 }
 @media (max-height:620px) and (orientation:portrait) { .panel { max-height:52dvh; } .taste { font-size:1rem; } .brief { margin-top:8px; padding-top:8px; } .actions { margin-top:8px; } }
 @media (max-width:374px) { [data-view=custom] .recipe { grid-template-columns:1fr; } .actions button { font-size:.875rem; } .batch { gap:4px; } header { padding-inline:12px; } .brand { font-size:.875rem; } .looks button { padding:0 9px; } .story { font-size:.875rem; } .batch output { min-width:4.6em; } #saved { margin-left:8px; padding:0 9px; } .batch [data-litres], #unit { padding:0 8px; } .actions button { padding:0 13px; } }
@@ -120,6 +127,8 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
   </header>
   <h1></h1>
   <div class="stage"></div>
+  <button id="full" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+  <div class="toys"><button class="ice" type="button">+ Ice</button><button class="garnish" type="button"></button></div>
   <p class="spill" role="status"></p>
   <div class="panel"><div class="card">
     <div class="head"><p class="taste" id="verdict" aria-live="polite"></p><button id="heart" type="button"></button><button id="share" type="button" aria-label="Share this drink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button></div>
@@ -130,7 +139,7 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
     <p class="note make" id="batchnote"></p>
     <ol class="steps make"></ol>
     <ul class="saved" aria-label="Saved drinks"></ul>
-    <div class="shelf own" role="group" aria-label="Add an ingredient"><section><h2>Drop in</h2><div><button id="ice" type="button">+ Ice</button><button id="garnish" type="button"></button></div></section></div>
+    <div class="shelf own" role="group" aria-label="Add an ingredient"><section><h2>Drop in</h2><div><button class="ice" type="button">+ Ice</button><button class="garnish" type="button"></button></div></section></div>
   </div><div class="actions"></div></div>
   <div class="dock"><button id="saved" type="button"></button><nav class="picker" aria-label="Cocktails"></nav></div>
 </main>
@@ -326,14 +335,24 @@ function render(way = 0) {
     : [action("Done",() => show("story"),1),action("Surprise me",surprise),action("Empty",() => serve({items:{},glass},1))]));
   drawSaved();
   const extra = garnishOf(items,classic)[0];
-  $("#garnish").hidden = !extra; $("#garnish").textContent = `+ ${names[extra]}`; $("#garnish").onclick = () => bar?.add(extra);
+  all(".garnish").forEach(b => { b.hidden = !extra; b.textContent = `+ ${names[extra]}`; b.onclick = () => bar?.add(extra); });
   mark(".picker",v => v === (verdict.kind === "classic" ? classic.name : "")); mark(".shelf",v => !!items[v]); mark(".glasses",v => v === glass);
   paint(); fit(); bar?.setDrink(drink(),way);
   try { history.replaceState(null,"",toHash()); } catch {}
   try { localStorage.setItem(storageKey,JSON.stringify({items,glass,unit,look,title})); } catch {}
 }
+// Only the drink. Phones that have no real full screen still get the whole page.
+function fill(on) {
+  if (on === document.body.classList.contains("full")) return;
+  document.body.classList.toggle("full",on);
+  $("#full").setAttribute("aria-label",on ? "Close full screen" : "Full screen"); $("#full").title = on ? "Close full screen" : "Full screen";
+  $("#full path").setAttribute("d",on ? "M5 5l14 14M19 5 5 19" : "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5");
+  if (on) root.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  fit();
+}
 // The name is as big as it can be on one line.
 function fit() {
+  if (document.body.classList.contains("full")) return place();
   const h = $("h1"), pad = innerWidth < 860 ? 32 : 96; h.style.fontSize = "100px";
   const range = document.createRange(); range.selectNodeContents(h);
   h.style.fontSize = `${floor(min((h.clientWidth-pad)/range.getBoundingClientRect().width*100,innerHeight*(view === "story" ? innerWidth < 860 ? .115 : .24 : innerWidth < 860 ? .075 : .24)))}px`;
@@ -445,7 +464,9 @@ for (const [id,g] of Object.entries(glasses)) { const b = button($(".glasses"),i
 const setLook = i => { look = i; all(".looks button").forEach((b,n) => b.setAttribute("aria-pressed",n === i)); };
 all(".looks button").forEach((b,i) => b.onclick = () => { setLook(i); render(); });
 $("#heart").onclick = favour; $("#share").onclick = () => Object.keys(items).length ? send([{items,glass,name:title || "My drink"}]) : say("Pour something first"); $("#saved").onclick = () => show("saved");
-$("#ice").onclick = () => bar?.add("ice");
+all(".ice").forEach(b => b.onclick = () => bar?.add("ice"));
+$("#full").onclick = () => fill(!document.body.classList.contains("full"));
+addEventListener("fullscreenchange",() => { if (!document.fullscreenElement) fill(false); });
 $("#unit").onclick = () => { unit = unit === "ml" ? "oz" : "ml"; render(); };
 const size = n => { batch = {glasses:min(50,max(1,n))}; render(); };
 $("#less").onclick = () => size(round(times())-1); $("#more").onclick = () => size(round(times())+1);
@@ -453,7 +474,8 @@ all("[data-litres]").forEach(b => b.onclick = () => { batch = batch.litres === +
 for (const row of [$(".picker"),$(".shelf")]) row.addEventListener("wheel",e => { if (row.scrollWidth > row.clientWidth && abs(e.deltaY) > abs(e.deltaX)) { e.preventDefault(); row.scrollLeft += e.deltaY; } },{passive:false});
 addEventListener("keydown",e => {
   if (e.target.matches?.("input") || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === "Escape" && view !== "story") show("story");
+  if (e.key === "Escape" && document.body.classList.contains("full")) fill(false);
+  else if (e.key === "Escape" && view !== "story") show("story");
   else if (e.key === " " && document.activeElement === canvas) { e.preventDefault(); const b = $(".stage").getBoundingClientRect(); bar?.poke(b.left+b.width/2,b.top+b.height*.4); }
   else if (/^Arrow(Left|Right)$/.test(e.key)) { const way = e.key === "ArrowLeft" ? -1 : 1; if (view === "story") choose(place0() < 0 ? 0 : place0()+way); else if (view === "make" && at+way >= 0 && at+way < stepsNow().length) goTo(at+way); }
 });
