@@ -48,8 +48,6 @@ header { grid-area:1/1; display:flex; align-items:center; justify-content:space-
 .looks button { min-height:38px; padding:0 12px; border-radius:19px; } .looks [aria-pressed=true] { background:#fff; color:#22101c; }
 h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap; line-height:.95; letter-spacing:-.065em; font-weight:850; user-select:none; -webkit-user-select:none; }
 .stage { grid-area:3/1; }
-.drop { grid-area:3/1; align-self:end; display:flex; justify-content:space-between; padding:0 14px 6px; }
-.drop button { min-height:44px; padding:0 14px; border-radius:22px; background:#fff; color:#22101c; font-weight:700; font-size:.875rem; } .drop button:active { scale:.93; }
 .spill { grid-area:3/1; align-self:end; justify-self:center; margin-bottom:10px; pointer-events:none; padding:8px 14px; border-radius:18px; background:#fff; color:#22101c; font-size:.875rem; font-weight:700; opacity:0; transition:opacity .3s; } .spill.on { opacity:1; }
 
 .panel { grid-area:4/1; display:flex; flex-direction:column; max-height:64dvh; padding:0 18px 4px; }
@@ -84,15 +82,14 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
 .picker button { flex:none; width:46px; height:50px; display:grid; place-items:center; border-radius:16px; transition:background .2s; } .picker button:first-child { margin-left:auto; } .picker button:last-child { margin-right:auto; }
 .picker svg { width:34px; height:36px; stroke-width:.13; } .picker .plus svg { width:22px; stroke-width:2.4; } .picker [aria-pressed=true] { background:var(--plate); box-shadow:inset 0 0 0 2px currentColor; }
 
-[data-view]:not([data-view=story]) .picker, [data-view]:not([data-view=story]) .drop, [data-view]:not([data-view=story]) #how { display:none; }
-[data-view=custom] .drop { display:flex; }
+[data-view]:not([data-view=story]) .picker, [data-view]:not([data-view=story]) #how { display:none; }
 [data-view]:not([data-view=make]) .make, [data-view]:not([data-view=custom]) .own, [data-view=story] .recipe { display:none; }
 .fade { animation:fade .4s ease-out; } @keyframes fade { from { opacity:0; translate:0 10px; } }
 
 @media (min-width:860px) and (min-height:521px) {
   main { grid-template:auto auto minmax(0,1fr) auto / minmax(0,1.45fr) minmax(360px,1fr); }
   header { grid-area:1/1/2/3; padding:14px 32px; } h1 { grid-area:2/1; }
-  .stage, .drop, .spill { grid-area:3/1; } .drop { padding:0 32px 12px; }
+  .stage, .spill { grid-area:3/1; }
   .panel { grid-area:2/2/4/3; align-self:center; max-height:100%; padding:0 6vw 0 12px; }
   .picker { grid-area:4/1/5/3; padding-bottom:18px; gap:8px; }
   .taste { font-size:1.6rem; } .story { font-size:1.1rem; margin-top:10px; } .brief { font-size:1rem; margin-top:22px; padding-top:18px; } .actions { margin-top:24px; }
@@ -101,10 +98,10 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
 }
 @media (max-height:520px) and (orientation:landscape) {
   main { grid-template:auto auto minmax(0,1fr) auto / minmax(0,1fr) minmax(0,1.2fr); }
-  header { grid-area:1/1/2/3; } h1 { grid-area:2/1; } .stage, .drop, .spill { grid-area:3/1/5/2; } .panel { grid-area:2/2/4/3; max-height:100%; } .actions { margin-top:6px; } .picker { grid-area:4/2; padding:2px 12px 4px; }
+  header { grid-area:1/1/2/3; } h1 { grid-area:2/1; } .stage, .spill { grid-area:3/1/5/2; } .panel { grid-area:2/2/4/3; max-height:100%; } .actions { margin-top:6px; } .picker { grid-area:4/2; padding:2px 12px 4px; }
 }
 @media (max-height:620px) and (orientation:portrait) { .panel { max-height:52dvh; } .taste { font-size:1rem; } .brief { margin-top:8px; padding-top:8px; } .actions { margin-top:8px; } }
-@media (max-width:374px) { [data-view=custom] .recipe { grid-template-columns:1fr; } .actions button { font-size:.875rem; } .batch { gap:4px; } .drop button { min-height:40px; padding:0 11px; font-size:.8125rem; } header { padding-inline:12px; } .brand { font-size:.875rem; } .looks button { padding:0 9px; } .story { font-size:.875rem; } .batch output { min-width:4.6em; } .batch [data-litres], #unit { padding:0 8px; } .actions button { padding:0 13px; } }
+@media (max-width:374px) { [data-view=custom] .recipe { grid-template-columns:1fr; } .actions button { font-size:.875rem; } .batch { gap:4px; } header { padding-inline:12px; } .brand { font-size:.875rem; } .looks button { padding:0 9px; } .story { font-size:.875rem; } .batch output { min-width:4.6em; } .batch [data-litres], #unit { padding:0 8px; } .actions button { padding:0 13px; } }
 @media (prefers-reduced-motion:reduce) { .wash, .spill { transition:none; } .fade { animation:none; } }
 </style>
 </head>
@@ -118,7 +115,6 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
   </header>
   <h1></h1>
   <div class="stage"></div>
-  <div class="drop"><button id="ice" type="button">+ Ice</button><button id="garnish" type="button"></button></div>
   <p class="spill" role="status"></p>
   <div class="panel"><div class="card">
     <div id="how"><p class="taste"></p><p class="story"></p><ul class="brief" aria-label="Ingredients"></ul></div>
@@ -127,7 +123,7 @@ h1 { grid-area:2/1; z-index:0; height:1em; text-align:center; white-space:nowrap
     <ul class="recipe" aria-label="Ingredients"></ul>
     <p class="note make" id="batchnote"></p>
     <ol class="steps make"></ol>
-    <div class="shelf own" role="group" aria-label="Add an ingredient"></div>
+    <div class="shelf own" role="group" aria-label="Add an ingredient"><section><h2>Drop in</h2><div><button id="ice" type="button">+ Ice</button><button id="garnish" type="button"></button></div></section></div>
   </div><div class="actions"></div></div>
   <nav class="picker" aria-label="Cocktails"></nav>
 </main>
